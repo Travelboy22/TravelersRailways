@@ -242,4 +242,22 @@ public class SignalGameTests {
         h.assertTrue(other == Direction.EAST, "busy platform A should send the train to platform B, got " + other);
         h.succeed();
     }
+
+    /** A train waiting on the signal at the far end of a block still occupies that block. */
+    @GameTest(template = "empty24")
+    public static void trainWaitingAtFarSignalOccupiesBlock(GameTestHelper h) {
+        floor(h);
+        line(h, 4, 1, 4, 22);
+        set(h, 4, 4, signal(Direction.SOUTH, SignalType.BLOCK));
+        set(h, 4, 12, signal(Direction.SOUTH, SignalType.PATH));
+        RailNetwork.get(h.getLevel()).invalidate();
+        var level = h.getLevel();
+        BlockPos sig = h.absolutePos(new BlockPos(4, 1, 4));
+        h.assertTrue(dev.travelboy.vanillarailways.block.SignalBlockEntityAccess.blockClear(level, sig, level.getBlockState(sig), Direction.SOUTH),
+            "block should be clear while empty");
+        cart(h, 4, 12, 0, 0);
+        h.assertFalse(dev.travelboy.vanillarailways.block.SignalBlockEntityAccess.blockClear(level, sig, level.getBlockState(sig), Direction.SOUTH),
+            "a train standing on the far signal must keep the block occupied");
+        h.succeed();
+    }
 }
