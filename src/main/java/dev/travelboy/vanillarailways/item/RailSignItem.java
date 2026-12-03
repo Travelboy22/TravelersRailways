@@ -35,10 +35,20 @@ public class RailSignItem extends Item {
     public enum Kind { STATION, SIGNAL, JUNCTION }
 
     private final Kind kind;
+    private final dev.travelboy.vanillarailways.block.SignalType signalType;
 
     public RailSignItem(Properties props, Kind kind) {
+        this(props, kind, dev.travelboy.vanillarailways.block.SignalType.BLOCK);
+    }
+
+    public RailSignItem(Properties props, Kind kind, dev.travelboy.vanillarailways.block.SignalType signalType) {
         super(props);
         this.kind = kind;
+        this.signalType = signalType;
+    }
+
+    public dev.travelboy.vanillarailways.block.SignalType signalType() {
+        return signalType;
     }
 
     @Override
@@ -49,11 +59,24 @@ public class RailSignItem extends Item {
         Player player = ctx.getPlayer();
         Vec3 hit = ctx.getClickLocation();
 
-        // A second signal on an existing one-way signal makes it two-way.
+        // On an existing signal: the same block-family type makes it two-way; another type replaces it.
         if (kind == Kind.SIGNAL && state.getBlock() instanceof SignalRailBlock) {
-            if (state.getValue(SignalRailBlock.BOTH)) return fail(player, "vanillarailways.message.signal_full");
+            var current = state.getValue(SignalRailBlock.TYPE);
+            if (current == signalType) {
+                if (signalType.isPath()) return fail(player, "vanillarailways.message.path_one_way");
+                if (state.getValue(SignalRailBlock.BOTH)) return fail(player, "vanillarailways.message.signal_full");
+                if (!level.isClientSide) {
+                    level.setBlock(pos, state.setValue(SignalRailBlock.BOTH, true), Block.UPDATE_ALL);
+                    used(level, pos, ctx.getItemInHand(), player);
+                }
+                return InteractionResult.sidedSuccess(level.isClientSide);
+            }
             if (!level.isClientSide) {
-                level.setBlock(pos, state.setValue(SignalRailBlock.BOTH, true), Block.UPDATE_ALL);
+                int old = state.getValue(SignalRailBlock.BOTH) ? 2 : 1;
+                if (player == null || !player.getAbilities().instabuild) {
+                    Block.popResource(level, pos, new ItemStack(SignalRailBlock.itemFor(current), old));
+                }
+                level.setBlock(pos, state.setValue(SignalRailBlock.TYPE, signalType).setValue(SignalRailBlock.BOTH, false), Block.UPDATE_ALL);
                 used(level, pos, ctx.getItemInHand(), player);
             }
             return InteractionResult.sidedSuccess(level.isClientSide);
@@ -72,7 +95,8 @@ public class RailSignItem extends Item {
             case SIGNAL -> {
                 Direction facing = lookAlong(player, shape);
                 yield ModBlocks.SIGNAL_RAIL.get().defaultBlockState()
-                    .setValue(SignalRailBlock.FACING, facing).setValue(SignalRailBlock.SHAPE, shape).setValue(SignalRailBlock.SIGN, side);
+                    .setValue(SignalRailBlock.FACING, facing).setValue(SignalRailBlock.SHAPE, shape).setValue(SignalRailBlock.SIGN, side)
+                    .setValue(SignalRailBlock.TYPE, signalType);
             }
             case JUNCTION -> ModBlocks.JUNCTION_RAIL.get().defaultBlockState()
                 .setValue(JunctionRailBlock.SHAPE, shape).setValue(JunctionRailBlock.SIGN, side);
@@ -105,7 +129,9 @@ public class RailSignItem extends Item {
 
     @Override
     public void appendHoverText(ItemStack stack, TooltipContext ctx, List<Component> tooltip, TooltipFlag flag) {
-        tooltip.add(Component.translatable("item.vanillarailways." + kind.name().toLowerCase(java.util.Locale.ROOT) + "_sign.hint")
-            .withStyle(ChatFormatting.GRAY));
+        String key = kind == Kind.SIGNAL ? "item.vanillarailways.signal." + signalType.getSerializedName() + ".hint"
+            : "item.vanillarailways." + kind.name().toLowerCase(java.util.Locale.ROOT) + "_sign.hint";
+        tooltip.add(Component.translatable(key).withStyle(ChatFormatting.GRAY));
+        if (kind == Kind.SIGNAL) tooltip.add(Component.translatable("item.vanillarailways.signal.place_hint").withStyle(ChatFormatting.DARK_GRAY));
     }
 }

@@ -20,6 +20,11 @@ public final class ModTabs {
         .displayItems((params, out) -> {
             out.accept(ModItems.STATION_SIGN.get());
             out.accept(ModItems.SIGNAL_SIGN.get());
+            out.accept(ModItems.PATH_SIGNAL.get());
+            out.accept(ModItems.ONEWAY_PATH_SIGNAL.get());
+            out.accept(ModItems.ENTRY_SIGNAL.get());
+            out.accept(ModItems.EXIT_SIGNAL.get());
+            out.accept(ModItems.COMBO_SIGNAL.get());
             out.accept(ModItems.JUNCTION_SIGN.get());
             out.accept(ModItems.SCHEDULE.get());
         })

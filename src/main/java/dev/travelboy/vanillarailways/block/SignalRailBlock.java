@@ -34,25 +34,25 @@ import net.minecraft.world.phys.BlockHitResult;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * A block signal: a vanilla-looking straight rail with a small signal lamp at one edge. Carts travelling in the arrow's direction may only pass when the
- * section ahead (all rails up to the next signals) holds no other train; otherwise they wait on the signal.
- * Carts going the other way always pass, unless a second signal was added on the other edge (two-way).
- * Right-click to turn a one-way signal around; sneak + right-click with an empty hand takes it off.
- * A comparator reads 15 while the section ahead is occupied.
+ * A signal rail: a vanilla-looking straight rail with a small semaphore signal at one edge, its arm facing the trains
+ * it stops (arm level = stop, raised = go). The {@link SignalType} decides how it works (OpenTTD's block, entry, exit,
+ * combo, path and one-way path signals). Right-click a one-way signal to turn it around; sneak + right-click with an
+ * empty hand takes it off. A comparator reads 15 while the signal shows stop.
  */
 public class SignalRailBlock extends BaseRailBlock implements EntityBlock {
     public static final MapCodec<SignalRailBlock> CODEC = simpleCodec(SignalRailBlock::new);
     public static final EnumProperty<RailShape> SHAPE = EnumProperty.create("shape", RailShape.class, RailShape.NORTH_SOUTH, RailShape.EAST_WEST);
     public static final DirectionProperty FACING = BlockStateProperties.HORIZONTAL_FACING;
     public static final BooleanProperty RED = BooleanProperty.create("red");
-    /** Also guards the opposite direction (a second signal was added on the other edge). */
+    /** Also guards the opposite direction (a second signal was added on the other edge). Block-family signals only. */
     public static final BooleanProperty BOTH = BooleanProperty.create("both");
+    public static final EnumProperty<SignalType> TYPE = EnumProperty.create("type", SignalType.class);
     public static final DirectionProperty SIGN = RailSigns.SIGN;
 
     public SignalRailBlock(Properties props) {
         super(true, props);
         registerDefaultState(stateDefinition.any().setValue(SHAPE, RailShape.NORTH_SOUTH).setValue(FACING, Direction.NORTH)
-            .setValue(RED, false).setValue(BOTH, false).setValue(SIGN, Direction.EAST).setValue(WATERLOGGED, false));
+            .setValue(RED, true).setValue(BOTH, false).setValue(TYPE, SignalType.BLOCK).setValue(SIGN, Direction.EAST).setValue(WATERLOGGED, false));
     }
 
     @Override
@@ -62,7 +62,7 @@ public class SignalRailBlock extends BaseRailBlock implements EntityBlock {
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(SHAPE, FACING, RED, BOTH, SIGN, WATERLOGGED);
+        builder.add(SHAPE, FACING, RED, BOTH, TYPE, SIGN, WATERLOGGED);
     }
 
     @Override
@@ -105,13 +105,33 @@ public class SignalRailBlock extends BaseRailBlock implements EntityBlock {
 
     @Override
     public ItemStack getCloneItemStack(LevelReader level, BlockPos pos, BlockState state) {
-        return new ItemStack(ModItems.SIGNAL_SIGN.get());
+        return new ItemStack(itemFor(state.getValue(TYPE)));
     }
 
     /** True if carts travelling in {@code dir} are guarded by this signal. */
     public static boolean guards(BlockState state, Direction dir) {
         Direction f = state.getValue(FACING);
-        return dir == f || (state.getValue(BOTH) && dir == f.getOpposite());
+        return dir == f || (state.getValue(BOTH) && state.getValue(TYPE).isBlockFamily() && dir == f.getOpposite());
+    }
+
+    /**
+     * True if routing may send a train through this signal travelling in {@code dir}: always in a guarded
+     * direction, and from the back only for ordinary (two-way) path signals.
+     */
+    public static boolean routable(BlockState state, Direction dir) {
+        if (guards(state, dir)) return true;
+        return state.getValue(TYPE) == SignalType.PATH;
+    }
+
+    public static net.minecraft.world.item.Item itemFor(SignalType type) {
+        return switch (type) {
+            case BLOCK -> ModItems.SIGNAL_SIGN.get();
+            case ENTRY -> ModItems.ENTRY_SIGNAL.get();
+            case EXIT -> ModItems.EXIT_SIGNAL.get();
+            case COMBO -> ModItems.COMBO_SIGNAL.get();
+            case PATH -> ModItems.PATH_SIGNAL.get();
+            case PATH_ONEWAY -> ModItems.ONEWAY_PATH_SIGNAL.get();
+        };
     }
 
     @Nullable
@@ -139,11 +159,11 @@ public class SignalRailBlock extends BaseRailBlock implements EntityBlock {
         if (player.isSecondaryUseActive()) {
             if (!level.isClientSide) {
                 int count = state.getValue(BOTH) ? 2 : 1;
-                RailSigns.removeSign(level, pos, shapeFor(state.getValue(FACING)), new ItemStack(ModItems.SIGNAL_SIGN.get(), count), player);
+                RailSigns.removeSign(level, pos, shapeFor(state.getValue(FACING)), new ItemStack(itemFor(state.getValue(TYPE)), count), player);
             }
             return InteractionResult.sidedSuccess(level.isClientSide);
         }
-        if (state.getValue(BOTH)) return InteractionResult.PASS;
+        if (state.getValue(BOTH) && state.getValue(TYPE).isBlockFamily()) return InteractionResult.PASS;
         if (!level.isClientSide) {
             if (level.getBlockEntity(pos) instanceof SignalBlockEntity be) be.releaseHeld((ServerLevel) level);
             level.setBlock(pos, state.setValue(FACING, state.getValue(FACING).getOpposite()), Block.UPDATE_ALL);
