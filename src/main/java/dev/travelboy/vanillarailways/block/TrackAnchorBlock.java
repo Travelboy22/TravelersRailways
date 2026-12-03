@@ -29,15 +29,17 @@ public class TrackAnchorBlock extends BaseRailBlock implements EntityBlock {
     public static final EnumProperty<RailShape> SHAPE = EnumProperty.create("shape", RailShape.class, RailShape.NORTH_SOUTH, RailShape.EAST_WEST);
     /** A joint on a diagonal: no vanilla rail is drawn, the pieces meet here. */
     public static final BooleanProperty DIAGONAL = BooleanProperty.create("diagonal");
+    /** Built on a rail other than vanilla's: the block model is hidden and the curve renderer draws that rail here. */
+    public static final BooleanProperty CUSTOM = BooleanProperty.create("custom");
 
     public TrackAnchorBlock(Properties props) {
         super(true, props);
-        registerDefaultState(stateDefinition.any().setValue(SHAPE, RailShape.NORTH_SOUTH).setValue(DIAGONAL, false).setValue(WATERLOGGED, false));
+        registerDefaultState(stateDefinition.any().setValue(SHAPE, RailShape.NORTH_SOUTH).setValue(DIAGONAL, false).setValue(CUSTOM, false).setValue(WATERLOGGED, false));
     }
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(SHAPE, DIAGONAL, WATERLOGGED);
+        builder.add(SHAPE, DIAGONAL, CUSTOM, WATERLOGGED);
     }
 
     @Override
@@ -98,6 +100,19 @@ public class TrackAnchorBlock extends BaseRailBlock implements EntityBlock {
     @Override
     public void onMinecartPass(BlockState state, Level level, BlockPos pos, AbstractMinecart cart) {
         if (level instanceof ServerLevel server) dev.travelboy.vanillarailways.curve.CurveRiding.onEndBlock(server, pos, cart);
+    }
+
+    @Override
+    public java.util.List<net.minecraft.world.item.ItemStack> getDrops(BlockState state, net.minecraft.world.level.storage.loot.LootParams.Builder params) {
+        if (!state.getValue(CUSTOM) || state.getValue(DIAGONAL)) return super.getDrops(state, params);
+        BlockEntity be = params.getOptionalParameter(net.minecraft.world.level.storage.loot.parameters.LootContextParams.BLOCK_ENTITY);
+        dev.travelboy.vanillarailways.api.RailType base = be instanceof TrackAnchorBlockEntity a ? a.baseType() : dev.travelboy.vanillarailways.api.RailTypes.RAIL;
+        return java.util.List.of(new net.minecraft.world.item.ItemStack(base.item()));
+    }
+
+    @Override
+    public float getRailMaxSpeed(BlockState state, Level level, BlockPos pos, AbstractMinecart cart) {
+        return level.getBlockEntity(pos) instanceof TrackAnchorBlockEntity be ? (float) be.baseType().maxSpeed : 0.4f;
     }
 
     @Override

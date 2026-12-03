@@ -1,11 +1,14 @@
 {
   "variants": {
-    "diagonal=false,shape=north_south": {
+    "custom=false,diagonal=false,shape=north_south": {
       "model": "vanillarailways:block/rail_straight"
     },
-    "diagonal=false,shape=east_west": {
+    "custom=false,diagonal=false,shape=east_west": {
       "model": "vanillarailways:block/rail_straight",
       "y": 90
+    },
+    "custom=true,diagonal=false": {
+      "model": "vanillarailways:block/empty"
     },
     "diagonal=true": {
       "model": "vanillarailways:block/empty"

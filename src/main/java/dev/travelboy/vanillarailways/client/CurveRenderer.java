@@ -26,8 +26,6 @@ import java.util.List;
  * texture, the sleepers spaced by distance travelled so it matches straight vanilla rail.
  */
 public class CurveRenderer implements BlockEntityRenderer<TrackAnchorBlockEntity> {
-    private static final ResourceLocation RAIL = new ResourceLocation("minecraft", "block/rail");
-    private static final ResourceLocation POWERED_RAIL = new ResourceLocation("minecraft", "block/powered_rail");
     private static final double STEP = 1.0 / 8.0;
 
     public CurveRenderer(BlockEntityRendererProvider.Context ctx) {
@@ -36,16 +34,34 @@ public class CurveRenderer implements BlockEntityRenderer<TrackAnchorBlockEntity
     @Override
     public void render(TrackAnchorBlockEntity be, float partialTick, PoseStack pose, MultiBufferSource buffers, int light, int overlay) {
         List<Connection> owned = be.owned();
-        if (owned.isEmpty()) return;
+        var state = be.getBlockState();
+        boolean customEnd = state.hasProperty(dev.travelboy.vanillarailways.block.TrackAnchorBlock.CUSTOM)
+            && state.getValue(dev.travelboy.vanillarailways.block.TrackAnchorBlock.CUSTOM) && !state.getValue(dev.travelboy.vanillarailways.block.TrackAnchorBlock.DIAGONAL);
+        if (owned.isEmpty() && !customEnd) return;
         List<CurveGeometry> geos = be.ownedGeometry();
         VertexConsumer vc = buffers.getBuffer(RenderType.entityCutoutNoCull(TextureAtlas.LOCATION_BLOCKS));
         BlockPos origin = be.getBlockPos();
+        if (customEnd) drawEnd(be, state.getValue(dev.travelboy.vanillarailways.block.TrackAnchorBlock.SHAPE), sprite(be.baseType().texture), pose, vc);
         for (int i = 0; i < geos.size() && i < owned.size(); i++) {
-            TextureAtlasSprite sprite = Minecraft.getInstance().getTextureAtlas(TextureAtlas.LOCATION_BLOCKS)
-                .apply(owned.get(i).powered() ? POWERED_RAIL : RAIL);
+            TextureAtlasSprite sprite = sprite(owned.get(i).type().texture);
             Connection c = owned.get(i);
             drawPiece(be, geos.get(i), c.mine().diagonal(), c.theirs().diagonal(), origin, sprite, pose, vc);
         }
+    }
+
+    private static TextureAtlasSprite sprite(ResourceLocation texture) {
+        return Minecraft.getInstance().getTextureAtlas(TextureAtlas.LOCATION_BLOCKS).apply(texture);
+    }
+
+    /** The end block itself, as a straight rail of its own kind (its block model is hidden). */
+    private static void drawEnd(TrackAnchorBlockEntity be, net.minecraft.world.level.block.state.properties.RailShape shape, TextureAtlasSprite sprite,
+                                PoseStack pose, VertexConsumer vc) {
+        BlockPos o = be.getBlockPos();
+        boolean ns = shape == net.minecraft.world.level.block.state.properties.RailShape.NORTH_SOUTH;
+        Vec3 a = ns ? new Vec3(o.getX() + 0.5, o.getY() + CurveGeometry.RAIL_Y, o.getZ()) : new Vec3(o.getX(), o.getY() + CurveGeometry.RAIL_Y, o.getZ() + 0.5);
+        Vec3 b = ns ? a.add(0, 0, 1) : a.add(1, 0, 0);
+        CurveGeometry straight = new CurveGeometry(a, a.lerp(b, 1 / 3.0), a.lerp(b, 2 / 3.0), b);
+        quad(be, straight, 0, 1, 0, 1, o, sprite, pose, vc);
     }
 
     private static void drawPiece(TrackAnchorBlockEntity be, CurveGeometry g, boolean diagonalStart, boolean diagonalEnd, BlockPos origin,

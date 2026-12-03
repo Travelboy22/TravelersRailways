@@ -1,5 +1,7 @@
 package dev.travelboy.vanillarailways.api;
 
+import net.minecraft.resources.ResourceLocation;
+
 import com.google.gson.Gson;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
@@ -61,6 +63,23 @@ public final class VanillaRailwaysAPI {
     }
 
     // ---------------------------------------------------------------- schedules
+
+    // ------------------------------------------------------------------ rail types
+
+    /**
+     * The rail type with this id (e.g. {@code "minecraft:rail"}, {@code "kubejs:copper_rail"}), or null. Its
+     * fields can be changed from server scripts (undone on /reload), e.g. {@code railType("minecraft:rail").curveMinRadius = 5}.
+     */
+    @Nullable
+    public static RailType railType(String id) {
+        ResourceLocation rl = ResourceLocation.tryParse(id);
+        return rl == null ? null : RailTypes.get(rl);
+    }
+
+    /** Ids of all rail types. */
+    public static List<String> railTypes() {
+        return RailTypes.all().stream().map(t -> t.id.toString()).toList();
+    }
 
     public static Schedule parseSchedule(Object schedule) {
         if (schedule instanceof Schedule s) return s;

@@ -31,7 +31,16 @@ import java.util.List;
 @PrefixGameTestTemplate(false)
 public class SignalGameTests {
 
+    /** The test world is kept between runs: remove carts and items an earlier run left in this test's area. */
+    static void clearArea(GameTestHelper h) {
+        var box = new net.minecraft.world.phys.AABB(h.absolutePos(BlockPos.ZERO)).expandTowards(23, 8, 23).inflate(1);
+        for (var e : h.getLevel().getEntitiesOfClass(net.minecraft.world.entity.Entity.class, box)) {
+            if (!(e instanceof net.minecraft.world.entity.player.Player)) e.discard();
+        }
+    }
+
     private static void floor(GameTestHelper h) {
+        clearArea(h);
         for (int x = 0; x < 24; x++) for (int z = 0; z < 24; z++) h.setBlock(new BlockPos(x, 0, z), Blocks.STONE);
     }
 
