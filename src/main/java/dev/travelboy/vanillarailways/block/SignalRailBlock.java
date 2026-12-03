@@ -1,0 +1,183 @@
+package dev.travelboy.vanillarailways.block;
+
+import com.mojang.serialization.MapCodec;
+import dev.travelboy.vanillarailways.init.ModBlockEntities;
+import dev.travelboy.vanillarailways.init.ModItems;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.LevelReader;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.vehicle.AbstractMinecart;
+import net.minecraft.world.item.context.BlockPlaceContext;
+import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.BaseRailBlock;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.EntityBlock;
+import net.minecraft.world.level.block.Mirror;
+import net.minecraft.world.level.block.Rotation;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntityTicker;
+import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.block.state.properties.BooleanProperty;
+import net.minecraft.world.level.block.state.properties.DirectionProperty;
+import net.minecraft.world.level.block.state.properties.EnumProperty;
+import net.minecraft.world.level.block.state.properties.Property;
+import net.minecraft.world.level.block.state.properties.RailShape;
+import net.minecraft.world.phys.BlockHitResult;
+import org.jetbrains.annotations.Nullable;
+
+/**
+ * A block signal: a vanilla-looking straight rail with a small signal lamp at one edge. Carts travelling in the arrow's direction may only pass when the
+ * section ahead (all rails up to the next signals) holds no other train; otherwise they wait on the signal.
+ * Carts going the other way always pass, unless a second signal was added on the other edge (two-way).
+ * Right-click to turn a one-way signal around; sneak + right-click with an empty hand takes it off.
+ * A comparator reads 15 while the section ahead is occupied.
+ */
+public class SignalRailBlock extends BaseRailBlock implements EntityBlock {
+    public static final MapCodec<SignalRailBlock> CODEC = simpleCodec(SignalRailBlock::new);
+    public static final EnumProperty<RailShape> SHAPE = EnumProperty.create("shape", RailShape.class, RailShape.NORTH_SOUTH, RailShape.EAST_WEST);
+    public static final DirectionProperty FACING = BlockStateProperties.HORIZONTAL_FACING;
+    public static final BooleanProperty RED = BooleanProperty.create("red");
+    /** Also guards the opposite direction (a second signal was added on the other edge). */
+    public static final BooleanProperty BOTH = BooleanProperty.create("both");
+    public static final DirectionProperty SIGN = RailSigns.SIGN;
+
+    public SignalRailBlock(Properties props) {
+        super(true, props);
+        registerDefaultState(stateDefinition.any().setValue(SHAPE, RailShape.NORTH_SOUTH).setValue(FACING, Direction.NORTH)
+            .setValue(RED, false).setValue(BOTH, false).setValue(SIGN, Direction.EAST).setValue(WATERLOGGED, false));
+    }
+
+    @Override
+    protected MapCodec<? extends BaseRailBlock> codec() {
+        return CODEC;
+    }
+
+    @Override
+    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+        builder.add(SHAPE, FACING, RED, BOTH, SIGN, WATERLOGGED);
+    }
+
+    @Override
+    public Property<RailShape> getShapeProperty() {
+        return SHAPE;
+    }
+
+    @Override
+    public boolean isValidRailShape(RailShape shape) {
+        return shape == RailShape.NORTH_SOUTH || shape == RailShape.EAST_WEST;
+    }
+
+    @Override
+    public boolean canMakeSlopes(BlockState state, BlockGetter level, BlockPos pos) {
+        return false;
+    }
+
+    static RailShape shapeFor(Direction facing) {
+        return facing.getAxis() == Direction.Axis.X ? RailShape.EAST_WEST : RailShape.NORTH_SOUTH;
+    }
+
+    @Override
+    public BlockState getStateForPlacement(BlockPlaceContext ctx) {
+        BlockState base = super.getStateForPlacement(ctx);
+        if (base == null) return null;
+        Direction facing = ctx.getHorizontalDirection();
+        return base.setValue(FACING, facing).setValue(SHAPE, shapeFor(facing));
+    }
+
+    @Override
+    protected BlockState updateDir(Level level, BlockPos pos, BlockState state, boolean placing) {
+        // fixed by its arrow; never reshaped by neighbours
+        return state.setValue(SHAPE, shapeFor(state.getValue(FACING)));
+    }
+
+    @Override
+    public RailShape getRailDirection(BlockState state, BlockGetter level, BlockPos pos, @Nullable AbstractMinecart cart) {
+        return shapeFor(state.getValue(FACING));
+    }
+
+    @Override
+    public ItemStack getCloneItemStack(LevelReader level, BlockPos pos, BlockState state) {
+        return new ItemStack(ModItems.SIGNAL_SIGN.get());
+    }
+
+    /** True if carts travelling in {@code dir} are guarded by this signal. */
+    public static boolean guards(BlockState state, Direction dir) {
+        Direction f = state.getValue(FACING);
+        return dir == f || (state.getValue(BOTH) && dir == f.getOpposite());
+    }
+
+    @Nullable
+    @Override
+    public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
+        return new SignalBlockEntity(pos, state);
+    }
+
+    @Nullable
+    @Override
+    public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> type) {
+        if (level.isClientSide || type != ModBlockEntities.SIGNAL.get()) return null;
+        return (l, p, s, be) -> ((SignalBlockEntity) be).serverTick((ServerLevel) l);
+    }
+
+    @Override
+    public void onMinecartPass(BlockState state, Level level, BlockPos pos, AbstractMinecart cart) {
+        if (level instanceof ServerLevel server && level.getBlockEntity(pos) instanceof SignalBlockEntity be) {
+            be.onCartPass(server, cart);
+        }
+    }
+
+    @Override
+    protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
+        if (player.isSecondaryUseActive()) {
+            if (!level.isClientSide) {
+                int count = state.getValue(BOTH) ? 2 : 1;
+                RailSigns.removeSign(level, pos, shapeFor(state.getValue(FACING)), new ItemStack(ModItems.SIGNAL_SIGN.get(), count), player);
+            }
+            return InteractionResult.sidedSuccess(level.isClientSide);
+        }
+        if (state.getValue(BOTH)) return InteractionResult.PASS;
+        if (!level.isClientSide) {
+            if (level.getBlockEntity(pos) instanceof SignalBlockEntity be) be.releaseHeld((ServerLevel) level);
+            level.setBlock(pos, state.setValue(FACING, state.getValue(FACING).getOpposite()), Block.UPDATE_ALL);
+        }
+        return InteractionResult.sidedSuccess(level.isClientSide);
+    }
+
+    @Override
+    protected boolean hasAnalogOutputSignal(BlockState state) {
+        return true;
+    }
+
+    @Override
+    protected int getAnalogOutputSignal(BlockState state, Level level, BlockPos pos) {
+        return state.getValue(RED) ? 15 : 0;
+    }
+
+    @Override
+    protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean moved) {
+        if (!state.is(newState.getBlock()) && level instanceof ServerLevel server && level.getBlockEntity(pos) instanceof SignalBlockEntity be) {
+            be.releaseHeld(server);
+        }
+        super.onRemove(state, level, pos, newState, moved);
+    }
+
+    @Override
+    protected BlockState rotate(BlockState state, Rotation rot) {
+        Direction f = rot.rotate(state.getValue(FACING));
+        return state.setValue(FACING, f).setValue(SHAPE, shapeFor(f)).setValue(SIGN, rot.rotate(state.getValue(SIGN)));
+    }
+
+    @Override
+    protected BlockState mirror(BlockState state, Mirror mirror) {
+        Direction f = mirror.mirror(state.getValue(FACING));
+        return state.setValue(FACING, f).setValue(SHAPE, shapeFor(f)).setValue(SIGN, mirror.mirror(state.getValue(SIGN)));
+    }
+}

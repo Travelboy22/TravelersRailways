@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/rail_curved",
+  "textures": {
+    "rail": "minecraft:block/rail_corner",
+    "particle": "minecraft:block/rail_corner"
+  },
+  "render_type": "minecraft:cutout"
+}

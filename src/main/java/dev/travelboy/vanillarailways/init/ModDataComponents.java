@@ -1,0 +1,22 @@
+package dev.travelboy.vanillarailways.init;
+
+import dev.travelboy.vanillarailways.VanillaRailways;
+import net.minecraft.core.component.DataComponentType;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.neoforged.neoforge.registries.DeferredHolder;
+import net.neoforged.neoforge.registries.DeferredRegister;
+
+public final class ModDataComponents {
+    private ModDataComponents() {}
+
+    public static final DeferredRegister.DataComponents COMPONENTS = DeferredRegister.createDataComponents(net.minecraft.core.registries.Registries.DATA_COMPONENT_TYPE, VanillaRailways.MODID);
+
+    /** The schedule written on a Schedule item (same NBT layout as on a cart). */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<CompoundTag>> SCHEDULE = COMPONENTS.registerComponentType("schedule",
+        b -> b.persistent(CompoundTag.CODEC).networkSynchronized(ByteBufCodecs.COMPOUND_TAG));
+
+    /** Start of a curve being placed with rails in hand: {pos, dir}. Removed once the curve is built or cancelled. */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<CompoundTag>> CURVE_START = COMPONENTS.registerComponentType("curve_start",
+        b -> b.persistent(CompoundTag.CODEC).networkSynchronized(ByteBufCodecs.COMPOUND_TAG));
+}

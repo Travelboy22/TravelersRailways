@@ -1,0 +1,80 @@
+package dev.travelboy.vanillarailways;
+
+import com.mojang.logging.LogUtils;
+import dev.travelboy.vanillarailways.api.RailSettings;
+import dev.travelboy.vanillarailways.config.RailConfig;
+import dev.travelboy.vanillarailways.init.*;
+import dev.travelboy.vanillarailways.item.ScheduleItem;
+import dev.travelboy.vanillarailways.network.ModNetwork;
+import dev.travelboy.vanillarailways.rail.RailNetwork;
+import dev.travelboy.vanillarailways.train.Trains;
+import net.minecraft.server.level.ServerLevel;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.fml.ModContainer;
+import net.neoforged.fml.ModList;
+import net.neoforged.fml.common.Mod;
+import net.neoforged.fml.config.ModConfig;
+import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
+import net.neoforged.neoforge.event.level.BlockEvent;
+import net.neoforged.neoforge.event.server.ServerStoppedEvent;
+import org.slf4j.Logger;
+
+@Mod(VanillaRailways.MODID)
+public class VanillaRailways {
+    public static final String MODID = "vanillarailways";
+    public static final Logger LOGGER = LogUtils.getLogger();
+
+    public VanillaRailways(IEventBus modBus, ModContainer container) {
+        ModBlocks.BLOCKS.register(modBus);
+        ModItems.ITEMS.register(modBus);
+        ModBlockEntities.BLOCK_ENTITIES.register(modBus);
+        ModDataComponents.COMPONENTS.register(modBus);
+        ModTabs.TABS.register(modBus);
+        container.registerConfig(ModConfig.Type.COMMON, RailConfig.SPEC);
+        modBus.addListener(ModNetwork::register);
+        modBus.addListener(this::commonSetup);
+        if (net.neoforged.fml.loading.FMLEnvironment.dist.isClient()) {
+            modBus.addListener(dev.travelboy.vanillarailways.client.ClientSetup::registerRenderers);
+            NeoForge.EVENT_BUS.addListener(dev.travelboy.vanillarailways.client.CurvePreview::onClientTick);
+            NeoForge.EVENT_BUS.addListener(dev.travelboy.vanillarailways.client.CurvePreview::onRenderLevel);
+        }
+
+        NeoForge.EVENT_BUS.addListener((BlockEvent.NeighborNotifyEvent e) -> {
+            if (e.getLevel() instanceof ServerLevel level) RailNetwork.get(level).onBlockChanged(e.getPos(), e.getState());
+        });
+        NeoForge.EVENT_BUS.addListener(ScheduleItem::onEntityInteract);
+        NeoForge.EVENT_BUS.addListener(dev.travelboy.vanillarailways.curve.CurveRiding::onEntityTick);
+        NeoForge.EVENT_BUS.addListener(dev.travelboy.vanillarailways.curve.CurvePlacement::onRightClickBlock);
+        NeoForge.EVENT_BUS.addListener(dev.travelboy.vanillarailways.curve.CurvePlacement::onRightClickItem);
+        NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.RegisterCommandsEvent e) ->
+            dev.travelboy.vanillarailways.command.RailCommands.register(e.getDispatcher()));
+        NeoForge.EVENT_BUS.addListener((ServerStoppedEvent e) -> {
+            RailNetwork.clearAll();
+            dev.travelboy.vanillarailways.curve.CurveRiding.clearAll();
+            RailSettings.resetAll();
+        });
+    }
+
+    private void commonSetup(FMLCommonSetupEvent event) {
+        event.enqueueWork(() -> {
+            if (ModList.get().isLoaded("littlelogistics")) {
+                try {
+                    Trains.register(new dev.travelboy.vanillarailways.compat.littlelogistics.LittleLogisticsAdapter());
+                    LOGGER.info("Vanilla Railways: Little Logistics trains supported");
+                } catch (Throwable t) {
+                    LOGGER.error("Vanilla Railways: Little Logistics support failed to load", t);
+                }
+            }
+            if (ModList.get().isLoaded("railcraft")) {
+                try {
+                    Trains.register(new dev.travelboy.vanillarailways.compat.railcraft.RailcraftAdapter());
+                    LOGGER.info("Vanilla Railways: Railcraft Reborn trains supported");
+                } catch (Throwable t) {
+                    LOGGER.error("Vanilla Railways: Railcraft Reborn support failed to load", t);
+                }
+            }
+        });
+    }
+}

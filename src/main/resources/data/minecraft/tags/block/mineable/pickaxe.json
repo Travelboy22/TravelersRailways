@@ -1,0 +1,9 @@
+{
+  "replace": false,
+  "values": [
+    "vanillarailways:station_rail",
+    "vanillarailways:junction_rail",
+    "vanillarailways:signal_rail",
+    "vanillarailways:track_anchor"
+  ]
+}
