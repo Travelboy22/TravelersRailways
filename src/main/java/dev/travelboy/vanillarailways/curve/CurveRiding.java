@@ -28,7 +28,6 @@ public final class CurveRiding {
 
     private static final String TAG = "vanillarailways_ride";
     private static final double SLOPE_ACCEL = 0.0078125 / Math.sqrt(0.5); // vanilla slope pull, per unit of rise
-    private static final double POWER_BOOST = 0.06;
     private static final double MIN_SPEED = 0.01;
 
     /** One cart on one piece: the end it started from, the way it left it, distance travelled and speed. */
@@ -188,9 +187,13 @@ public final class CurveRiding {
         }
         // slopes: rising track slows, falling track speeds up (in the direction of travel)
         ride.speed -= SLOPE_ACCEL * t.y * Math.signum(ride.speed == 0 ? 1 : ride.speed);
-        if (ride.piece.powered()) ride.speed += POWER_BOOST * Math.signum(ride.speed == 0 ? 1 : ride.speed);
+        var type = ride.piece.type();
+        if (type.acceleration != 0) ride.speed += type.acceleration * Math.signum(ride.speed == 0 ? 1 : ride.speed);
         if (!powered && !inTrain) ride.speed *= cart.isVehicle() ? 0.997 : 0.96;
-        double max = powered ? Math.min(cart.getMaxCartSpeedOnRail(), 0.6) : 0.4;
+        ride.speed *= type.friction;
+        // vanilla rail: 0.4 for plain carts, engines up to 0.6; other kinds of rail cap both at their own top speed
+        double max = powered ? Math.min(cart.getMaxCartSpeedOnRail(), type == dev.travelboy.vanillarailways.api.RailTypes.RAIL || type == dev.travelboy.vanillarailways.api.RailTypes.POWERED_RAIL ? 0.6 : type.maxSpeed)
+            : type.maxSpeed;
         // a coupled car follows the car ahead of it at the gap it had when it reached the curve
         if (ride.ahead != null && level.getEntity(ride.ahead) instanceof AbstractMinecart lead && !lead.isRemoved()) {
             Ride leadRide = RIDES.get(lead.getUUID());

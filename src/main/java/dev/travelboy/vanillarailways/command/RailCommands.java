@@ -18,7 +18,7 @@ import java.util.Arrays;
 import java.util.Locale;
 
 /**
- * {@code /vanillarailways curve <from> <dir> <to> <dir> [powered]} builds a curve piece without the placement tool
+ * {@code /vanillarailways curve <from> <dir> <to> <dir> [rail type]} builds a curve piece without the placement tool
  * (for operators, scripts and testing). Directions: n, ne, e, se, s, sw, w, nw; the second one is the way the piece
  * leaves the second block (pointing back towards the first).
  */
@@ -35,12 +35,22 @@ public final class RailCommands {
                         .then(Commands.argument("to", BlockPosArgument.blockPos())
                             .then(Commands.argument("toDir", StringArgumentType.word())
                                 .suggests((c, b) -> { dirs.forEach(b::suggest); return b.buildFuture(); })
-                                .executes(c -> curve(c, false))
-                                .then(Commands.argument("powered", BoolArgumentType.bool())
-                                    .executes(c -> curve(c, BoolArgumentType.getBool(c, "powered"))))))))));
+                                .executes(c -> curve(c, dev.travelboy.vanillarailways.api.RailTypes.RAIL))
+                                .then(Commands.argument("type", net.minecraft.commands.arguments.ResourceLocationArgument.id())
+                                    .suggests((c, b) -> net.minecraft.commands.SharedSuggestionProvider.suggestResource(
+                                        dev.travelboy.vanillarailways.api.RailTypes.all().stream().filter(t -> t.curves).map(t -> t.id), b))
+                                    .executes(c -> {
+                                        var id = net.minecraft.commands.arguments.ResourceLocationArgument.getId(c, "type");
+                                        var type = dev.travelboy.vanillarailways.api.RailTypes.get(id);
+                                        if (type == null) {
+                                            c.getSource().sendFailure(Component.translatable("vanillarailways.curve.unknown_type", id.toString()));
+                                            return 0;
+                                        }
+                                        return curve(c, type);
+                                    }))))))));
     }
 
-    private static int curve(CommandContext<CommandSourceStack> c, boolean powered) throws CommandSyntaxException {
+    private static int curve(CommandContext<CommandSourceStack> c, dev.travelboy.vanillarailways.api.RailType type) throws CommandSyntaxException {
         BlockPos a = BlockPosArgument.getLoadedBlockPos(c, "from");
         BlockPos b = BlockPosArgument.getLoadedBlockPos(c, "to");
         EndDir da = EndDir.byName(StringArgumentType.getString(c, "fromDir"));
@@ -50,18 +60,18 @@ public final class RailCommands {
             return 0;
         }
         var level = c.getSource().getLevel();
-        Component why = Curves.check(level, a, da, b, db);
+        Component why = Curves.check(level, a, da, b, db, type);
         if (why != null) {
             c.getSource().sendFailure(why);
             return 0;
         }
-        CurveGeometry g = Curves.create(level, a, da, b, db, powered);
+        CurveGeometry g = Curves.create(level, a, da, b, db, type);
         if (g == null) {
             c.getSource().sendFailure(Component.translatable("vanillarailways.curve.failed"));
             return 0;
         }
         c.getSource().sendSuccess(() -> Component.translatable("vanillarailways.curve.built",
-            String.format(Locale.ROOT, "%.1f", g.length), Curves.cost(g)), true);
+            String.format(Locale.ROOT, "%.1f", g.length), Curves.cost(g, type)), true);
         return 1;
     }
 }

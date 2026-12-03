@@ -27,10 +27,21 @@ public class TrackAnchorBlockEntity extends BlockEntity {
     private final List<Connection> connections = new ArrayList<>();
     /** Set when a creative player breaks the block: the pieces then drop no rails. */
     public boolean noDrops;
+    /** The kind of rail this end block replaced (what it turns back into, and what it drops). */
+    private net.minecraft.resources.ResourceLocation baseType = dev.travelboy.vanillarailways.api.RailTypes.RAIL.id;
     private List<CurveGeometry> clientGeometry;
 
     public TrackAnchorBlockEntity(BlockPos pos, BlockState state) {
         super(ModBlockEntities.TRACK_ANCHOR.get(), pos, state);
+    }
+
+    public dev.travelboy.vanillarailways.api.RailType baseType() {
+        return dev.travelboy.vanillarailways.api.RailTypes.getOrRail(baseType);
+    }
+
+    public void setBaseType(dev.travelboy.vanillarailways.api.RailType type) {
+        baseType = type.id;
+        changed();
     }
 
     public List<Connection> connections() {
@@ -93,6 +104,7 @@ public class TrackAnchorBlockEntity extends BlockEntity {
         ListTag list = new ListTag();
         for (Connection c : connections) list.add(c.save());
         tag.put("connections", list);
+        tag.putString("base", baseType.toString());
     }
 
     @Override
@@ -100,6 +112,8 @@ public class TrackAnchorBlockEntity extends BlockEntity {
         super.loadAdditional(tag, registries);
         connections.clear();
         for (Tag t : tag.getList("connections", Tag.TAG_COMPOUND)) connections.add(Connection.load((CompoundTag) t));
+        var base = tag.contains("base") ? net.minecraft.resources.ResourceLocation.tryParse(tag.getString("base")) : null;
+        baseType = base != null ? base : dev.travelboy.vanillarailways.api.RailTypes.RAIL.id;
         clientGeometry = null;
     }
 

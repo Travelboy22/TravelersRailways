@@ -24,7 +24,16 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 @PrefixGameTestTemplate(false)
 public class CurveGameTests {
 
+    /** The test world is kept between runs: remove carts and items an earlier run left in this test's area. */
+    static void clearArea(GameTestHelper h) {
+        var box = new net.minecraft.world.phys.AABB(h.absolutePos(BlockPos.ZERO)).expandTowards(23, 8, 23).inflate(1);
+        for (var e : h.getLevel().getEntitiesOfClass(net.minecraft.world.entity.Entity.class, box)) {
+            if (!(e instanceof net.minecraft.world.entity.player.Player)) e.discard();
+        }
+    }
+
     private static void floor(GameTestHelper h) {
+        clearArea(h);
         for (int x = 0; x < 24; x++) for (int z = 0; z < 24; z++) h.setBlock(new BlockPos(x, 0, z), Blocks.STONE);
     }
 
@@ -67,7 +76,7 @@ public class CurveGameTests {
         var level = h.getLevel();
         BlockPos ra = new BlockPos(2, 1, 2), rb = new BlockPos(10, 1, 10);
         h.setBlock(ra, Blocks.RAIL.defaultBlockState().setValue(RailBlock.SHAPE, RailShape.NORTH_SOUTH));
-        CurveGeometry g = Curves.create(level, h.absolutePos(ra), EndDir.S, h.absolutePos(rb), EndDir.W, false);
+        CurveGeometry g = Curves.create(level, h.absolutePos(ra), EndDir.S, h.absolutePos(rb), EndDir.W, dev.travelboy.vanillarailways.api.RailTypes.RAIL);
         h.assertTrue(g != null, "curve not built");
         h.assertBlockPresent(ModBlocks.TRACK_ANCHOR.get(), ra);
         h.assertBlockPresent(ModBlocks.TRACK_ANCHOR.get(), rb);
@@ -147,7 +156,7 @@ public class CurveGameTests {
             h.setBlock(new BlockPos(2, 1, z), Blocks.POWERED_RAIL.defaultBlockState().setValue(net.minecraft.world.level.block.PoweredRailBlock.SHAPE, RailShape.NORTH_SOUTH)
                 .setValue(net.minecraft.world.level.block.PoweredRailBlock.POWERED, true));
         }
-        h.assertTrue(Curves.create(h.getLevel(), h.absolutePos(new BlockPos(2, 1, 5)), EndDir.S, h.absolutePos(new BlockPos(10, 1, 13)), EndDir.W, true) != null, "curve not built");
+        h.assertTrue(Curves.create(h.getLevel(), h.absolutePos(new BlockPos(2, 1, 5)), EndDir.S, h.absolutePos(new BlockPos(10, 1, 13)), EndDir.W, dev.travelboy.vanillarailways.api.RailTypes.POWERED_RAIL) != null, "curve not built");
         line(h, 11, 13, 20, 13, 1);
         var c = cart(h, 2, 1, 1, 0, 0.4);
         BlockPos origin = h.absolutePos(BlockPos.ZERO);
@@ -170,7 +179,7 @@ public class CurveGameTests {
             h.setBlock(new BlockPos(2, 1, z), Blocks.POWERED_RAIL.defaultBlockState().setValue(net.minecraft.world.level.block.PoweredRailBlock.SHAPE, RailShape.NORTH_SOUTH)
                 .setValue(net.minecraft.world.level.block.PoweredRailBlock.POWERED, true));
         }
-        h.assertTrue(Curves.create(h.getLevel(), h.absolutePos(new BlockPos(2, 1, 4)), EndDir.S, h.absolutePos(new BlockPos(2, 2, 14)), EndDir.N, true) != null, "slope not built");
+        h.assertTrue(Curves.create(h.getLevel(), h.absolutePos(new BlockPos(2, 1, 4)), EndDir.S, h.absolutePos(new BlockPos(2, 2, 14)), EndDir.N, dev.travelboy.vanillarailways.api.RailTypes.POWERED_RAIL) != null, "slope not built");
         for (int z = 15; z <= 20; z++) h.setBlock(new BlockPos(2, 1, z), Blocks.STONE);
         line(h, 2, 15, 2, 20, 2);
         var c = cart(h, 2, 1, 1, 0, 0.4);
@@ -187,7 +196,7 @@ public class CurveGameTests {
         h.setBlock(new BlockPos(4, 1, 4), ModBlocks.JUNCTION_RAIL.get());
         line(h, 4, 5, 4, 20, 1);
         h.setBlock(new BlockPos(5, 1, 4), Blocks.RAIL.defaultBlockState().setValue(RailBlock.SHAPE, RailShape.EAST_WEST));
-        h.assertTrue(Curves.create(h.getLevel(), h.absolutePos(new BlockPos(5, 1, 4)), EndDir.E, h.absolutePos(new BlockPos(13, 1, 12)), EndDir.N, false) != null, "curve not built");
+        h.assertTrue(Curves.create(h.getLevel(), h.absolutePos(new BlockPos(5, 1, 4)), EndDir.E, h.absolutePos(new BlockPos(13, 1, 12)), EndDir.N, dev.travelboy.vanillarailways.api.RailTypes.RAIL) != null, "curve not built");
         line(h, 13, 13, 13, 20, 1);
         h.setBlock(new BlockPos(13, 1, 17), ModBlocks.STATION_RAIL.get().defaultBlockState());
         ((dev.travelboy.vanillarailways.block.StationBlockEntity) h.getBlockEntity(new BlockPos(13, 1, 17))).setStationName("Curvy");
@@ -203,6 +212,36 @@ public class CurveGameTests {
         var section = network.section(h.absolutePos(new BlockPos(13, 1, 19)), net.minecraft.core.Direction.NORTH);
         h.assertTrue(!section.pieces().isEmpty(), "section does not include the curve piece");
         h.assertTrue(section.contains(h.absolutePos(new BlockPos(5, 1, 4))), "section does not reach the far end of the curve");
+        h.succeed();
+    }
+
+    /** Every kind of rail has its own curve limits and cost; pieces remember their kind. */
+    @GameTest(template = "empty24")
+    public static void railTypeCurveLimits(GameTestHelper h) {
+        var level = h.getLevel();
+        BlockPos a = h.absolutePos(new BlockPos(2, 1, 2)), b = h.absolutePos(new BlockPos(10, 1, 10));
+        BlockPos up = h.absolutePos(new BlockPos(2, 2, 18));
+        dev.travelboy.vanillarailways.api.RailType rail = dev.travelboy.vanillarailways.api.RailTypes.RAIL;
+        h.assertTrue(Curves.check(level, a, EndDir.S, b, EndDir.W, rail) == null, "plain rail should make an 8-block curve");
+        var wide = dev.travelboy.vanillarailways.api.RailType.of("test:wide").curveMinRadius(12.0);
+        h.assertTrue(Curves.check(level, a, EndDir.S, b, EndDir.W, wide) != null, "a 12-block minimum radius must refuse an 8-block curve");
+        h.assertTrue(Curves.check(level, a, EndDir.S, up, EndDir.N, rail) == null, "plain rail should climb 1 in 16");
+        var flat = dev.travelboy.vanillarailways.api.RailType.of("test:flat").curveMaxSlope(0.0);
+        h.assertTrue(Curves.check(level, a, EndDir.S, up, EndDir.N, flat) != null, "a rail without slopes must refuse to climb");
+        var stiff = dev.travelboy.vanillarailways.api.RailType.of("test:stiff").curves(false);
+        h.assertTrue(Curves.check(level, a, EndDir.S, b, EndDir.W, stiff) != null, "a rail that can't curve must refuse");
+        var shortType = dev.travelboy.vanillarailways.api.RailType.of("test:short").curveMaxLength(6);
+        h.assertTrue(Curves.check(level, a, EndDir.S, b, EndDir.W, shortType) != null, "a 6-block maximum must refuse a 12-block piece");
+        CurveGeometry g = CurveGeometry.of(a, EndDir.S, b, EndDir.W);
+        var cheap = dev.travelboy.vanillarailways.api.RailType.of("test:cheap").curveCost(0.5);
+        int full = Curves.cost(g, rail), half = Curves.cost(g, cheap);
+        h.assertTrue(half < full && half >= full / 2, "half-cost rail should cost about half: " + half + " vs " + full);
+        // pieces keep their kind through saving, and old saves' "powered" flag still loads
+        var c = new dev.travelboy.vanillarailways.curve.Connection(b, EndDir.S, EndDir.W, dev.travelboy.vanillarailways.api.RailTypes.POWERED_RAIL);
+        h.assertTrue(dev.travelboy.vanillarailways.curve.Connection.load(c.save()).type() == dev.travelboy.vanillarailways.api.RailTypes.POWERED_RAIL, "type lost on save");
+        var old = new net.minecraft.nbt.CompoundTag();
+        old.putLong("other", b.asLong()); old.putString("mine", "S"); old.putString("theirs", "W"); old.putBoolean("powered", true);
+        h.assertTrue(dev.travelboy.vanillarailways.curve.Connection.load(old).type() == dev.travelboy.vanillarailways.api.RailTypes.POWERED_RAIL, "old powered piece not loaded as powered rail");
         h.succeed();
     }
 }

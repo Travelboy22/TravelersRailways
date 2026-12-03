@@ -48,20 +48,24 @@ right-click with an empty hand takes the sign off again and leaves a plain rail.
 
 ## Curved and sloped track
 
-Build track like Create: hold rails (or powered rails) and right-click the end of a track, then aim where the track
+Build track like Create: hold rails (powered rails, or any rail type a modpack adds) and right-click the end of a track, then aim where the track
 should arrive. A preview follows your crosshair, green with the length and rail cost, or red with the reason
 (too sharp, too steep, too long, blocked, not enough rails). Right-click to build; the track arrives heading the way
 you look, snapped to 8 directions (sneak flips it). Sneak + right-click the air cancels.
 
 - Wide curves (smallest radius 7), 45-degree diagonals, S-bends and smooth slopes up to 1 block up per 2 across that
-  ease in and level out. Pieces up to 32 blocks; all limits are in the config and can be changed from KubeJS.
-- Drawn with the vanilla rail texture (powered rail texture for powered pieces).
-- Costs about one rail per block (free in creative); breaking either end drops the rails.
+  ease in and level out. Pieces up to 32 blocks. These limits are in the config, and every kind of rail can have
+  its own (see Custom rails below).
+- Drawn with the texture of the rail they were laid with.
+- Costs about one rail per block (free in creative; other rail types can cost more or less); breaking either end
+  drops the rails.
 - Every minecart rides them: vanilla carts (with riders), furnace carts, Little Logistics and Railcraft Reborn trains.
-  Slopes speed carts up or slow them down, powered pieces push, coupled cars keep their gap.
+  Slopes speed carts up or slow them down, powered pieces push, each rail type's top speed applies, coupled cars
+  keep their gap.
 - Routing and signal sections work across curves. Station, signal and junction rails go on the normal rails between
   curves.
-- Operators can also build pieces with `/vanillarailways curve <from> <dir> <to> <dir> [powered]`.
+- Operators can also build pieces with `/vanillarailways curve <from> <dir> <to> <dir> [rail type]`, e.g.
+  `/vanillarailways curve 0 64 0 s 14 64 14 w minecraft:powered_rail`.
 
 ### Wait conditions
 
@@ -113,6 +117,58 @@ VanillaRailwaysEvents.customCondition('is_day', e => { e.met = e.level.isDay() }
 
 Condition types for scripts: `time`, `cargo_full`, `cargo_empty`, `cargo_idle` (`ticks` or `seconds`),
 `redstone_on`, `redstone_off`, `station_occupied`, `station_free` (`text`: station name), `custom` (`text`: id).
+
+### Custom rails
+
+Modpacks can add new kinds of rail with a KubeJS startup script. Each one is a real rail block (with corners and
+slopes like vanilla's, tagged `minecraft:rails`) that also works with curves, stations, signals and junctions. Every
+setting is optional:
+
+```js
+// kubejs/startup_scripts/copper_rail.js
+StartupEvents.registry('block', event => {
+  event.create('copper_rail', 'vanillarailways:rail')
+    .displayName('Copper Rail')
+    .railTexture('kubejs:block/copper_rail')          // straight rail and curve pieces (default kubejs:block/copper_rail)
+    .cornerTexture('kubejs:block/copper_rail_corner') // 90-degree corner (default: the rail texture + _corner)
+    .curveTexture('kubejs:block/copper_rail')         // only if curves should look different
+    .maxSpeed(0.25)        // top speed in blocks per tick, locomotives included (vanilla rail: 0.4)
+    .acceleration(0)       // push every tick in the direction of travel, like an always-on powered rail
+    .friction(1)           // speed is multiplied by this every tick (1 = no extra drag, 0.95 = sticky)
+    .corners(true)         // may form vanilla-style corners
+    .slopes(true)          // may go up and down blocks vanilla-style
+    .curves(true)          // may be laid as curve pieces
+    .curveMinRadius(12)    // tightest horizontal curve, in blocks (default: config, 7)
+    .curveMaxSlope(0.25)   // steepest curve gradient, height per block (default: config, 0.5; 0 = level only)
+    .curveMaxLength(32)    // longest curve piece (default: config, 32)
+    .curveCost(0.5)        // rails a curve costs per block of length (1 = one per block)
+})
+```
+
+The usual block-builder settings (hardness, sound, `displayName`, tags) work too. Put the textures in
+`kubejs/assets/kubejs/textures/block/` (16x16, like vanilla's `rail.png` and `rail_corner.png`). Recipes are
+ordinary KubeJS recipes:
+
+```js
+// kubejs/server_scripts/copper_rail_recipe.js: 6 copper + 1 stick make 32 copper rails
+ServerEvents.recipes(event => {
+  event.shaped('32x kubejs:copper_rail', ['C C', 'CSC', 'C C'], { C: 'minecraft:copper_ingot', S: 'minecraft:stick' })
+})
+```
+
+A complete example with textures is in [`examples/kubejs`](examples/kubejs).
+
+Server scripts can change any rail type's settings while the game runs, vanilla's own rails included (changes are
+undone on `/reload` before the scripts run again):
+
+```js
+VanillaRailways.railType('minecraft:rail').curveMinRadius = 5       // tighter curves for plain rail
+VanillaRailways.railType('kubejs:copper_rail').maxSpeed = 0.3
+VanillaRailways.railTypes()                                          // ['minecraft:rail', 'minecraft:powered_rail', ...]
+```
+
+Other mods can do the same in Java: register a `RailType` with `RailTypes.register(...)` and make the block a
+`CustomRailBlock`.
 
 Recipes, loot tables and tags are ordinary data files, so KubeJS (or a datapack) can change them as usual. Entity
 types in the tag `vanillarailways:ignored_carts` are ignored by stations, signals and junction routing.

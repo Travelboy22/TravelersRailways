@@ -1,6 +1,8 @@
 package dev.travelboy.vanillarailways.curve;
 
 import dev.travelboy.vanillarailways.api.RailSettings;
+import dev.travelboy.vanillarailways.api.RailType;
+import dev.travelboy.vanillarailways.api.RailTypes;
 import dev.travelboy.vanillarailways.block.TrackAnchorBlock;
 import dev.travelboy.vanillarailways.block.TrackAnchorBlockEntity;
 import dev.travelboy.vanillarailways.init.ModBlocks;
@@ -22,9 +24,19 @@ import org.jetbrains.annotations.Nullable;
 public final class Curves {
     private Curves() {}
 
-    /** Rails a piece costs (and drops when removed). */
+    /** Rails a piece of vanilla rail costs (and drops when removed). */
     public static int cost(CurveGeometry g) {
-        return Math.max(1, (int) Math.ceil(g.length - 1));
+        return cost(g, RailTypes.RAIL);
+    }
+
+    /** Rails a piece of this kind costs (and drops when removed). */
+    public static int cost(CurveGeometry g, RailType type) {
+        return Math.max(1, (int) Math.ceil((g.length - 1) * type.curveCost - 1.0E-6));
+    }
+
+    @Nullable
+    public static Component check(Level level, BlockPos a, EndDir da, BlockPos b, EndDir db) {
+        return check(level, a, da, b, db, RailTypes.RAIL);
     }
 
     /**
@@ -32,7 +44,8 @@ public final class Curves {
      * or null if it can.
      */
     @Nullable
-    public static Component check(Level level, BlockPos a, EndDir da, BlockPos b, EndDir db) {
+    public static Component check(Level level, BlockPos a, EndDir da, BlockPos b, EndDir db, RailType type) {
+        if (!type.curves) return Component.translatable("vanillarailways.curve.not_curvable", type.item().getDescription());
         if (a.equals(b)) return Component.translatable("vanillarailways.curve.same_block");
         Vec3 ab = Vec3.atCenterOf(b).subtract(Vec3.atCenterOf(a));
         Vec3 flat = new Vec3(ab.x, 0, ab.z);
@@ -40,9 +53,12 @@ public final class Curves {
         Vec3 dir = flat.normalize();
         if (dir.dot(da.vec()) < 0.2 || dir.scale(-1).dot(db.vec()) < 0.2) return Component.translatable("vanillarailways.curve.wrong_way");
         CurveGeometry g = CurveGeometry.of(a, da, b, db);
-        if (g.length > RailSettings.curveMaxLength()) return Component.translatable("vanillarailways.curve.too_long", RailSettings.curveMaxLength());
-        if (g.maxSlope() > RailSettings.curveMaxSlope() + 1.0E-6) return Component.translatable("vanillarailways.curve.too_steep");
-        if (g.minRadius() < RailSettings.curveMinRadius() - 1.0E-6) return Component.translatable("vanillarailways.curve.too_sharp", (int) RailSettings.curveMinRadius());
+        if (g.length > type.maxLength()) return Component.translatable("vanillarailways.curve.too_long", type.maxLength());
+        if (g.maxSlope() > type.maxSlope() + 1.0E-6) {
+            return type.maxSlope() <= 1.0E-6 ? Component.translatable("vanillarailways.curve.no_slopes", type.item().getDescription())
+                : Component.translatable("vanillarailways.curve.too_steep");
+        }
+        if (g.minRadius() < type.minRadius() - 1.0E-6) return Component.translatable("vanillarailways.curve.too_sharp", (int) Math.ceil(type.minRadius() - 1.0E-6));
         if (!canAnchor(level, a, da)) return Component.translatable("vanillarailways.curve.end_blocked", a.toShortString());
         if (!canAnchor(level, b, db)) return Component.translatable("vanillarailways.curve.end_blocked", b.toShortString());
         BlockPos blocked = firstBlocked(level, g, a, b);
@@ -62,9 +78,9 @@ public final class Curves {
             }
             return false;
         }
-        if (s.is(Blocks.RAIL)) {
-            RailShape shape = s.getValue(RailBlock.SHAPE);
-            return !dir.diagonal() && shape == axisShape(dir);
+        RailType type = plainType(s);
+        if (type != null) {
+            return !dir.diagonal() && plainShape(s) == axisShape(dir);
         }
         return s.canBeReplaced();
     }
@@ -88,12 +104,12 @@ public final class Curves {
 
     /** Builds the piece (after {@link #check}). Returns its geometry, or null if it can't be built. */
     @Nullable
-    public static CurveGeometry create(Level level, BlockPos a, EndDir da, BlockPos b, EndDir db, boolean powered) {
-        if (check(level, a, da, b, db) != null) return null;
+    public static CurveGeometry create(Level level, BlockPos a, EndDir da, BlockPos b, EndDir db, RailType type) {
+        if (check(level, a, da, b, db, type) != null) return null;
         TrackAnchorBlockEntity ea = makeAnchor(level, a, da);
         TrackAnchorBlockEntity eb = makeAnchor(level, b, db);
         if (ea == null || eb == null) return null;
-        Connection ca = new Connection(b.immutable(), da, db, powered);
+        Connection ca = new Connection(b.immutable(), da, db, type);
         ea.add(ca);
         eb.add(ca.reversed(a.immutable()));
         dev.travelboy.vanillarailways.rail.RailNetwork.get(level).invalidate();
@@ -104,9 +120,14 @@ public final class Curves {
     private static TrackAnchorBlockEntity makeAnchor(Level level, BlockPos pos, EndDir dir) {
         BlockState s = level.getBlockState(pos);
         if (!(s.getBlock() instanceof TrackAnchorBlock)) {
+            RailType base = plainType(s);
+            if (base == null) base = RailTypes.RAIL;
+            boolean custom = !dir.diagonal() && !base.isVanillaRail();
             BlockState anchor = ModBlocks.TRACK_ANCHOR.get().defaultBlockState()
-                .setValue(TrackAnchorBlock.SHAPE, axisShape(dir)).setValue(TrackAnchorBlock.DIAGONAL, dir.diagonal());
+                .setValue(TrackAnchorBlock.SHAPE, axisShape(dir)).setValue(TrackAnchorBlock.DIAGONAL, dir.diagonal())
+                .setValue(TrackAnchorBlock.CUSTOM, custom);
             level.setBlock(pos, anchor, Block.UPDATE_ALL);
+            if (level.getBlockEntity(pos) instanceof TrackAnchorBlockEntity be) be.setBaseType(base);
         }
         return level.getBlockEntity(pos) instanceof TrackAnchorBlockEntity be ? be : null;
     }
@@ -118,7 +139,7 @@ public final class Curves {
             CurveGeometry g = c.geometry(pos);
             if (!be.noDrops) {
                 Vec3 mid = g.pointAt(g.length / 2);
-                Block.popResource(level, BlockPos.containing(mid), new ItemStack(c.powered() ? Items.POWERED_RAIL : Items.RAIL, cost(g)));
+                Block.popResource(level, BlockPos.containing(mid), new ItemStack(c.type().item(), cost(g, c.type())));
             }
             if (level.getBlockEntity(c.other()) instanceof TrackAnchorBlockEntity other) {
                 other.removeTo(pos);
@@ -132,7 +153,7 @@ public final class Curves {
     public static void removePiece(ServerLevel level, BlockPos pos, Connection c, boolean drop) {
         CurveRiding.pieceRemoved(CurveRiding.PieceKey.of(pos, c.other()));
         CurveGeometry g = c.geometry(pos);
-        if (drop) Block.popResource(level, BlockPos.containing(g.pointAt(g.length / 2)), new ItemStack(c.powered() ? Items.POWERED_RAIL : Items.RAIL, cost(g)));
+        if (drop) Block.popResource(level, BlockPos.containing(g.pointAt(g.length / 2)), new ItemStack(c.type().item(), cost(g, c.type())));
         if (level.getBlockEntity(pos) instanceof TrackAnchorBlockEntity a) {
             a.removeTo(c.other());
             if (a.connections().isEmpty()) tidyLoneEnd(level, pos);
@@ -148,8 +169,37 @@ public final class Curves {
     private static void tidyLoneEnd(ServerLevel level, BlockPos pos) {
         BlockState s = level.getBlockState(pos);
         if (!(s.getBlock() instanceof TrackAnchorBlock)) return;
+        RailType base = level.getBlockEntity(pos) instanceof TrackAnchorBlockEntity be ? be.baseType() : RailTypes.RAIL;
+        if (level.getBlockEntity(pos) instanceof TrackAnchorBlockEntity be) be.noDrops = true;
         if (s.getValue(TrackAnchorBlock.DIAGONAL)) level.setBlock(pos, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
-        else level.setBlock(pos, Blocks.RAIL.defaultBlockState().setValue(RailBlock.SHAPE, s.getValue(TrackAnchorBlock.SHAPE)), Block.UPDATE_ALL);
+        else level.setBlock(pos, plainRail(base, s.getValue(TrackAnchorBlock.SHAPE)), Block.UPDATE_ALL);
+    }
+
+    /** The kind of plain (block) rail at this state that curve pieces may start from, or null. */
+    @Nullable
+    public static RailType plainType(BlockState s) {
+        if (!(s.getBlock() instanceof net.minecraft.world.level.block.BaseRailBlock rail) || s.getBlock() instanceof TrackAnchorBlock) return null;
+        RailType t = RailTypes.byState(s);
+        if (t == null || t == RailTypes.POWERED_RAIL) return null;
+        RailShape shape = plainShape(s);
+        return shape == RailShape.NORTH_SOUTH || shape == RailShape.EAST_WEST ? t : null;
+    }
+
+    @Nullable
+    public static RailShape plainShape(BlockState s) {
+        if (!(s.getBlock() instanceof net.minecraft.world.level.block.BaseRailBlock rail)) return null;
+        var prop = rail.getShapeProperty();
+        return s.hasProperty(prop) ? s.getValue(prop) : null;
+    }
+
+    /** A plain rail block of this kind lying along {@code shape}. */
+    public static BlockState plainRail(RailType type, RailShape shape) {
+        Block b = type.block();
+        if (b instanceof net.minecraft.world.level.block.BaseRailBlock rail && b.defaultBlockState().hasProperty(rail.getShapeProperty())
+            && rail.getShapeProperty().getPossibleValues().contains(shape)) {
+            return b.defaultBlockState().setValue(rail.getShapeProperty(), shape);
+        }
+        return Blocks.RAIL.defaultBlockState().setValue(RailBlock.SHAPE, shape);
     }
 
     /** Where the track leads when leaving end block {@code pos} along piece(s) starting in {@code dir}. */

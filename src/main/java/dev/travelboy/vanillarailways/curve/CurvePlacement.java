@@ -41,7 +41,14 @@ public final class CurvePlacement {
     public record Plan(End start, End target, @Nullable CurveGeometry geometry, @Nullable Component problem, int cost) {}
 
     public static boolean isRailItem(ItemStack stack) {
-        return stack.is(Items.RAIL) || stack.is(Items.POWERED_RAIL);
+        var t = dev.travelboy.vanillarailways.api.RailTypes.byItem(stack);
+        return t != null && t.curves;
+    }
+
+    /** The kind of rail the player lays with the item in their main hand (plain rail if it isn't one). */
+    public static dev.travelboy.vanillarailways.api.RailType heldType(Player player) {
+        var t = dev.travelboy.vanillarailways.api.RailTypes.byItem(player.getMainHandItem());
+        return t == null ? dev.travelboy.vanillarailways.api.RailTypes.RAIL : t;
     }
 
     // ------------------------------------------------------------------ selection stored on the held stack
@@ -90,8 +97,8 @@ public final class CurvePlacement {
             EndDir free = list.get(0).mine().opposite();
             return be.canAdd(free) ? new End(pos.immutable(), free) : null;
         }
-        if (!s.is(Blocks.RAIL)) return null;
-        RailShape shape = s.getValue(RailBlock.SHAPE);
+        if (Curves.plainType(s) == null) return null;
+        RailShape shape = Curves.plainShape(s);
         Direction a, b;
         if (shape == RailShape.NORTH_SOUTH) { a = Direction.NORTH; b = Direction.SOUTH; }
         else if (shape == RailShape.EAST_WEST) { a = Direction.EAST; b = Direction.WEST; }
@@ -117,9 +124,8 @@ public final class CurvePlacement {
             if (list.size() != 1) return null;
             return new End(pos.immutable(), list.get(0).mine().opposite());
         }
-        if (s.is(Blocks.RAIL)) {
-            RailShape shape = s.getValue(RailBlock.SHAPE);
-            if (shape != RailShape.NORTH_SOUTH && shape != RailShape.EAST_WEST) return null;
+        if (Curves.plainType(s) != null) {
+            RailShape shape = Curves.plainShape(s);
             Vec3 back = Vec3.atCenterOf(start.pos()).subtract(Vec3.atCenterOf(pos));
             EndDir d = shape == RailShape.NORTH_SOUTH ? (back.z < 0 ? EndDir.N : EndDir.S) : (back.x < 0 ? EndDir.W : EndDir.E);
             return new End(pos.immutable(), d);
@@ -131,7 +137,9 @@ public final class CurvePlacement {
     }
 
     public static double range() {
-        return RailSettings.curveMaxLength() + 4;
+        int max = RailSettings.curveMaxLength();
+        for (var t : dev.travelboy.vanillarailways.api.RailTypes.all()) if (t.curves) max = Math.max(max, t.maxLength());
+        return max + 4;
     }
 
     /** The block the player is pointing at for the second click (further than normal reach). */
@@ -150,10 +158,11 @@ public final class CurvePlacement {
         if (target == null) return new Plan(start, null, null, Component.translatable("vanillarailways.curve.bad_target"), 0);
         if (target.pos().equals(start.pos())) return new Plan(start, target, null, Component.translatable("vanillarailways.curve.same_block"), 0);
         CurveGeometry g = CurveGeometry.of(start.pos(), start.dir(), target.pos(), target.dir());
-        Component problem = Curves.check(level, start.pos(), start.dir(), target.pos(), target.dir());
-        int cost = Curves.cost(g);
+        var type = heldType(player);
+        Component problem = Curves.check(level, start.pos(), start.dir(), target.pos(), target.dir(), type);
+        int cost = Curves.cost(g, type);
         if (problem == null && !player.getAbilities().instabuild) {
-            Item item = player.getMainHandItem().is(Items.POWERED_RAIL) ? Items.POWERED_RAIL : Items.RAIL;
+            Item item = type.item();
             int have = player.getInventory().clearOrCountMatchingItems(st -> st.is(item), 0, player.inventoryMenu.getCraftSlots());
             if (have < cost) problem = Component.translatable("vanillarailways.curve.not_enough", cost, item.getDescription());
         }
@@ -223,10 +232,10 @@ public final class CurvePlacement {
             player.displayClientMessage(plan.problem(), true);
             return false;
         }
-        boolean powered = stack.is(Items.POWERED_RAIL);
-        Item item = powered ? Items.POWERED_RAIL : Items.RAIL;
+        var type = heldType(player);
+        Item item = type.item();
         select(stack, null);
-        CurveGeometry g = Curves.create(level, start.pos(), start.dir(), plan.target().pos(), plan.target().dir(), powered);
+        CurveGeometry g = Curves.create(level, start.pos(), start.dir(), plan.target().pos(), plan.target().dir(), type);
         if (g == null) {
             player.displayClientMessage(Component.translatable("vanillarailways.curve.failed"), true);
             return false;

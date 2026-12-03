@@ -107,6 +107,7 @@ public class RailGameTests {
         }
 
         void build() {
+            CurveGameTests.clearArea(h);
             for (int i = 0; i < pos.size(); i++) h.setBlock(pos.get(i), states.get(i));
             for (int i = 0; i < pos.size(); i++) h.getLevel().setBlock(h.absolutePos(pos.get(i)), states.get(i), 2);
             for (Object[] n : names) {
