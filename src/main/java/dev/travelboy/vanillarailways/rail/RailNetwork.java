@@ -331,6 +331,7 @@ public final class RailNetwork {
             BlockPos pos = step.pos();
             BlockState state = level.getBlockState(pos);
             if (state.getBlock() instanceof SignalRailBlock) { // boundary
+                if (pos.equals(signal)) continue; // back at the signal the section starts from
                 Direction travel = step.enteredFrom().getOpposite();
                 if (boundarySeen.add(pos.asLong() * 8 + travel.get2DDataValue())) boundaries.add(new Boundary(pos.immutable(), travel));
                 continue;
@@ -381,13 +382,22 @@ public final class RailNetwork {
                 if (rider != null) return rider;
             }
         }
-        if (section.box() == null) return null;
-        for (AbstractMinecart cart : level.getEntitiesOfClass(AbstractMinecart.class, section.box())) {
+        if (section.box() != null) for (AbstractMinecart cart : level.getEntitiesOfClass(AbstractMinecart.class, section.box())) {
             if (cart.isRemoved() || Trains.ignored(cart)) continue;
             BlockPos p = cart.blockPosition();
             if (!section.contains(p) && !section.contains(p.below())) continue;
             UUID id = Trains.trainId(cart);
             if (!id.equals(except)) return id;
+        }
+        // a train standing on a signal rail at the far end (waiting there) still occupies the section
+        for (Boundary b : section.boundaries()) {
+            for (AbstractMinecart cart : level.getEntitiesOfClass(AbstractMinecart.class, new AABB(b.pos()).inflate(0, 1, 0))) {
+                if (cart.isRemoved() || Trains.ignored(cart)) continue;
+                BlockPos p = cart.blockPosition();
+                if (!p.equals(b.pos()) && !p.below().equals(b.pos())) continue;
+                UUID id = Trains.trainId(cart);
+                if (!id.equals(except)) return id;
+            }
         }
         return null;
     }
