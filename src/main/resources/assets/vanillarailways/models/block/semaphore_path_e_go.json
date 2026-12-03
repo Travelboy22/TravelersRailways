@@ -1,0 +1,119 @@
+{
+ "render_type": "minecraft:cutout",
+ "textures": {
+  "arm": "vanillarailways:block/semaphore_arm_path",
+  "post": "vanillarailways:block/semaphore_post",
+  "particle": "vanillarailways:block/semaphore_post"
+ },
+ "elements": [
+  {
+   "from": [
+    8.5,
+    10.5,
+    -5
+   ],
+   "to": [
+    9.0,
+    12.5,
+    1.0
+   ],
+   "faces": {
+    "west": {
+     "texture": "#arm",
+     "uv": [
+      0,
+      3,
+      16,
+      9
+     ]
+    },
+    "east": {
+     "texture": "#arm",
+     "uv": [
+      16,
+      3,
+      0,
+      9
+     ]
+    },
+    "north": {
+     "texture": "#arm",
+     "uv": [
+      0,
+      3,
+      1,
+      9
+     ]
+    },
+    "south": {
+     "texture": "#arm",
+     "uv": [
+      15,
+      3,
+      16,
+      9
+     ]
+    },
+    "up": {
+     "texture": "#arm",
+     "uv": [
+      0,
+      1,
+      16,
+      2
+     ]
+    },
+    "down": {
+     "texture": "#arm",
+     "uv": [
+      0,
+      1,
+      16,
+      2
+     ]
+    }
+   },
+   "rotation": {
+    "origin": [
+     8,
+     11.5,
+     0.75
+    ],
+    "axis": "x",
+    "angle": -45
+   }
+  },
+  {
+   "from": [
+    8.5,
+    9.25,
+    0.25
+   ],
+   "to": [
+    9.0,
+    10.25,
+    1.25
+   ],
+   "faces": {
+    "north": {
+     "texture": "#post"
+    },
+    "south": {
+     "texture": "#post"
+    },
+    "east": {
+     "texture": "#post"
+    },
+    "west": {
+     "texture": "#post"
+    },
+    "up": {
+     "texture": "#post"
+    },
+    "down": {
+     "texture": "#post"
+    }
+   }
+  }
+ ]
+}

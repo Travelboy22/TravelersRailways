@@ -39,6 +39,10 @@ public class VanillaRailways {
         MinecraftForge.EVENT_BUS.addListener((BlockEvent.NeighborNotifyEvent e) -> {
             if (e.getLevel() instanceof ServerLevel level) RailNetwork.get(level).onBlockChanged(e.getPos(), e.getState());
         });
+        MinecraftForge.EVENT_BUS.addListener((net.minecraftforge.event.TickEvent.LevelTickEvent e) -> {
+            if (e.phase == net.minecraftforge.event.TickEvent.Phase.END && e.level instanceof net.minecraft.server.level.ServerLevel sl)
+                dev.travelboy.vanillarailways.rail.RailNetwork.get(sl).paths().tick(sl);
+        });
         MinecraftForge.EVENT_BUS.addListener(ScheduleItem::onEntityInteract);
         MinecraftForge.EVENT_BUS.addListener(dev.travelboy.vanillarailways.curve.CurvePlacement::onRightClickBlock);
         MinecraftForge.EVENT_BUS.addListener(dev.travelboy.vanillarailways.curve.CurvePlacement::onRightClickItem);

@@ -12,13 +12,31 @@ import net.minecraft.world.entity.vehicle.AbstractMinecart;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
 import java.util.UUID;
 
+/**
+ * The logic of a signal rail, by {@link SignalType}:
+ * <ul>
+ *   <li>block: a train may pass when the section ahead is free;</li>
+ *   <li>entry / combo: as block, and at least one exit (or combo) signal at the far end of the section must be
+ *       clear (if the section has any);</li>
+ *   <li>exit: as block (entry and combo signals behind it read it);</li>
+ *   <li>path / one-way path: a train may pass when it can reserve its path up to the next signal.</li>
+ * </ul>
+ * A train that may not pass waits on the signal rail and tries again every tick.
+ */
 public class SignalBlockEntity extends BlockEntity {
+    /** How deep chains of combo signals are followed. */
+    private static final int MAX_PRESIGNAL_DEPTH = 8;
+
     @Nullable private Holding holding;
+    /** Path signals: the train cleared through this signal and the first block of its path (arm raised while held). */
+    @Nullable private UUID clearedTrain;
+    @Nullable private BlockPos clearedTo;
 
     public SignalBlockEntity(BlockPos pos, BlockState state) {
         super(ModBlockEntities.SIGNAL.get(), pos, state);
@@ -29,6 +47,11 @@ public class SignalBlockEntity extends BlockEntity {
         return s.hasProperty(SignalRailBlock.FACING) ? s.getValue(SignalRailBlock.FACING) : Direction.NORTH;
     }
 
+    private SignalType type() {
+        BlockState s = getBlockState();
+        return s.hasProperty(SignalRailBlock.TYPE) ? s.getValue(SignalRailBlock.TYPE) : SignalType.BLOCK;
+    }
+
     public RailNetwork.Section section(ServerLevel level) {
         return section(level, facing());
     }
@@ -37,31 +60,52 @@ public class SignalBlockEntity extends BlockEntity {
         return RailNetwork.get(level).section(worldPosition, dir);
     }
 
-    private boolean anyOccupied(ServerLevel level) {
-        RailNetwork net = RailNetwork.get(level);
-        if (net.occupant(section(level, facing()), null) != null) return true;
-        BlockState s = getBlockState();
-        return s.hasProperty(SignalRailBlock.BOTH) && s.getValue(SignalRailBlock.BOTH)
-            && net.occupant(section(level, facing().getOpposite()), null) != null;
-    }
-
     public boolean isHolding() {
         return holding != null;
     }
+
+    // ------------------------------------------------------------------ block-family rules
+
+    /** May a train (null = any train) travelling {@code dir} enter the section behind this block-family signal? */
+    static boolean blockClear(ServerLevel level, BlockPos pos, BlockState state, Direction dir, @Nullable UUID train, int depth) {
+        RailNetwork net = RailNetwork.get(level);
+        RailNetwork.Section section = net.section(pos, dir);
+        if (net.occupant(section, train) != null) return false;
+        SignalType type = state.getValue(SignalRailBlock.TYPE);
+        if (!type.readsExits() || depth >= MAX_PRESIGNAL_DEPTH) return true;
+        boolean anyExit = false;
+        for (RailNetwork.Boundary b : section.boundaries()) {
+            BlockState s = level.getBlockState(b.pos());
+            if (!(s.getBlock() instanceof SignalRailBlock) || !SignalRailBlock.guards(s, b.travel())) continue;
+            if (!s.getValue(SignalRailBlock.TYPE).isExit()) continue;
+            anyExit = true;
+            if (blockClear(level, b.pos(), s, b.travel(), null, depth + 1)) return true;
+        }
+        return !anyExit; // with no exit signals an entry signal works like a block signal
+    }
+
+    // ------------------------------------------------------------------ trains
 
     public void onCartPass(ServerLevel level, AbstractMinecart cart) {
         if (Trains.ignored(cart)) return;
         UUID train = Trains.trainId(cart);
         if (holding != null) {
-            if (holding.train.equals(train)) cart.setDeltaMovement(net.minecraft.world.phys.Vec3.ZERO);
+            if (holding.train.equals(train)) cart.setDeltaMovement(Vec3.ZERO);
             return;
         }
+        BlockState state = getBlockState();
         Direction dir = Holding.travelDirection(cart, worldPosition, facing().getAxis());
-        if (!SignalRailBlock.guards(getBlockState(), dir)) return; // leaving the protected section, or going the other way
-        RailNetwork net = RailNetwork.get(level);
-        RailNetwork.Section section = section(level, dir);
-        if (net.occupant(section, train) == null) {
-            net.reserve(section, train);
+        if (!SignalRailBlock.guards(state, dir)) return; // the back of a signal: path signals let trains through
+        if (type().isPath()) {
+            RailNetwork net = RailNetwork.get(level);
+            if (train.equals(clearedTrain) && clearedTo != null && train.equals(net.paths().owner(clearedTo))) return; // already cleared
+            BlockPos to = net.paths().tryReserve(level, cart, worldPosition, dir);
+            if (to != null) {
+                clear(level, train, to);
+                return;
+            }
+        } else if (blockClear(level, worldPosition, state, dir, train, 0)) {
+            RailNetwork.get(level).reserve(section(level, dir), train);
             return;
         }
         holding = new Holding(train, cart.getUUID(), dir);
@@ -70,32 +114,65 @@ public class SignalBlockEntity extends BlockEntity {
         setChanged();
     }
 
+    private void clear(ServerLevel level, UUID train, BlockPos to) {
+        clearedTrain = train;
+        clearedTo = to.immutable();
+        setRed(level, false);
+        setChanged();
+    }
+
     public void serverTick(ServerLevel level) {
         if (holding != null) {
-            AbstractMinecart anchor = holding.anchor(level);
-            if (anchor == null) {
-                holding = null;
-                setChanged();
-                return;
-            }
-            List<AbstractMinecart> cars = Trains.cars(anchor);
-            RailNetwork net = RailNetwork.get(level);
-            RailNetwork.Section section = section(level, holding.direction);
-            UUID train = Trains.trainId(anchor);
-            if (net.occupant(section, train) == null) {
-                net.reserve(section, train);
-                Direction dir = holding.direction;
-                holding = null;
-                setChanged();
-                Trains.release(cars, anchor, dir);
-                setRed(level, false);
-            } else {
-                Trains.hold(cars, anchor, worldPosition);
-            }
+            tickHolding(level);
             return;
         }
-        if (level.getGameTime() % RailSettings.signalUpdateInterval() == Math.floorMod(worldPosition.asLong(), RailSettings.signalUpdateInterval())) {
-            setRed(level, anyOccupied(level));
+        int interval = RailSettings.signalUpdateInterval();
+        if (type().isPath()) {
+            // the arm stays raised while the cleared train still holds the first block of its path
+            RailNetwork net = RailNetwork.get(level);
+            boolean cleared = clearedTrain != null && clearedTo != null && clearedTrain.equals(net.paths().owner(clearedTo));
+            if (!cleared && clearedTrain != null) {
+                clearedTrain = null;
+                clearedTo = null;
+                setChanged();
+            }
+            setRed(level, !cleared);
+            return;
+        }
+        if (level.getGameTime() % interval == Math.floorMod(worldPosition.asLong(), interval)) {
+            BlockState s = getBlockState();
+            boolean red = !blockClear(level, worldPosition, s, facing(), null, 0);
+            if (!red && s.getValue(SignalRailBlock.BOTH)) red = !blockClear(level, worldPosition, s, facing().getOpposite(), null, 0);
+            setRed(level, red);
+        }
+    }
+
+    private void tickHolding(ServerLevel level) {
+        AbstractMinecart anchor = holding.anchor(level);
+        if (anchor == null) {
+            holding = null;
+            setChanged();
+            return;
+        }
+        List<AbstractMinecart> cars = Trains.cars(anchor);
+        UUID train = Trains.trainId(anchor);
+        Direction dir = holding.direction;
+        boolean go;
+        if (type().isPath()) {
+            BlockPos to = RailNetwork.get(level).paths().tryReserve(level, anchor, worldPosition, dir);
+            go = to != null;
+            if (go) clear(level, train, to);
+        } else {
+            go = blockClear(level, worldPosition, getBlockState(), dir, train, 0);
+            if (go) RailNetwork.get(level).reserve(section(level, dir), train);
+        }
+        if (go) {
+            holding = null;
+            setChanged();
+            Trains.release(cars, anchor, dir);
+            if (!type().isPath()) setRed(level, false);
+        } else {
+            Trains.hold(cars, anchor, worldPosition);
         }
     }
 

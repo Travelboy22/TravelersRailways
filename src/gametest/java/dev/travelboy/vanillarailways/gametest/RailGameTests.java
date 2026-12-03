@@ -84,7 +84,12 @@ public class RailGameTests {
         final List<Object[]> names = new ArrayList<>();
 
         Layout signal(int x, int z, Direction facing) {
+            return signal(x, z, facing, dev.travelboy.vanillarailways.block.SignalType.BLOCK);
+        }
+
+        Layout signal(int x, int z, Direction facing, dev.travelboy.vanillarailways.block.SignalType type) {
             return add(x, z, ModBlocks.SIGNAL_RAIL.get().defaultBlockState().setValue(SignalRailBlock.FACING, facing)
+                .setValue(SignalRailBlock.TYPE, type)
                 .setValue(SignalRailBlock.SHAPE, facing.getAxis() == Direction.Axis.X ? RailShape.EAST_WEST : RailShape.NORTH_SOUTH)
                 .setValue(SignalRailBlock.SIGN, facing.getClockWise()));
         }

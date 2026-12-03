@@ -15,7 +15,9 @@ import net.minecraft.world.level.block.state.properties.RailShape;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
 /** Decides which way a junction sends a cart. */
@@ -52,7 +54,7 @@ public final class JunctionRouting {
             ScheduleEntry entry = ts == null ? null : ts.current();
             if (entry != null && !entry.station().isEmpty()) {
                 target = entry.station();
-                exit = net.route(pos, entered, target).filter(exits::contains).orElse(null);
+                exit = chooseByCost(level, net, pos, entered, target, exits, train);
             }
             if (exit == null) exit = defaultExit(state, entered, exits);
             exit = RailEvents.junction(level, pos, cart, entered, List.copyOf(exits), exit, target);
@@ -65,6 +67,56 @@ public final class JunctionRouting {
         net.rememberCart(cart, pos, shape, now);
         if (current != shape) level.setBlock(pos, state.setValue(JunctionRailBlock.SHAPE, shape), Block.UPDATE_CLIENTS);
         return shape;
+    }
+
+    /** How much longer (in blocks) a free alternative may be before a train waits for the shortest way instead. */
+    private static final int FREE_DETOUR = 48;
+
+    /**
+     * The exit towards the train's next stop: the shortest one, unless it leads straight to a busy platform or a red
+     * signal and another way to a matching station is free and not much longer (so trains spread over platforms).
+     */
+    @Nullable
+    static Direction chooseByCost(ServerLevel level, RailNetwork net, BlockPos pos, Direction entered, String target,
+                                  List<Direction> exits, UUID train) {
+        Map<Direction, Integer> costs = net.routeCosts(pos, entered, target);
+        List<Direction> reach = new ArrayList<>(costs.keySet());
+        reach.retainAll(exits);
+        if (reach.isEmpty()) return null;
+        reach.sort(Comparator.comparingInt(costs::get));
+        Direction best = reach.get(0);
+        if (reach.size() == 1 || !busyAhead(level, pos, best, train)) return best;
+        int limit = costs.get(best) + FREE_DETOUR;
+        for (Direction d : reach) {
+            if (d == best || costs.get(d) > limit) continue;
+            if (!busyAhead(level, pos, d, train)) return d;
+        }
+        return best;
+    }
+
+    /** True if the track from the junction through {@code exit} leads to a station holding another train, or a red block-family signal. */
+    static boolean busyAhead(ServerLevel level, BlockPos junction, Direction exit, UUID train) {
+        RailGeometry.Step step = RailGeometry.next(level, junction, exit, false);
+        for (int i = 0; step != null && i < 128; i++) {
+            BlockPos p = step.pos();
+            BlockState s = level.getBlockState(p);
+            if (s.getBlock() instanceof JunctionRailBlock) return false;
+            Direction travel = step.enteredFrom().getOpposite();
+            if (s.getBlock() instanceof dev.travelboy.vanillarailways.block.SignalRailBlock) {
+                if (!dev.travelboy.vanillarailways.block.SignalRailBlock.guards(s, travel)) return false;
+                if (s.getValue(dev.travelboy.vanillarailways.block.SignalRailBlock.TYPE).isPath()) return false;
+                return s.getValue(dev.travelboy.vanillarailways.block.SignalRailBlock.RED);
+            }
+            if (level.getBlockEntity(p) instanceof dev.travelboy.vanillarailways.block.StationBlockEntity st && st.isHolding()
+                && st.holding() != null && !st.holding().train.equals(train)) return true;
+            RailShape shape = RailGeometry.shapeAt(level, p);
+            if (shape == null) return false;
+            RailGeometry.Exit out = null;
+            for (RailGeometry.Exit ex : RailGeometry.exits(shape)) if (ex.side() != step.enteredFrom()) out = ex;
+            if (out == null) return false;
+            step = RailGeometry.next(level, p, out.side(), out.up());
+        }
+        return false;
     }
 
     /** Without a schedule: straight on if possible; when powered, turn (right first). */

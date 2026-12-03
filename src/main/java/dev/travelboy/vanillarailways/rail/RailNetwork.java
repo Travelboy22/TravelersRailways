@@ -61,6 +61,7 @@ public final class RailNetwork {
         knownRails.clear();
         edges.clear();
         routes.clear();
+        routeCostCache.clear();
         sections.clear();
     }
 
@@ -107,7 +108,7 @@ public final class RailNetwork {
                 return new Edge(stations, pos.immutable(), step.enteredFrom(), length);
             }
             // One-way signals: trains never route through a signal from its back side.
-            if (state.getBlock() instanceof SignalRailBlock && state.getValue(SignalRailBlock.FACING) == step.enteredFrom()) {
+            if (state.getBlock() instanceof SignalRailBlock && !SignalRailBlock.routable(state, step.enteredFrom().getOpposite())) {
                 break;
             }
             if (state.getBlock() instanceof StationRailBlock && level.getBlockEntity(pos) instanceof StationBlockEntity be && !be.getStationName().isEmpty()) {
@@ -150,6 +151,47 @@ public final class RailNetwork {
     }
 
     private record Node(int cost, BlockPos junction, Direction enteredFrom, Direction firstExit) {}
+
+    private final Map<RouteKey, Map<Direction, Integer>> routeCostCache = new HashMap<>();
+
+    /**
+     * Cost (track length plus junction penalties) of the best route to a station matching {@code target} through
+     * each exit of the junction; exits that cannot reach it are missing.
+     */
+    public Map<Direction, Integer> routeCosts(BlockPos junction, Direction enteredFrom, String target) {
+        RouteKey key = new RouteKey(junction.asLong(), enteredFrom, target.toLowerCase(Locale.ROOT));
+        Map<Direction, Integer> cached = routeCostCache.get(key);
+        if (cached != null) return cached;
+        Map<Direction, Integer> result = new EnumMap<>(Direction.class);
+        PriorityQueue<Node> queue = new PriorityQueue<>(Comparator.comparingInt(Node::cost));
+        Set<Long> visited = new HashSet<>();
+        int penalty = RailSettings.junctionPenalty();
+        int budget = RailSettings.maxRouteJunctions();
+        queue.add(new Node(0, junction, enteredFrom, null));
+        while (!queue.isEmpty() && budget-- > 0) {
+            Node n = queue.poll();
+            long vkey = (n.junction().asLong() * 8 + n.enteredFrom().get2DDataValue()) * 8
+                + (n.firstExit() == null ? 7 : n.firstExit().get2DDataValue());
+            if (!visited.add(vkey)) continue;
+            for (Direction exit : RailGeometry.connectedSides(level, n.junction())) {
+                if (exit == n.enteredFrom()) continue;
+                Direction first = n.firstExit() == null ? exit : n.firstExit();
+                Edge e = edge(n.junction(), exit);
+                for (StationHit hit : e.stations()) {
+                    if (StationNames.matches(target, hit.name())) {
+                        int c = n.cost() + hit.distance();
+                        result.merge(first, c, Math::min);
+                        break;
+                    }
+                }
+                if (e.endJunction() != null) {
+                    queue.add(new Node(n.cost() + e.length() + penalty, e.endJunction(), e.endEnteredFrom(), first));
+                }
+            }
+        }
+        routeCostCache.put(key, result);
+        return result;
+    }
 
     private Optional<Direction> findRoute(BlockPos start, Direction enteredFrom, String target) {
         PriorityQueue<Node> queue = new PriorityQueue<>(Comparator.comparingInt(Node::cost));
@@ -251,13 +293,17 @@ public final class RailNetwork {
     // ------------------------------------------------------------------ signal sections
 
     /** The rails between signals: every rail reachable from a signal's exit without crossing another signal. */
-    public record Section(long id, LongOpenHashSet positions, @Nullable AABB box, Set<dev.travelboy.vanillarailways.curve.CurveRiding.PieceKey> pieces) {
+    /** A signal at the edge of a section, and the direction a train leaving the section through it travels. */
+    public record Boundary(BlockPos pos, Direction travel) {}
+
+    public record Section(long id, LongOpenHashSet positions, @Nullable AABB box, Set<dev.travelboy.vanillarailways.curve.CurveRiding.PieceKey> pieces,
+                          List<Boundary> boundaries) {
         public boolean contains(BlockPos pos) {
             return positions.contains(pos.asLong());
         }
     }
 
-    private record Reservation(UUID train, long until) {}
+    private record Reservation(UUID train, long until, Section section) {}
 
     public Section section(BlockPos signal, Direction facing) {
         long key = edgeKey(signal, facing);
@@ -271,6 +317,8 @@ public final class RailNetwork {
     static Section buildSection(BlockGetter level, BlockPos signal, Direction facing, LongOpenHashSet seen) {
         LongOpenHashSet set = new LongOpenHashSet();
         Set<dev.travelboy.vanillarailways.curve.CurveRiding.PieceKey> pieces = new HashSet<>();
+        List<Boundary> boundaries = new ArrayList<>();
+        Set<Long> boundarySeen = new HashSet<>();
         ArrayDeque<RailGeometry.Step> queue = new ArrayDeque<>();
         RailGeometry.Step first = RailGeometry.next(level, signal, facing, false);
         if (first != null) queue.add(first);
@@ -282,7 +330,11 @@ public final class RailNetwork {
             RailGeometry.Step step = queue.poll();
             BlockPos pos = step.pos();
             BlockState state = level.getBlockState(pos);
-            if (state.getBlock() instanceof SignalRailBlock) continue; // boundary
+            if (state.getBlock() instanceof SignalRailBlock) { // boundary
+                Direction travel = step.enteredFrom().getOpposite();
+                if (boundarySeen.add(pos.asLong() * 8 + travel.get2DDataValue())) boundaries.add(new Boundary(pos.immutable(), travel));
+                continue;
+            }
             if (!set.add(pos.asLong())) continue;
             seen.add(pos.asLong());
             id = Math.min(id, pos.asLong());
@@ -310,9 +362,9 @@ public final class RailNetwork {
                 if (n != null) queue.add(n);
             }
         }
-        if (set.isEmpty()) return new Section(signal.asLong() ^ 0x5EC7_10A1L, set, null, pieces);
+        if (set.isEmpty()) return new Section(signal.asLong() ^ 0x5EC7_10A1L, set, null, pieces, boundaries);
         AABB box = new AABB(minX, minY - 1, minZ, maxX + 1, maxY + 2, maxZ + 1);
-        return new Section(id, set, box, pieces);
+        return new Section(id, set, box, pieces, boundaries);
     }
 
     /** The train occupying or holding the section, other than {@code except}; null if the section is free for it. */
@@ -321,6 +373,8 @@ public final class RailNetwork {
         long now = level.getGameTime();
         Reservation r = reservations.get(section.id());
         if (r != null && r.until() >= now && !r.train().equals(except)) return r.train();
+        UUID pathOwner = paths.ownerIn(section, except);
+        if (pathOwner != null) return pathOwner;
         if (level instanceof net.minecraft.server.level.ServerLevel server) {
             for (var piece : section.pieces()) {
                 UUID rider = dev.travelboy.vanillarailways.curve.CurveRiding.occupant(piece, except, server);
@@ -339,6 +393,32 @@ public final class RailNetwork {
     }
 
     public void reserve(Section section, UUID train) {
-        reservations.put(section.id(), new Reservation(train, level.getGameTime() + RailSettings.reservationTicks()));
+        reservations.put(section.id(), new Reservation(train, level.getGameTime() + RailSettings.reservationTicks(), section));
+    }
+
+    /** True if a block signal recently let another train into a section containing {@code pos}. */
+    public boolean blockReservedByOther(long pos, UUID train) {
+        long now = level.getGameTime();
+        for (Reservation r : reservations.values()) {
+            if (r.until() >= now && !r.train().equals(train) && r.section().positions().contains(pos)) return true;
+        }
+        return false;
+    }
+
+    // ------------------------------------------------------------------ path signals
+
+    private final PathReservations paths = new PathReservations(this);
+
+    public PathReservations paths() {
+        return paths;
+    }
+
+    public Level level() {
+        return level;
+    }
+
+    /** Makes the junction send this train's next car entering from {@code enteredFrom} through {@code exit}. */
+    public void planTrain(UUID train, BlockPos junction, Direction enteredFrom, Direction exit) {
+        trainDecisions.put(new TrainKey(train, junction.asLong(), enteredFrom), new TrainDecision(exit, level.getGameTime()));
     }
 }
