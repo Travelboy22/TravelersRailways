@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "minecraft:paper"
+    },
+    {
+      "item": "minecraft:ink_sac"
+    },
+    {
+      "tag": "minecraft:rails"
+    }
+  ],
+  "result": {
+    "item": "vanillarailways:schedule"
+  }
+}

@@ -1,0 +1,24 @@
+modLoader="javafml"
+loaderVersion="[47,)"
+license="MIT"
+
+[[mods]]
+modId="vanillarailways"
+version="${mod_version}"
+displayName="Vanilla Railways"
+authors="Travelboy22"
+description='''Named stations, schedules, block-section signals and automatic routing at junctions, on normal vanilla rails. Works with vanilla minecarts, Little Logistics and Railcraft Reborn trains and other minecart-based vehicles. Scriptable with KubeJS.'''
+
+[[dependencies.vanillarailways]]
+    modId="forge"
+    mandatory=true
+    versionRange="[47,)"
+    ordering="NONE"
+    side="BOTH"
+
+[[dependencies.vanillarailways]]
+    modId="minecraft"
+    mandatory=true
+    versionRange="[1.20.1]"
+    ordering="NONE"
+    side="BOTH"

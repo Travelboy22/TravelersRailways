@@ -1,0 +1,108 @@
+package dev.travelboy.vanillarailways.client;
+
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexConsumer;
+import dev.travelboy.vanillarailways.block.TrackAnchorBlockEntity;
+import dev.travelboy.vanillarailways.curve.Connection;
+import dev.travelboy.vanillarailways.curve.CurveGeometry;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.LevelRenderer;
+import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
+import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
+import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.client.renderer.texture.TextureAtlas;
+import net.minecraft.client.renderer.texture.TextureAtlasSprite;
+import net.minecraft.core.BlockPos;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
+
+import java.util.List;
+
+/**
+ * Draws curve pieces as vanilla rail bent along the curve: a strip one block wide carrying the game's own rail
+ * texture, the sleepers spaced by distance travelled so it matches straight vanilla rail.
+ */
+public class CurveRenderer implements BlockEntityRenderer<TrackAnchorBlockEntity> {
+    private static final ResourceLocation RAIL = new ResourceLocation("minecraft", "block/rail");
+    private static final ResourceLocation POWERED_RAIL = new ResourceLocation("minecraft", "block/powered_rail");
+    private static final double STEP = 1.0 / 8.0;
+
+    public CurveRenderer(BlockEntityRendererProvider.Context ctx) {
+    }
+
+    @Override
+    public void render(TrackAnchorBlockEntity be, float partialTick, PoseStack pose, MultiBufferSource buffers, int light, int overlay) {
+        List<Connection> owned = be.owned();
+        if (owned.isEmpty()) return;
+        List<CurveGeometry> geos = be.ownedGeometry();
+        VertexConsumer vc = buffers.getBuffer(RenderType.entityCutoutNoCull(TextureAtlas.LOCATION_BLOCKS));
+        BlockPos origin = be.getBlockPos();
+        for (int i = 0; i < geos.size() && i < owned.size(); i++) {
+            TextureAtlasSprite sprite = Minecraft.getInstance().getTextureAtlas(TextureAtlas.LOCATION_BLOCKS)
+                .apply(owned.get(i).powered() ? POWERED_RAIL : RAIL);
+            Connection c = owned.get(i);
+            drawPiece(be, geos.get(i), c.mine().diagonal(), c.theirs().diagonal(), origin, sprite, pose, vc);
+        }
+    }
+
+    private static void drawPiece(TrackAnchorBlockEntity be, CurveGeometry g, boolean diagonalStart, boolean diagonalEnd, BlockPos origin,
+                                  TextureAtlasSprite sprite, PoseStack pose, VertexConsumer vc) {
+        // Skip the half block at a straight end: that end block draws its own vanilla rail there.
+        // A diagonal joint draws nothing itself, so the piece runs right up to its centre.
+        double start = diagonalStart ? 0 : 0.5, end = g.length - (diagonalEnd ? 0 : 0.5);
+        if (end <= start) return;
+        double s = start;
+        while (s < end - 1.0E-6) {
+            double next = Math.min(end, Math.min(s + STEP, Math.floor(s - start + 1.0E-9) + 1 + start));
+            double v0 = (s - start) - Math.floor(s - start + 1.0E-9);
+            double v1 = v0 + (next - s);
+            quad(be, g, s, next, v0, v1, origin, sprite, pose, vc);
+            s = next;
+        }
+    }
+
+    private static void quad(TrackAnchorBlockEntity be, CurveGeometry g, double s0, double s1, double v0, double v1, BlockPos origin,
+                             TextureAtlasSprite sprite, PoseStack pose, VertexConsumer vc) {
+        Vec3 c0 = g.pointAt(s0), c1 = g.pointAt(s1);
+        Vec3 t0 = g.tangentAt(s0), t1 = g.tangentAt(s1);
+        Vec3 r0 = side(t0), r1 = side(t1);
+        int light = be.getLevel() == null ? 0xF000F0
+            : LevelRenderer.getLightColor(be.getLevel(), BlockPos.containing(c0.x, c0.y + 0.2, c0.z));
+        Vec3 l0 = c0.subtract(r0.scale(0.5)), q0 = c0.add(r0.scale(0.5));
+        Vec3 l1 = c1.subtract(r1.scale(0.5)), q1 = c1.add(r1.scale(0.5));
+        Vec3 n = r0.cross(t0).normalize();
+        if (n.y < 0) n = n.scale(-1);
+        // texture runs along v (as the vanilla rail model does from north to south), across u
+        vertex(vc, pose, l0, origin, sprite.getU(0), sprite.getV(v0 * 16), light, n);
+        vertex(vc, pose, q0, origin, sprite.getU(16), sprite.getV(v0 * 16), light, n);
+        vertex(vc, pose, q1, origin, sprite.getU(16), sprite.getV(v1 * 16), light, n);
+        vertex(vc, pose, l1, origin, sprite.getU(0), sprite.getV(v1 * 16), light, n);
+    }
+
+    /** Horizontal unit vector pointing to the right of the direction of travel. */
+    private static Vec3 side(Vec3 tangent) {
+        Vec3 r = new Vec3(-tangent.z, 0, tangent.x);
+        double len = r.length();
+        return len < 1.0E-6 ? new Vec3(1, 0, 0) : r.scale(1 / len);
+    }
+
+    private static void vertex(VertexConsumer vc, PoseStack pose, Vec3 p, BlockPos origin, float u, float v, int light, Vec3 n) {
+        vc.vertex(pose.last().pose(), (float) (p.x - origin.getX()), (float) (p.y - origin.getY() + 0.001), (float) (p.z - origin.getZ()))
+            .color(255, 255, 255, 255).uv(u, v).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(light)
+            .normal(pose.last().normal(), (float) n.x, (float) n.y, (float) n.z).endVertex();
+    }
+
+    @Override
+    public boolean shouldRenderOffScreen(TrackAnchorBlockEntity be) {
+        return true;
+    }
+
+    @Override
+    public int getViewDistance() {
+        return 128;
+    }
+
+}

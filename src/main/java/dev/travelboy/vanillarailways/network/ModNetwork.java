@@ -1,0 +1,110 @@
+package dev.travelboy.vanillarailways.network;
+
+import dev.travelboy.vanillarailways.VanillaRailways;
+import dev.travelboy.vanillarailways.block.StationBlockEntity;
+import dev.travelboy.vanillarailways.item.ScheduleItem;
+import dev.travelboy.vanillarailways.schedule.Schedule;
+import net.minecraft.core.BlockPos;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.item.ItemStack;
+import net.minecraftforge.network.NetworkDirection;
+import net.minecraftforge.network.NetworkEvent;
+import net.minecraftforge.network.NetworkRegistry;
+import net.minecraftforge.network.simple.SimpleChannel;
+
+import java.util.Optional;
+import java.util.function.Supplier;
+
+public final class ModNetwork {
+    private ModNetwork() {}
+
+    private static final String VERSION = "1";
+    public static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
+        new ResourceLocation(VanillaRailways.MODID, "main"), () -> VERSION, VERSION::equals, VERSION::equals);
+
+    public record RenameStation(BlockPos pos, String name) {
+        static void encode(RenameStation m, FriendlyByteBuf buf) {
+            buf.writeBlockPos(m.pos);
+            buf.writeUtf(m.name, 256);
+        }
+
+        static RenameStation decode(FriendlyByteBuf buf) {
+            return new RenameStation(buf.readBlockPos(), buf.readUtf(256));
+        }
+    }
+
+    public record SaveSchedule(boolean mainHand, CompoundTag schedule) {
+        static void encode(SaveSchedule m, FriendlyByteBuf buf) {
+            buf.writeBoolean(m.mainHand);
+            buf.writeNbt(m.schedule);
+        }
+
+        static SaveSchedule decode(FriendlyByteBuf buf) {
+            boolean main = buf.readBoolean();
+            CompoundTag tag = buf.readNbt();
+            return new SaveSchedule(main, tag == null ? new CompoundTag() : tag);
+        }
+    }
+
+    /** Second click of curve placement: the target end the client previewed. */
+    public record PlaceCurve(BlockPos pos, String dir) {
+        static void encode(PlaceCurve m, FriendlyByteBuf buf) {
+            buf.writeBlockPos(m.pos);
+            buf.writeUtf(m.dir, 8);
+        }
+
+        static PlaceCurve decode(FriendlyByteBuf buf) {
+            return new PlaceCurve(buf.readBlockPos(), buf.readUtf(8));
+        }
+    }
+
+    public static void register() {
+        CHANNEL.registerMessage(0, RenameStation.class, RenameStation::encode, RenameStation::decode, ModNetwork::handleRename,
+            Optional.of(NetworkDirection.PLAY_TO_SERVER));
+        CHANNEL.registerMessage(1, SaveSchedule.class, SaveSchedule::encode, SaveSchedule::decode, ModNetwork::handleSave,
+            Optional.of(NetworkDirection.PLAY_TO_SERVER));
+        CHANNEL.registerMessage(2, PlaceCurve.class, PlaceCurve::encode, PlaceCurve::decode, ModNetwork::handlePlaceCurve,
+            Optional.of(NetworkDirection.PLAY_TO_SERVER));
+    }
+
+    private static void handlePlaceCurve(PlaceCurve msg, Supplier<NetworkEvent.Context> ctx) {
+        ctx.get().enqueueWork(() -> {
+            ServerPlayer player = ctx.get().getSender();
+            if (player == null) return;
+            ItemStack stack = player.getMainHandItem();
+            if (!dev.travelboy.vanillarailways.curve.CurvePlacement.isRailItem(stack)) return;
+            var start = dev.travelboy.vanillarailways.curve.CurvePlacement.selection(stack);
+            var dir = dev.travelboy.vanillarailways.curve.EndDir.byName(msg.dir());
+            if (start == null || dir == null || !player.level().isLoaded(msg.pos())) return;
+            dev.travelboy.vanillarailways.curve.CurvePlacement.finish(player.level(), player, stack, start,
+                new dev.travelboy.vanillarailways.curve.CurvePlacement.End(msg.pos(), dir));
+        });
+        ctx.get().setPacketHandled(true);
+    }
+
+    private static void handleRename(RenameStation msg, Supplier<NetworkEvent.Context> ctx) {
+        ctx.get().enqueueWork(() -> {
+            ServerPlayer player = ctx.get().getSender();
+            if (player == null) return;
+            if (player.distanceToSqr(msg.pos().getCenter()) > 64) return;
+            if (!player.level().isLoaded(msg.pos()) || !player.mayBuild()) return;
+            if (player.level().getBlockEntity(msg.pos()) instanceof StationBlockEntity be) be.setStationName(msg.name());
+        });
+        ctx.get().setPacketHandled(true);
+    }
+
+    private static void handleSave(SaveSchedule msg, Supplier<NetworkEvent.Context> ctx) {
+        ctx.get().enqueueWork(() -> {
+            ServerPlayer player = ctx.get().getSender();
+            if (player == null) return;
+            ItemStack stack = player.getItemInHand(msg.mainHand() ? InteractionHand.MAIN_HAND : InteractionHand.OFF_HAND);
+            if (!(stack.getItem() instanceof ScheduleItem)) return;
+            ScheduleItem.set(stack, Schedule.load(msg.schedule()));
+        });
+        ctx.get().setPacketHandled(true);
+    }
+}

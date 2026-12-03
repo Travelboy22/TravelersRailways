@@ -1,0 +1,773 @@
+{
+  "multipart": [
+    {
+      "when": {
+        "facing": "north|south"
+      },
+      "apply": {
+        "model": "vanillarailways:block/rail_straight"
+      }
+    },
+    {
+      "when": {
+        "facing": "east|west"
+      },
+      "apply": {
+        "model": "vanillarailways:block/rail_straight",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "sign": "north",
+        "both": "false",
+        "red": "false"
+      },
+      "apply": {
+        "model": "vanillarailways:block/signal_e_green"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "sign": "north",
+        "both": "false",
+        "red": "true"
+      },
+      "apply": {
+        "model": "vanillarailways:block/signal_e_red"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "sign": "north",
+        "both": "true",
+        "red": "false"
+      },
+      "apply": {
+        "model": "vanillarailways:block/signal_both_green"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "sign": "north",
+        "both": "true",
+        "red": "true"
+      },
+      "apply": {
+        "model": "vanillarailways:block/signal_both_red"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "sign": "east",
+        "both": "false",
+        "red": "false"
+      },
+      "apply": {
+        "model": "vanillarailways:block/signal_e_green",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "sign": "east",
+        "both": "false",
+        "red": "true"
+      },
+      "apply": {
+        "model": "vanillarailways:block/signal_e_red",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "sign": "east",
+        "both": "true",
+        "red": "false"
+      },
+      "apply": {
+        "model": "vanillarailways:block/signal_both_green",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "sign": "east",
+        "both": "true",
+        "red": "true"
+      },
+      "apply": {
+        "model": "vanillarailways:block/signal_both_red",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "sign": "south",
+        "both": "false",
+        "red": "false"
+      },
+      "apply": {
+        "model": "vanillarailways:block/signal_e_green",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "sign": "south",
+        "both": "false",
+        "red": "true"
+      },
+      "apply": {
+        "model": "vanillarailways:block/signal_e_red",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "sign": "south",
+        "both": "true",
+        "red": "false"
+      },
+      "apply": {
+        "model": "vanillarailways:block/signal_both_green",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "sign": "south",
+        "both": "true",
+        "red": "true"
+      },
+      "apply": {
+        "model": "vanillarailways:block/signal_both_red",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "sign": "west",
+        "both": "false",
+        "red": "false"
+      },
+      "apply": {
+        "model": "vanillarailways:block/signal_w_green",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "sign": "west",
+        "both": "false",
+        "red": "true"
+      },
+      "apply": {
+        "model": "vanillarailways:block/signal_w_red",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "sign": "west",
+        "both": "true",
+        "red": "false"
+      },
+      "apply": {
+        "model": "vanillarailways:block/signal_both_green",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "sign": "west",
+        "both": "true",
+        "red": "true"
+      },
+      "apply": {
+        "model": "vanillarailways:block/signal_both_red",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "sign": "north",
+        "both": "false",
+        "red": "false"
+      },
+      "apply": {
+        "model": "vanillarailways:block/signal_w_green"
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "sign": "north",
+        "both": "false",
+        "red": "true"
+      },
+      "apply": {
+        "model": "vanillarailways:block/signal_w_red"
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "sign": "north",
+        "both": "true",
+        "red": "false"
+      },
+      "apply": {
+        "model": "vanillarailways:block/signal_both_green"
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "sign": "north",
+        "both": "true",
+        "red": "true"
+      },
+      "apply": {
+        "model": "vanillarailways:block/signal_both_red"
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "sign": "east",
+        "both": "false",
+        "red": "false"
+      },
+      "apply": {
+        "model": "vanillarailways:block/signal_e_green",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "sign": "east",
+        "both": "false",
+        "red": "true"
+      },
+      "apply": {
+        "model": "vanillarailways:block/signal_e_red",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "sign": "east",
+        "both": "true",
+        "red": "false"
+      },
+      "apply": {
+        "model": "vanillarailways:block/signal_both_green",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "sign": "east",
+        "both": "true",
+        "red": "true"
+      },
+      "apply": {
+        "model": "vanillarailways:block/signal_both_red",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "sign": "south",
+        "both": "false",
+        "red": "false"
+      },
+      "apply": {
+        "model": "vanillarailways:block/signal_e_green",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "sign": "south",
+        "both": "false",
+        "red": "true"
+      },
+      "apply": {
+        "model": "vanillarailways:block/signal_e_red",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "sign": "south",
+        "both": "true",
+        "red": "false"
+      },
+      "apply": {
+        "model": "vanillarailways:block/signal_both_green",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "sign": "south",
+        "both": "true",
+        "red": "true"
+      },
+      "apply": {
+        "model": "vanillarailways:block/signal_both_red",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "sign": "west",
+        "both": "false",
+        "red": "false"
+      },
+      "apply": {
+        "model": "vanillarailways:block/signal_e_green",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "sign": "west",
+        "both": "false",
+        "red": "true"
+      },
+      "apply": {
+        "model": "vanillarailways:block/signal_e_red",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "sign": "west",
+        "both": "true",
+        "red": "false"
+      },
+      "apply": {
+        "model": "vanillarailways:block/signal_both_green",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "sign": "west",
+        "both": "true",
+        "red": "true"
+      },
+      "apply": {
+        "model": "vanillarailways:block/signal_both_red",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "sign": "north",
+        "both": "false",
+        "red": "false"
+      },
+      "apply": {
+        "model": "vanillarailways:block/signal_e_green"
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "sign": "north",
+        "both": "false",
+        "red": "true"
+      },
+      "apply": {
+        "model": "vanillarailways:block/signal_e_red"
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "sign": "north",
+        "both": "true",
+        "red": "false"
+      },
+      "apply": {
+        "model": "vanillarailways:block/signal_both_green"
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "sign": "north",
+        "both": "true",
+        "red": "true"
+      },
+      "apply": {
+        "model": "vanillarailways:block/signal_both_red"
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "sign": "east",
+        "both": "false",
+        "red": "false"
+      },
+      "apply": {
+        "model": "vanillarailways:block/signal_w_green",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "sign": "east",
+        "both": "false",
+        "red": "true"
+      },
+      "apply": {
+        "model": "vanillarailways:block/signal_w_red",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "sign": "east",
+        "both": "true",
+        "red": "false"
+      },
+      "apply": {
+        "model": "vanillarailways:block/signal_both_green",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "sign": "east",
+        "both": "true",
+        "red": "true"
+      },
+      "apply": {
+        "model": "vanillarailways:block/signal_both_red",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "sign": "south",
+        "both": "false",
+        "red": "false"
+      },
+      "apply": {
+        "model": "vanillarailways:block/signal_e_green",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "sign": "south",
+        "both": "false",
+        "red": "true"
+      },
+      "apply": {
+        "model": "vanillarailways:block/signal_e_red",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "sign": "south",
+        "both": "true",
+        "red": "false"
+      },
+      "apply": {
+        "model": "vanillarailways:block/signal_both_green",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "sign": "south",
+        "both": "true",
+        "red": "true"
+      },
+      "apply": {
+        "model": "vanillarailways:block/signal_both_red",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "sign": "west",
+        "both": "false",
+        "red": "false"
+      },
+      "apply": {
+        "model": "vanillarailways:block/signal_e_green",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "sign": "west",
+        "both": "false",
+        "red": "true"
+      },
+      "apply": {
+        "model": "vanillarailways:block/signal_e_red",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "sign": "west",
+        "both": "true",
+        "red": "false"
+      },
+      "apply": {
+        "model": "vanillarailways:block/signal_both_green",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "sign": "west",
+        "both": "true",
+        "red": "true"
+      },
+      "apply": {
+        "model": "vanillarailways:block/signal_both_red",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "sign": "north",
+        "both": "false",
+        "red": "false"
+      },
+      "apply": {
+        "model": "vanillarailways:block/signal_e_green"
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "sign": "north",
+        "both": "false",
+        "red": "true"
+      },
+      "apply": {
+        "model": "vanillarailways:block/signal_e_red"
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "sign": "north",
+        "both": "true",
+        "red": "false"
+      },
+      "apply": {
+        "model": "vanillarailways:block/signal_both_green"
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "sign": "north",
+        "both": "true",
+        "red": "true"
+      },
+      "apply": {
+        "model": "vanillarailways:block/signal_both_red"
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "sign": "east",
+        "both": "false",
+        "red": "false"
+      },
+      "apply": {
+        "model": "vanillarailways:block/signal_e_green",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "sign": "east",
+        "both": "false",
+        "red": "true"
+      },
+      "apply": {
+        "model": "vanillarailways:block/signal_e_red",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "sign": "east",
+        "both": "true",
+        "red": "false"
+      },
+      "apply": {
+        "model": "vanillarailways:block/signal_both_green",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "sign": "east",
+        "both": "true",
+        "red": "true"
+      },
+      "apply": {
+        "model": "vanillarailways:block/signal_both_red",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "sign": "south",
+        "both": "false",
+        "red": "false"
+      },
+      "apply": {
+        "model": "vanillarailways:block/signal_w_green",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "sign": "south",
+        "both": "false",
+        "red": "true"
+      },
+      "apply": {
+        "model": "vanillarailways:block/signal_w_red",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "sign": "south",
+        "both": "true",
+        "red": "false"
+      },
+      "apply": {
+        "model": "vanillarailways:block/signal_both_green",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "sign": "south",
+        "both": "true",
+        "red": "true"
+      },
+      "apply": {
+        "model": "vanillarailways:block/signal_both_red",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "sign": "west",
+        "both": "false",
+        "red": "false"
+      },
+      "apply": {
+        "model": "vanillarailways:block/signal_e_green",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "sign": "west",
+        "both": "false",
+        "red": "true"
+      },
+      "apply": {
+        "model": "vanillarailways:block/signal_e_red",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "sign": "west",
+        "both": "true",
+        "red": "false"
+      },
+      "apply": {
+        "model": "vanillarailways:block/signal_both_green",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "sign": "west",
+        "both": "true",
+        "red": "true"
+      },
+      "apply": {
+        "model": "vanillarailways:block/signal_both_red",
+        "y": 270
+      }
+    }
+  ]
+}
