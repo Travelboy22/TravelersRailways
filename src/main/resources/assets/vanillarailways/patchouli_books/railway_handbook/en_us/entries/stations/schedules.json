@@ -1,0 +1,28 @@
+{
+  "name": "book.vanillarailways.railway_handbook.entry.stations.schedules",
+  "icon": "vanillarailways:schedule",
+  "category": "vanillarailways:stations",
+  "sortnum": 1,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "book.vanillarailways.railway_handbook.entry.stations.schedules.p1"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "book.vanillarailways.railway_handbook.entry.stations.schedules.p2"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "book.vanillarailways.railway_handbook.entry.stations.schedules.p3"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "book.vanillarailways.railway_handbook.entry.stations.schedules.p4"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "vanillarailways:schedule"
+    }
+  ]
+}

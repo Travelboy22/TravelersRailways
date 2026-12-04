@@ -1,0 +1,25 @@
+{
+  "name": "book.vanillarailways.railway_handbook.entry.tasks.curves",
+  "icon": "minecraft:powered_rail",
+  "category": "vanillarailways:tasks",
+  "sortnum": 4,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "book.vanillarailways.railway_handbook.entry.tasks.curves.p1"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "book.vanillarailways.railway_handbook.entry.tasks.curves.p2"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "book.vanillarailways.railway_handbook.entry.tasks.curves.p3"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "book.vanillarailways.railway_handbook.entry.tasks.curves.p4"
+    }
+  ],
+  "advancement": "vanillarailways:tutorials/first_stop/station_built"
+}

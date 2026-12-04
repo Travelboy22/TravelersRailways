@@ -38,8 +38,6 @@ public class VanillaRailways {
         modBus.addListener(this::commonSetup);
         if (net.neoforged.fml.loading.FMLEnvironment.dist.isClient()) {
             modBus.addListener(dev.travelboy.vanillarailways.client.ClientSetup::registerRenderers);
-            modBus.addListener((net.neoforged.neoforge.client.event.RegisterMenuScreensEvent e) ->
-                e.register(dev.travelboy.vanillarailways.book.BookRegistry.HANDBOOK_MENU.get(), dev.travelboy.vanillarailways.client.HandbookScreen::new));
             NeoForge.EVENT_BUS.addListener(dev.travelboy.vanillarailways.client.CurvePreview::onClientTick);
             NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.client.event.ClientTickEvent.Post e) ->
                 dev.travelboy.vanillarailways.client.LittleLogisticsCurveVisuals.onClientTick());

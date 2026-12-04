@@ -12,7 +12,5 @@
   "catalyst": {
     "tag": "vanillarailways:guide_catalysts"
   },
-  "result": {
-    "id": "vanillarailways:railway_handbook"
-  }
+  "book": "vanillarailways:railway_handbook"
 }

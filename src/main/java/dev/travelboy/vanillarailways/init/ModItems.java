@@ -12,8 +12,6 @@ public final class ModItems {
 
     public static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(VanillaRailways.MODID);
 
-    public static final DeferredItem<dev.travelboy.vanillarailways.book.HandbookItem> RAILWAY_HANDBOOK = ITEMS.register("railway_handbook",
-        () -> new dev.travelboy.vanillarailways.book.HandbookItem(new Item.Properties().stacksTo(1)));
     public static final DeferredItem<RailSignItem> STATION_SIGN = ITEMS.register("station_sign",
         () -> new RailSignItem(new Item.Properties(), RailSignItem.Kind.STATION));
     public static final DeferredItem<RailSignItem> SIGNAL_SIGN = ITEMS.register("signal_sign",

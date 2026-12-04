@@ -1,0 +1,20 @@
+{
+  "name": "book.vanillarailways.railway_handbook.entry.getting_started.first_railway",
+  "icon": "vanillarailways:station_sign",
+  "category": "vanillarailways:getting_started",
+  "sortnum": 1,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "book.vanillarailways.railway_handbook.entry.getting_started.first_railway.p1"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "book.vanillarailways.railway_handbook.entry.getting_started.first_railway.p2"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "book.vanillarailways.railway_handbook.entry.getting_started.first_railway.p3"
+    }
+  ]
+}

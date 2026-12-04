@@ -1,7 +1,7 @@
 {
   "display": {
     "icon": {
-      "id": "vanillarailways:railway_handbook"
+      "id": "vanillarailways:station_sign"
     },
     "title": {
       "translate": "advancements.vanillarailways.root.title"
@@ -14,12 +14,12 @@
     "announce_to_chat": false
   },
   "criteria": {
-    "handbook": {
+    "sign": {
       "trigger": "minecraft:inventory_changed",
       "conditions": {
         "items": [
           {
-            "items": "vanillarailways:railway_handbook"
+            "items": "#vanillarailways:guide_catalysts"
           }
         ]
       }

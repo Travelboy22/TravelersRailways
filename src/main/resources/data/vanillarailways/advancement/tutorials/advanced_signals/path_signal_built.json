@@ -20,5 +20,11 @@
         "event": "path_signal_built"
       }
     }
+  },
+  "rewards": {
+    "loot": [
+      "vanillarailways:tutorials/advanced_signals"
+    ],
+    "experience": 20
   }
 }

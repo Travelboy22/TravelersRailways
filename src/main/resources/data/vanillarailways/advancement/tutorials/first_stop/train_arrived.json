@@ -20,5 +20,11 @@
         "event": "train_arrived"
       }
     }
+  },
+  "rewards": {
+    "loot": [
+      "vanillarailways:tutorials/first_stop"
+    ],
+    "experience": 20
   }
 }

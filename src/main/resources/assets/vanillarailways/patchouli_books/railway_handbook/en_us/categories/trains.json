@@ -1,0 +1,6 @@
+{
+  "name": "book.vanillarailways.railway_handbook.category.trains",
+  "description": "book.vanillarailways.railway_handbook.category.trains.desc",
+  "icon": "minecraft:minecart",
+  "sortnum": 6
+}

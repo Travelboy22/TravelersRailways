@@ -1,0 +1,6 @@
+{
+  "name": "book.vanillarailways.railway_handbook.category.stations",
+  "description": "book.vanillarailways.railway_handbook.category.stations.desc",
+  "icon": "vanillarailways:station_sign",
+  "sortnum": 2
+}
