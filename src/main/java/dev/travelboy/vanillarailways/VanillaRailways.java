@@ -32,11 +32,14 @@ public class VanillaRailways {
         ModBlockEntities.BLOCK_ENTITIES.register(modBus);
         ModDataComponents.COMPONENTS.register(modBus);
         ModTabs.TABS.register(modBus);
+        dev.travelboy.vanillarailways.book.BookRegistry.register(modBus);
         container.registerConfig(ModConfig.Type.COMMON, RailConfig.SPEC);
         modBus.addListener(ModNetwork::register);
         modBus.addListener(this::commonSetup);
         if (net.neoforged.fml.loading.FMLEnvironment.dist.isClient()) {
             modBus.addListener(dev.travelboy.vanillarailways.client.ClientSetup::registerRenderers);
+            modBus.addListener((net.neoforged.neoforge.client.event.RegisterMenuScreensEvent e) ->
+                e.register(dev.travelboy.vanillarailways.book.BookRegistry.HANDBOOK_MENU.get(), dev.travelboy.vanillarailways.client.HandbookScreen::new));
             NeoForge.EVENT_BUS.addListener(dev.travelboy.vanillarailways.client.CurvePreview::onClientTick);
             NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.client.event.ClientTickEvent.Post e) ->
                 dev.travelboy.vanillarailways.client.LittleLogisticsCurveVisuals.onClientTick());

@@ -43,3 +43,11 @@ type="optional"
 versionRange="*"
 ordering="NONE"
 side="BOTH"
+
+# Cyclops Core: The Railway Handbook's infobook. Bundled in this jar (jar-in-jar), nothing to install.
+[[dependencies.vanillarailways]]
+modId="cyclopscore"
+type="required"
+versionRange="[1.30.2,)"
+ordering="NONE"
+side="BOTH"

@@ -243,6 +243,8 @@ public final class CurvePlacement {
         if (!player.getAbilities().instabuild) {
             player.getInventory().clearOrCountMatchingItems(st -> st.is(item), plan.cost(), player.inventoryMenu.getCraftSlots());
         }
+        dev.travelboy.vanillarailways.book.RailwayTrigger.fire(player, "curve_built");
+        if (Math.abs(g.p0.y - g.p3.y) > 0.5) dev.travelboy.vanillarailways.book.RailwayTrigger.fire(player, "slope_built");
         level.playSound(null, plan.target().pos(), SoundEvents.METAL_PLACE, SoundSource.BLOCKS, 1f, 1f);
         player.displayClientMessage(Component.translatable("vanillarailways.curve.built",
             String.format(java.util.Locale.ROOT, "%.1f", g.length), plan.cost()), true);

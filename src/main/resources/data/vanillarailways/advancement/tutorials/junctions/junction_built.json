@@ -1,0 +1,24 @@
+{
+  "parent": "vanillarailways:root",
+  "display": {
+    "icon": {
+      "id": "vanillarailways:junction_sign"
+    },
+    "title": {
+      "translate": "advancements.vanillarailways.junctions.junction_built.title"
+    },
+    "description": {
+      "translate": "advancements.vanillarailways.junctions.junction_built.description"
+    },
+    "show_toast": true,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "event": {
+      "trigger": "vanillarailways:railway",
+      "conditions": {
+        "event": "junction_built"
+      }
+    }
+  }
+}

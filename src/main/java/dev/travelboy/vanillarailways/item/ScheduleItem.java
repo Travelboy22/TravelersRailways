@@ -95,6 +95,7 @@ public class ScheduleItem extends Item {
             return;
         }
         TrainState.apply(cart, schedule);
+        dev.travelboy.vanillarailways.book.RailwayTrigger.fire(player, "schedule_applied");
         player.displayClientMessage(Component.translatable("vanillarailways.message.applied", schedule.entries().size(), cars.size()), true);
     }
 }

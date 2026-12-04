@@ -46,6 +46,19 @@ right-click with an empty hand takes the sign off again and leaves a plain rail.
 - **Train Schedule:** use it in the air to edit the stops; use it on a cart or locomotive to give the whole train
   the schedule; sneak-use to copy a train's schedule onto the item. Station names may contain `*` as a wildcard.
 
+## The Railway Handbook
+
+An in-game guide book: craft a Book with any Vanilla Railways sign or signal (the sign stays in the crafting grid,
+like the milk buckets in a cake). It has a chapter for every part of the mod with its recipes, and five tutorials
+whose goals tick off as you play (build a station, give a train a schedule, see a junction route a train, and so
+on); each tutorial has a small reward to claim from the book once its goals are done. The goals are the mod's
+advancements (criterion `vanillarailways:railway`). The recipe (`vanillarailways:railway_handbook`, type
+`vanillarailways:crafting_shapeless_keep_catalyst`) and the catalyst tag `vanillarailways:guide_catalysts` are data
+files that modpacks can change.
+
+The book uses the infobook of [Cyclops Core](https://github.com/CyclopsMC/CyclopsCore) (by rubensworks, MIT
+license), which is bundled inside the Vanilla Railways jar, so there is nothing extra to install.
+
 ## Curved and sloped track
 
 Build track like Create: hold rails (powered rails, or any rail type a modpack adds) and right-click the end of a track, then aim where the track
@@ -193,5 +206,8 @@ stopping and departing carts, signals, schedules, sign rails, curve shapes and l
 riding curves and slopes, data files).
 
 ## License
+
+Bundled: Cyclops Core, MIT license, © rubensworks. See `libs/README.md`.
+
 
 [MIT](LICENSE) © 2026 Travelboy22

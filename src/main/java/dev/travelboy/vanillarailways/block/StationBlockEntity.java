@@ -146,6 +146,7 @@ public class StationBlockEntity extends BlockEntity {
         updateOutputs(level, cars);
         setChanged();
         RailEvents.arrived(level, worldPosition, stationName, cart, cars);
+        dev.travelboy.vanillarailways.book.RailwayTrigger.fireNear(level, worldPosition, "train_arrived");
     }
 
     public void serverTick(ServerLevel level) {

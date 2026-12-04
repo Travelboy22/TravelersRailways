@@ -1,0 +1,18 @@
+{
+  "type": "vanillarailways:crafting_shapeless_keep_catalyst",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "minecraft:book"
+    },
+    {
+      "tag": "vanillarailways:guide_catalysts"
+    }
+  ],
+  "catalyst": {
+    "tag": "vanillarailways:guide_catalysts"
+  },
+  "result": {
+    "id": "vanillarailways:railway_handbook"
+  }
+}

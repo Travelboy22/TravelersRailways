@@ -1,0 +1,24 @@
+{
+  "parent": "vanillarailways:tutorials/junctions/junction_built",
+  "display": {
+    "icon": {
+      "id": "minecraft:compass"
+    },
+    "title": {
+      "translate": "advancements.vanillarailways.junctions.train_routed.title"
+    },
+    "description": {
+      "translate": "advancements.vanillarailways.junctions.train_routed.description"
+    },
+    "show_toast": true,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "event": {
+      "trigger": "vanillarailways:railway",
+      "conditions": {
+        "event": "train_routed"
+      }
+    }
+  }
+}

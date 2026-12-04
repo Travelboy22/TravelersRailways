@@ -118,6 +118,15 @@ public class RailSignItem extends Item {
     }
 
     private static void used(Level level, BlockPos pos, ItemStack stack, Player player) {
+        if (stack.getItem() instanceof RailSignItem item && player != null) {
+            String event = switch (item.kind) {
+                case STATION -> "station_built";
+                case JUNCTION -> "junction_built";
+                case SIGNAL -> item.signalType.isPath() ? "path_signal_built"
+                    : item.signalType == dev.travelboy.vanillarailways.block.SignalType.BLOCK ? "signal_built" : "presignal_built";
+            };
+            dev.travelboy.vanillarailways.book.RailwayTrigger.fire(player, event);
+        }
         level.playSound(null, pos, SoundEvents.WOOD_PLACE, SoundSource.BLOCKS, 1f, 1f);
         if (player == null || !player.getAbilities().instabuild) stack.shrink(1);
     }

@@ -1,0 +1,28 @@
+{
+  "display": {
+    "icon": {
+      "id": "vanillarailways:railway_handbook"
+    },
+    "title": {
+      "translate": "advancements.vanillarailways.root.title"
+    },
+    "description": {
+      "translate": "advancements.vanillarailways.root.description"
+    },
+    "background": "minecraft:textures/block/gravel.png",
+    "show_toast": false,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "handbook": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "vanillarailways:railway_handbook"
+          }
+        ]
+      }
+    }
+  }
+}

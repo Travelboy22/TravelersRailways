@@ -1,0 +1,24 @@
+{
+  "parent": "vanillarailways:tutorials/advanced_signals/presignal_built",
+  "display": {
+    "icon": {
+      "id": "vanillarailways:path_signal"
+    },
+    "title": {
+      "translate": "advancements.vanillarailways.advanced_signals.path_signal_built.title"
+    },
+    "description": {
+      "translate": "advancements.vanillarailways.advanced_signals.path_signal_built.description"
+    },
+    "show_toast": true,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "event": {
+      "trigger": "vanillarailways:railway",
+      "conditions": {
+        "event": "path_signal_built"
+      }
+    }
+  }
+}
