@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "vanillarailways:block/train_controls"
+    },
+    "facing=east": {
+      "model": "vanillarailways:block/train_controls",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "vanillarailways:block/train_controls",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "vanillarailways:block/train_controls",
+      "y": 270
+    }
+  }
+}

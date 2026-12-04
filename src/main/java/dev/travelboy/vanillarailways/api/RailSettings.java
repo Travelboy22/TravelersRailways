@@ -17,7 +17,8 @@ public final class RailSettings {
     public static final Set<String> KEYS = Set.of(
         "departSpeed", "maxEdgeLength", "maxRouteJunctions", "junctionPenalty", "maxSectionSize",
         "reservationTicks", "trainMemoryTicks", "departGraceTicks", "signalUpdateInterval",
-        "curveMinRadius", "curveMaxSlope", "curveMaxLength");
+        "curveMinRadius", "curveMaxSlope", "curveMaxLength",
+        "trainTopSpeed", "trainAcceleration", "steamAcceleration", "trainBraking", "trainMaxLength");
 
     private static final Map<String, Number> OVERRIDES = new HashMap<>();
 
@@ -50,6 +51,11 @@ public final class RailSettings {
             case "curveMinRadius" -> RailConfig.CURVE_MIN_RADIUS.get();
             case "curveMaxSlope" -> RailConfig.CURVE_MAX_SLOPE.get();
             case "curveMaxLength" -> RailConfig.CURVE_MAX_LENGTH.get();
+            case "trainTopSpeed" -> RailConfig.TRAIN_TOP_SPEED.get();
+            case "trainAcceleration" -> RailConfig.TRAIN_ACCELERATION.get();
+            case "steamAcceleration" -> RailConfig.STEAM_ACCELERATION.get();
+            case "trainBraking" -> RailConfig.TRAIN_BRAKING.get();
+            case "trainMaxLength" -> RailConfig.TRAIN_MAX_LENGTH.get();
             default -> throw new IllegalArgumentException("Unknown Vanilla Railways setting '" + key + "'");
         };
     }
@@ -95,4 +101,26 @@ public final class RailSettings {
 
     public static int curveMaxLength() { return i("curveMaxLength"); }
     public static int signalUpdateInterval() { return Math.max(1, i("signalUpdateInterval")); }
+
+    private static double d(String key, double fallback) {
+        try {
+            return get(key).doubleValue();
+        } catch (IllegalStateException notLoaded) {
+            return fallback;
+        }
+    }
+
+    public static double trainTopSpeed() { return d("trainTopSpeed", 0.4); }
+    public static double trainAcceleration() { return d("trainAcceleration", 0.005); }
+    public static double steamAcceleration() { return d("steamAcceleration", 0.004); }
+    public static double trainBraking() { return Math.max(0.001, d("trainBraking", 0.01)); }
+    public static int trainMaxLength() { return i("trainMaxLength"); }
+
+    public static boolean trainsLoadChunks() {
+        try {
+            return RailConfig.TRAINS_LOAD_CHUNKS.get();
+        } catch (IllegalStateException notLoaded) {
+            return true;
+        }
+    }
 }

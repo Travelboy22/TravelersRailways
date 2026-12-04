@@ -84,6 +84,21 @@ public class SignalBlockEntity extends BlockEntity {
         return !anyExit; // with no exit signals an entry signal works like a block signal
     }
 
+    /**
+     * Would this signal hold the given train arriving in {@code dir}? Used by trains looking ahead so they can brake
+     * in time; does not reserve anything.
+     */
+    public boolean wouldHold(ServerLevel level, Direction dir, UUID train) {
+        if (holding != null) return !holding.train.equals(train);
+        if (type().isPath()) {
+            RailNetwork net = RailNetwork.get(level);
+            if (train.equals(clearedTrain) && clearedTo != null && train.equals(net.paths().owner(clearedTo))) return false;
+            UUID owner = net.paths().owner(worldPosition.relative(dir));
+            return owner != null && !owner.equals(train);
+        }
+        return !blockClear(level, worldPosition, getBlockState(), dir, train, 0);
+    }
+
     // ------------------------------------------------------------------ trains
 
     public void onCartPass(ServerLevel level, AbstractMinecart cart) {

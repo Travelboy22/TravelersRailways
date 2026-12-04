@@ -1,0 +1,24 @@
+{
+  "parent": "vanillarailways:root",
+  "display": {
+    "icon": {
+      "item": "vanillarailways:steam_locomotive"
+    },
+    "title": {
+      "translate": "advancements.vanillarailways.own_trains.stock_placed.title"
+    },
+    "description": {
+      "translate": "advancements.vanillarailways.own_trains.stock_placed.description"
+    },
+    "show_toast": true,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "event": {
+      "trigger": "vanillarailways:railway",
+      "conditions": {
+        "event": "stock_placed"
+      }
+    }
+  }
+}

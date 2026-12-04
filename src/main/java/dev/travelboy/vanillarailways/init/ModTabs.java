@@ -27,6 +27,13 @@ public final class ModTabs {
             out.accept(ModItems.ONEWAY_PATH_SIGNAL.get());
             out.accept(ModItems.JUNCTION_SIGN.get());
             out.accept(ModItems.SCHEDULE.get());
+            out.accept(dev.travelboy.vanillarailways.stock.StockRegistry.STEAM_LOCOMOTIVE.get());
+            out.accept(dev.travelboy.vanillarailways.stock.StockRegistry.COAL_TENDER.get());
+            out.accept(dev.travelboy.vanillarailways.stock.StockRegistry.CARGO_WAGON.get());
+            out.accept(dev.travelboy.vanillarailways.stock.StockRegistry.PASSENGER_COACH.get());
+            out.accept(dev.travelboy.vanillarailways.stock.StockRegistry.COUPLER.get());
+            out.accept(dev.travelboy.vanillarailways.stock.StockRegistry.TRAIN_FRAME.get());
+            out.accept(dev.travelboy.vanillarailways.stock.StockRegistry.TRAIN_CONTROLS_ITEM.get());
         })
         .build());
 }

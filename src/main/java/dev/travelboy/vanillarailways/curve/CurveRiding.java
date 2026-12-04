@@ -72,6 +72,13 @@ public final class CurveRiding {
     }
 
     private static final Map<UUID, Ride> RIDES = new ConcurrentHashMap<>();
+    /** Cars of Vanilla Railways trains that follow their leader along a curve piece (they do not ride it themselves). */
+    private static final Map<UUID, PieceKey> FOLLOWERS = new ConcurrentHashMap<>();
+
+    public static void setFollowerPiece(Entity car, @Nullable PieceKey key) {
+        if (key == null) FOLLOWERS.remove(car.getUUID());
+        else FOLLOWERS.put(car.getUUID(), key);
+    }
 
     @Nullable
     public static Ride ride(Entity e) {
@@ -92,11 +99,22 @@ public final class CurveRiding {
             UUID id = Trains.trainId(m);
             if (!id.equals(exceptTrain)) return id;
         }
+        for (Map.Entry<UUID, PieceKey> e : FOLLOWERS.entrySet()) {
+            if (!e.getValue().equals(key)) continue;
+            Entity cart = level.getEntity(e.getKey());
+            if (!(cart instanceof AbstractMinecart m) || m.isRemoved()) {
+                FOLLOWERS.remove(e.getKey());
+                continue;
+            }
+            UUID id = Trains.trainId(m);
+            if (!id.equals(exceptTrain)) return id;
+        }
         return null;
     }
 
     public static void clearAll() {
         RIDES.clear();
+        FOLLOWERS.clear();
     }
 
     // ------------------------------------------------------------------ entering
@@ -178,32 +196,38 @@ public final class CurveRiding {
         Vec3 t = g.tangentAt(ride.s);
         boolean powered = cart.isPoweredCart();
         boolean inTrain = Trains.cars(cart).size() > 1;
-        // pushes from players, mobs or other carts since last tick count along the track (loose plain carts only:
-        // locomotives and coupled cars have other mods' logic touching their velocity, and keep their own speed)
-        if (!powered && !inTrain) {
-            Vec3 push = cart.getDeltaMovement().subtract(ride.lastVelocity);
-            if (push.lengthSqr() > 1.0E-8) ride.speed += push.dot(ride.speed < 0 ? t.scale(-1) : t) * Math.signum(ride.speed == 0 ? 1 : ride.speed);
+        // the leading car of a Vanilla Railways train: its train decides the speed
+        Double controlled = dev.travelboy.vanillarailways.stock.TrainRegistry.controlledSpeed(cart);
+        if (controlled != null) {
+            ride.speed = Math.min(controlled, ride.piece.type().maxSpeed);
+        } else {
+            // pushes from players, mobs or other carts since last tick count along the track (loose plain carts only:
+            // locomotives and coupled cars have other mods' logic touching their velocity, and keep their own speed)
+            if (!powered && !inTrain) {
+                Vec3 push = cart.getDeltaMovement().subtract(ride.lastVelocity);
+                if (push.lengthSqr() > 1.0E-8) ride.speed += push.dot(ride.speed < 0 ? t.scale(-1) : t) * Math.signum(ride.speed == 0 ? 1 : ride.speed);
+            }
+            // slopes: rising track slows, falling track speeds up (in the direction of travel)
+            ride.speed -= SLOPE_ACCEL * t.y * Math.signum(ride.speed == 0 ? 1 : ride.speed);
+            var type = ride.piece.type();
+            if (type.acceleration != 0) ride.speed += type.acceleration * Math.signum(ride.speed == 0 ? 1 : ride.speed);
+            if (!powered && !inTrain) ride.speed *= cart.isVehicle() ? 0.997 : 0.96;
+            ride.speed *= type.friction;
+            // vanilla rail: 0.4 for plain carts, engines up to 0.6; other kinds of rail cap both at their own top speed
+            double max = powered ? Math.min(cart.getMaxCartSpeedOnRail(), type == dev.travelboy.vanillarailways.api.RailTypes.RAIL || type == dev.travelboy.vanillarailways.api.RailTypes.POWERED_RAIL ? 0.6 : type.maxSpeed)
+                : type.maxSpeed;
+            // a coupled car follows the car ahead of it at the gap it had when it reached the curve
+            if (ride.ahead != null && level.getEntity(ride.ahead) instanceof AbstractMinecart lead && !lead.isRemoved()) {
+                Ride leadRide = RIDES.get(lead.getUUID());
+                double leadSpeed = leadRide != null ? Math.abs(leadRide.speed) : lead.getDeltaMovement().horizontalDistance();
+                double dist = lead.position().distanceTo(cart.position());
+                ride.speed = Math.max(0, Math.min(max, leadSpeed + 0.25 * (dist - ride.gap)));
+                if (dist > ride.gap + 4) ride.ahead = null; // uncoupled or left behind: carry on alone
+            }
+            if ((powered || inTrain) && ride.ahead == null && ride.speed < 0.05) ride.speed = 0.05; // engines never stall or roll back on a curve
+            ride.speed = Math.max(-max, Math.min(max, ride.speed));
+            if (!powered && !inTrain && Math.abs(ride.speed) < 0.003) ride.speed = 0;
         }
-        // slopes: rising track slows, falling track speeds up (in the direction of travel)
-        ride.speed -= SLOPE_ACCEL * t.y * Math.signum(ride.speed == 0 ? 1 : ride.speed);
-        var type = ride.piece.type();
-        if (type.acceleration != 0) ride.speed += type.acceleration * Math.signum(ride.speed == 0 ? 1 : ride.speed);
-        if (!powered && !inTrain) ride.speed *= cart.isVehicle() ? 0.997 : 0.96;
-        ride.speed *= type.friction;
-        // vanilla rail: 0.4 for plain carts, engines up to 0.6; other kinds of rail cap both at their own top speed
-        double max = powered ? Math.min(cart.getMaxCartSpeedOnRail(), type == dev.travelboy.vanillarailways.api.RailTypes.RAIL || type == dev.travelboy.vanillarailways.api.RailTypes.POWERED_RAIL ? 0.6 : type.maxSpeed)
-            : type.maxSpeed;
-        // a coupled car follows the car ahead of it at the gap it had when it reached the curve
-        if (ride.ahead != null && level.getEntity(ride.ahead) instanceof AbstractMinecart lead && !lead.isRemoved()) {
-            Ride leadRide = RIDES.get(lead.getUUID());
-            double leadSpeed = leadRide != null ? Math.abs(leadRide.speed) : lead.getDeltaMovement().horizontalDistance();
-            double dist = lead.position().distanceTo(cart.position());
-            ride.speed = Math.max(0, Math.min(max, leadSpeed + 0.25 * (dist - ride.gap)));
-            if (dist > ride.gap + 4) ride.ahead = null; // uncoupled or left behind: carry on alone
-        }
-        if ((powered || inTrain) && ride.ahead == null && ride.speed < 0.05) ride.speed = 0.05; // engines never stall or roll back on a curve
-        ride.speed = Math.max(-max, Math.min(max, ride.speed));
-        if (!powered && !inTrain && Math.abs(ride.speed) < 0.003) ride.speed = 0;
         ride.s += ride.speed;
 
         if (ride.s >= g.length) {

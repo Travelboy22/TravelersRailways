@@ -8,6 +8,8 @@
     "vanillarailways:oneway_path_signal",
     "vanillarailways:entry_signal",
     "vanillarailways:exit_signal",
-    "vanillarailways:combo_signal"
+    "vanillarailways:combo_signal",
+    "vanillarailways:train_frame",
+    "vanillarailways:coupler"
   ]
 }

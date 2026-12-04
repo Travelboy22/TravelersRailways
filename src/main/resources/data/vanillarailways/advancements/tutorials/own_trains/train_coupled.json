@@ -1,0 +1,24 @@
+{
+  "parent": "vanillarailways:tutorials/own_trains/stock_placed",
+  "display": {
+    "icon": {
+      "item": "vanillarailways:coupler"
+    },
+    "title": {
+      "translate": "advancements.vanillarailways.own_trains.train_coupled.title"
+    },
+    "description": {
+      "translate": "advancements.vanillarailways.own_trains.train_coupled.description"
+    },
+    "show_toast": true,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "event": {
+      "trigger": "vanillarailways:railway",
+      "conditions": {
+        "event": "train_coupled"
+      }
+    }
+  }
+}
