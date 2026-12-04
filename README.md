@@ -56,6 +56,9 @@ apart, bunch up or derail on corners.
 
 - **Steam Locomotive** (two cars: boiler and cab). Burns any furnace fuel from its firebox (sneak-use the cab) and from
   **Coal Tenders** in the train, which hoppers can fill. Without fuel it coasts to a stop.
+  Extra locomotive fuels (for example from mods whose fuel doesn't burn in a vanilla furnace) come from data files
+  `data/<namespace>/locomotive_fuels/*.json` (`{"values": [{"item": "...", "burn_time": 1200}, {"tag": "...", "burn_time": 1600}]}`)
+  and from the item tag `vanillarailways:locomotive_fuels` (1600 ticks). TerraFirmaCraft's coals are included.
 - **Cargo Wagon**: 27 slots, loaded and unloaded by hoppers. Counts as cargo for station conditions and comparators.
 - **Passenger Coach**: one seat.
 - **Coupler**: use on a car, then on a car of another train, to couple them (ends at most two rails apart). Sneak-use to

@@ -1,0 +1,6 @@
+{
+  "values": [
+    { "item": "tfc:ore/bituminous_coal", "burn_time": 1600 },
+    { "item": "tfc:ore/lignite", "burn_time": 1200 }
+  ]
+}

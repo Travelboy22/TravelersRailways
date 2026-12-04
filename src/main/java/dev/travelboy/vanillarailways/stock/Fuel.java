@@ -9,7 +9,11 @@ public final class Fuel {
 
     public static int burnTime(ItemStack stack) {
         if (stack.isEmpty()) return 0;
-        return net.minecraftforge.common.ForgeHooks.getBurnTime(stack, RecipeType.SMELTING);
+        int t = LocomotiveFuels.burnTime(stack);
+        if (t >= 0) return t;
+        int furnace = net.minecraftforge.common.ForgeHooks.getBurnTime(stack, RecipeType.SMELTING);
+        if (furnace > 0) return furnace;
+        return t == -2 ? LocomotiveFuels.TAG_BURN_TIME : 0;
     }
 
     public static boolean isFuel(ItemStack stack) {

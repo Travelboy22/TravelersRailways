@@ -337,4 +337,14 @@ public class TrainGameTests {
         h.assertTrue(train(loco.get(0)) != train(wagon.get(0)) && train(loco.get(0)).cars().size() == 2, "uncoupling should leave the locomotive alone");
         h.succeed();
     }
+
+    /** Locomotive fuel comes from the furnace, from locomotive_fuels data files, and from the locomotive_fuels tag. */
+    @GameTest(template = "empty24", timeoutTicks = 20)
+    public static void locomotiveFuelSources(GameTestHelper h) {
+        h.assertTrue(Fuel.burnTime(new ItemStack(Items.COAL)) == 1600, "coal should burn like in a furnace");
+        h.assertTrue(Fuel.burnTime(new ItemStack(Items.DIAMOND)) == 400, "a data file entry should make diamond burn for 400, got " + Fuel.burnTime(new ItemStack(Items.DIAMOND)));
+        h.assertTrue(Fuel.burnTime(new ItemStack(Items.EMERALD)) == LocomotiveFuels.TAG_BURN_TIME, "an item in the locomotive_fuels tag should burn like coal");
+        h.assertTrue(Fuel.burnTime(new ItemStack(Items.STONE)) == 0, "stone is not fuel");
+        h.succeed();
+    }
 }
