@@ -55,6 +55,7 @@ public final class JunctionRouting {
             if (entry != null && !entry.station().isEmpty()) {
                 target = entry.station();
                 exit = chooseByCost(level, net, pos, entered, target, exits, train);
+                if (exit != null) dev.travelboy.vanillarailways.book.RailwayTrigger.fireNear(level, pos, "train_routed");
             }
             if (exit == null) exit = defaultExit(state, entered, exits);
             exit = RailEvents.junction(level, pos, cart, entered, List.copyOf(exits), exit, target);

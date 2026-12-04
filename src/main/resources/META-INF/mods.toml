@@ -22,3 +22,11 @@ description='''Named stations, schedules, block-section signals and automatic ro
     versionRange="[1.20.1]"
     ordering="NONE"
     side="BOTH"
+
+# Cyclops Core: The Railway Handbook's infobook. Bundled in this jar (jar-in-jar), nothing to install.
+[[dependencies.vanillarailways]]
+    modId="cyclopscore"
+    mandatory=true
+    versionRange="[1.22.5,)"
+    ordering="NONE"
+    side="BOTH"

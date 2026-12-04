@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0">
+  <modelVersion>4.0.0</modelVersion>
+  <groupId>org.cyclops.cyclopscore</groupId>
+  <artifactId>cyclopscore-1.20.1-forge</artifactId>
+  <version>1.22.5</version>
+  <!-- Cyclops Core by rubensworks (CyclopsMC), MIT license. Release jar from Modrinth, bundled with jar-in-jar. -->
+</project>

@@ -1,0 +1,46 @@
+package dev.travelboy.vanillarailways.gametest;
+
+import dev.travelboy.vanillarailways.init.ModItems;
+import net.minecraft.gametest.framework.GameTest;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.inventory.TransientCraftingContainer;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.crafting.CraftingRecipe;
+import net.minecraftforge.gametest.GameTestHolder;
+import net.minecraftforge.gametest.PrefixGameTestTemplate;
+
+/** The Railway Handbook's recipe: a book and a catalyst make the handbook, and the catalyst stays in the grid. */
+@GameTestHolder("vanillarailways")
+@PrefixGameTestTemplate(false)
+public class BookGameTests {
+    private static TransientCraftingContainer grid(ItemStack... items) {
+        AbstractContainerMenu menu = new AbstractContainerMenu(null, -1) {
+            @Override public ItemStack quickMoveStack(Player p, int i) { return ItemStack.EMPTY; }
+            @Override public boolean stillValid(Player p) { return true; }
+        };
+        TransientCraftingContainer c = new TransientCraftingContainer(menu, 3, 3);
+        for (int i = 0; i < items.length; i++) c.setItem(i, items[i]);
+        return c;
+    }
+
+    @GameTest(template = "empty24")
+    public static void handbookRecipeKeepsCatalyst(GameTestHelper h) {
+        var level = h.getLevel();
+        var found = level.getRecipeManager().byKey(new ResourceLocation("vanillarailways", "railway_handbook"));
+        h.assertTrue(found.isPresent(), "handbook recipe missing");
+        CraftingRecipe recipe = (CraftingRecipe) found.get();
+        var input = grid(new ItemStack(ModItems.EXIT_SIGNAL.get(), 3), ItemStack.EMPTY, new ItemStack(Items.BOOK));
+        h.assertTrue(recipe.matches(input, level), "book + exit signal should match");
+        ItemStack out = recipe.assemble(input, level.registryAccess());
+        h.assertTrue(out.is(ModItems.RAILWAY_HANDBOOK.get()), "result should be the handbook, got " + out);
+        var remaining = recipe.getRemainingItems(input);
+        h.assertTrue(remaining.get(0).is(ModItems.EXIT_SIGNAL.get()) && remaining.get(0).getCount() == 1, "one exit signal should stay: " + remaining.get(0));
+        h.assertTrue(remaining.get(2).isEmpty(), "the book should be used up");
+        h.assertFalse(recipe.matches(grid(new ItemStack(Items.BOOK), new ItemStack(Items.RAIL)), level), "a plain rail is not a catalyst");
+        h.succeed();
+    }
+}

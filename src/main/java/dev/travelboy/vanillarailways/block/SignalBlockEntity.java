@@ -109,6 +109,7 @@ public class SignalBlockEntity extends BlockEntity {
             return;
         }
         holding = new Holding(train, cart.getUUID(), dir);
+        dev.travelboy.vanillarailways.book.RailwayTrigger.fireNear(level, worldPosition, "train_held");
         Trains.hold(Trains.cars(cart), cart, worldPosition);
         setRed(level, true);
         setChanged();

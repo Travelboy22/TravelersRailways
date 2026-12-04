@@ -18,6 +18,7 @@ public final class ModTabs {
         .withTabsBefore(CreativeModeTabs.SPAWN_EGGS)
         .icon(() -> ModItems.STATION_SIGN.get().getDefaultInstance())
         .displayItems((params, out) -> {
+            out.accept(ModItems.RAILWAY_HANDBOOK.get());
             out.accept(ModItems.STATION_SIGN.get());
             out.accept(ModItems.SIGNAL_SIGN.get());
             out.accept(ModItems.ENTRY_SIGNAL.get());

@@ -1,0 +1,24 @@
+{
+  "parent": "vanillarailways:tutorials/signals/signal_built",
+  "display": {
+    "icon": {
+      "item": "minecraft:redstone_torch"
+    },
+    "title": {
+      "translate": "advancements.vanillarailways.signals.train_held.title"
+    },
+    "description": {
+      "translate": "advancements.vanillarailways.signals.train_held.description"
+    },
+    "show_toast": true,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "event": {
+      "trigger": "vanillarailways:railway",
+      "conditions": {
+        "event": "train_held"
+      }
+    }
+  }
+}
