@@ -24,6 +24,12 @@ import org.jetbrains.annotations.Nullable;
 public final class Curves {
     private Curves() {}
 
+    /**
+     * A curve piece is a cubic Bezier, whose tightest point is about 0.8% tighter than the circular arc it follows:
+     * allow that much, so a quarter circle of exactly the minimum radius can be built.
+     */
+    private static final double RADIUS_TOLERANCE = 0.99;
+
     /** Rails a piece of vanilla rail costs (and drops when removed). */
     public static int cost(CurveGeometry g) {
         return cost(g, RailTypes.RAIL);
@@ -58,7 +64,7 @@ public final class Curves {
             return type.maxSlope() <= 1.0E-6 ? Component.translatable("vanillarailways.curve.no_slopes", type.item().getDescription())
                 : Component.translatable("vanillarailways.curve.too_steep");
         }
-        if (g.minRadius() < type.minRadius() - 1.0E-6) return Component.translatable("vanillarailways.curve.too_sharp", (int) Math.ceil(type.minRadius() - 1.0E-6));
+        if (g.minRadius() < type.minRadius() * RADIUS_TOLERANCE - 1.0E-6) return Component.translatable("vanillarailways.curve.too_sharp", (int) Math.ceil(type.minRadius() - 1.0E-6));
         if (!canAnchor(level, a, da)) return Component.translatable("vanillarailways.curve.end_blocked", a.toShortString());
         if (!canAnchor(level, b, db)) return Component.translatable("vanillarailways.curve.end_blocked", b.toShortString());
         BlockPos blocked = firstBlocked(level, g, a, b);
