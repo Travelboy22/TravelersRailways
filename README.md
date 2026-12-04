@@ -75,7 +75,9 @@ shown above the hotbar. Driving pauses the train's schedule until the driver get
 
 **Automatic running.** A train with a schedule and an engine drives itself. It looks ahead along the track and brakes
 in time for its next station, a signal that would hold it, another train, and the end of the line. Scheduled trains
-keep the chunks around them loaded (config `rollingStock.loadChunks`), like Create trains.
+keep the chunks around them and the track ahead loaded (config `rollingStock.loadChunks`), like Create trains,
+also after the world is reloaded. A train that has finished its schedule, or a steam locomotive without fuel, lets
+its chunks unload.
 
 ## The Railway Handbook
 

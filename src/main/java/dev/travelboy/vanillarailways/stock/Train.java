@@ -145,11 +145,19 @@ public final class Train {
         return reversed ? heading.reverse() : heading;
     }
 
+    /** Whether the train is running (or waiting on its schedule) and so keeps the chunks around it loaded. */
+    public boolean keepsChunksLoaded() {
+        return active && RailSettings.trainsLoadChunks();
+    }
+
     // ------------------------------------------------------------------ ticking
 
     void tick(ServerLevel level) {
         long now = level.getGameTime();
         List<TrainCar> list = resolve(level);
+        // A leader in a chunk that is loaded but not ticking (no player or ticket near) does not move: treat the train
+        // as not loaded. Reading the track there would load the chunk again every tick and keep it from unloading.
+        if (list != null && !level.isPositionEntityTicking(list.get(leaderIndex()).blockPosition())) list = null;
         if (list == null) {
             // some cars are not loaded (yet): stand still, and ask for their chunks if the train was running
             if (active && RailSettings.trainsLoadChunks() && now % 20 == 0) {
@@ -277,7 +285,9 @@ public final class Train {
             if (running && !builtEngine) burnFuel(list, false);
             for (TrainCar c : list) if (c.part() == CarPart.LOCO_FRONT) c.setLit(running || (target > 0 && !held));
         }
-        active = engine && (entry != null || speed > 1.0E-4 || driver != null);
+        // a scheduled steam train that has run out of fuel cannot go anywhere: it does not keep its chunks loaded
+        boolean canRun = builtEngine || (steam && hasFuel(list));
+        active = engine && (speed > 1.0E-4 || driver != null || (entry != null && canRun));
         if (driver != null && now % 5 == 0) showHud(driver, list, entry, held);
         if (disassembler != null && speed < 1.0E-4 && target <= 0) {
             UUID who = disassembler;
@@ -342,6 +352,16 @@ public final class Train {
         return any;
     }
 
+    /** Whether a locomotive has fire in its firebox, or there is fuel in a cab or tender. */
+    private static boolean hasFuel(List<TrainCar> list) {
+        for (TrainCar c : list) {
+            if (c.part() == CarPart.LOCO_CAB && c.burn > 0) return true;
+            if (c.part() != CarPart.LOCO_CAB && c.part() != CarPart.TENDER) continue;
+            for (int i = 0; i < c.getContainerSize(); i++) if (Fuel.isFuel(c.getItem(i))) return true;
+        }
+        return false;
+    }
+
     /** Turns the train round: the last car leads. Only while standing. */
     void reverse() {
         if (speed > 1.0E-4) return;
@@ -362,8 +382,13 @@ public final class Train {
         LinkedHashSet<Long> chunks = new LinkedHashSet<>();
         for (TrainCar c : list) chunks.add(ChunkPos.asLong(c.blockPosition()));
         TrainCar leader = list.get(leaderIndex());
-        Vec3 ahead = leader.position().add(heading.scale(12));
-        chunks.add(ChunkPos.asLong(net.minecraft.core.BlockPos.containing(ahead)));
+        // the track ahead that the train looks at for stations, signals and other trains
+        // (far enough to cover the next second of travel, even on fast rails)
+        double reach = Math.max(16, speed * 20 * 1.5 + 8);
+        for (double d = 8; d < reach + 8; d += 8) {
+            Vec3 ahead = leader.position().add(heading.scale(d));
+            chunks.add(ChunkPos.asLong(net.minecraft.core.BlockPos.containing(ahead)));
+        }
         lastChunks = chunks.stream().mapToLong(Long::longValue).toArray();
         if (!active || !RailSettings.trainsLoadChunks()) return;
         for (long c : lastChunks) level.getChunkSource().addRegionTicket(TICKET, new ChunkPos(c), 2, new ChunkPos(c));
