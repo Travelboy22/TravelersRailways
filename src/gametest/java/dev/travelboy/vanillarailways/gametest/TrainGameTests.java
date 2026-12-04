@@ -236,11 +236,13 @@ public class TrainGameTests {
         TrainState.apply(loco.get(0), schedule("Nowhere", 1));
         h.runAfterDelay(60, () -> {
             h.assertTrue(Math.abs(rx(h, loco.get(0)) - 6.5) < 0.01, "a locomotive without fuel moved");
+            h.assertTrue(!train(loco.get(0)).keepsChunksLoaded(), "a locomotive without fuel should not keep its chunks loaded");
             fuel(tender.get(0));
         });
         h.runAfterDelay(200, () -> {
             h.assertTrue(rx(h, loco.get(0)) > 9, "with coal in the tender the locomotive should run, front at x=" + rx(h, loco.get(0)));
             h.assertTrue(tender.get(0).getItem(0).getCount() < 64, "the locomotive should have taken coal from the tender");
+            h.assertTrue(train(loco.get(0)).keepsChunksLoaded(), "a running scheduled train should keep its chunks loaded");
             h.succeed();
         });
     }
