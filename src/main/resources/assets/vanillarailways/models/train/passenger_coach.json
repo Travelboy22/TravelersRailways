@@ -1116,36 +1116,36 @@
           "texture": "#coach",
           "uv": [
             13,
-            -5,
+            9,
             15,
-            2
+            16
           ]
         },
         "south": {
           "texture": "#coach",
           "uv": [
             1,
-            -5,
+            9,
             3,
-            2
+            16
           ]
         },
         "east": {
           "texture": "#coach",
           "uv": [
             14,
-            -5,
+            9,
             15,
-            2
+            16
           ]
         },
         "west": {
           "texture": "#coach",
           "uv": [
             1,
-            -5,
+            9,
             2,
-            2
+            16
           ]
         },
         "up": {
@@ -1184,36 +1184,36 @@
           "texture": "#coach",
           "uv": [
             7,
-            -5,
             9,
-            2
+            9,
+            16
           ]
         },
         "south": {
           "texture": "#coach",
           "uv": [
             7,
-            -5,
             9,
-            2
+            9,
+            16
           ]
         },
         "east": {
           "texture": "#coach",
           "uv": [
             14,
-            -5,
+            9,
             15,
-            2
+            16
           ]
         },
         "west": {
           "texture": "#coach",
           "uv": [
             1,
-            -5,
+            9,
             2,
-            2
+            16
           ]
         },
         "up": {
@@ -1252,36 +1252,36 @@
           "texture": "#coach",
           "uv": [
             1,
-            -5,
+            9,
             3,
-            2
+            16
           ]
         },
         "south": {
           "texture": "#coach",
           "uv": [
             13,
-            -5,
+            9,
             15,
-            2
+            16
           ]
         },
         "east": {
           "texture": "#coach",
           "uv": [
             14,
-            -5,
+            9,
             15,
-            2
+            16
           ]
         },
         "west": {
           "texture": "#coach",
           "uv": [
             1,
-            -5,
+            9,
             2,
-            2
+            16
           ]
         },
         "up": {
@@ -1320,36 +1320,36 @@
           "texture": "#coach",
           "uv": [
             13,
-            -5,
+            9,
             15,
-            2
+            16
           ]
         },
         "south": {
           "texture": "#coach",
           "uv": [
             1,
-            -5,
+            9,
             3,
-            2
+            16
           ]
         },
         "east": {
           "texture": "#coach",
           "uv": [
             1,
-            -5,
+            9,
             2,
-            2
+            16
           ]
         },
         "west": {
           "texture": "#coach",
           "uv": [
             14,
-            -5,
+            9,
             15,
-            2
+            16
           ]
         },
         "up": {
@@ -1388,36 +1388,36 @@
           "texture": "#coach",
           "uv": [
             7,
-            -5,
             9,
-            2
+            9,
+            16
           ]
         },
         "south": {
           "texture": "#coach",
           "uv": [
             7,
-            -5,
             9,
-            2
+            9,
+            16
           ]
         },
         "east": {
           "texture": "#coach",
           "uv": [
             1,
-            -5,
+            9,
             2,
-            2
+            16
           ]
         },
         "west": {
           "texture": "#coach",
           "uv": [
             14,
-            -5,
+            9,
             15,
-            2
+            16
           ]
         },
         "up": {
@@ -1456,36 +1456,36 @@
           "texture": "#coach",
           "uv": [
             1,
-            -5,
+            9,
             3,
-            2
+            16
           ]
         },
         "south": {
           "texture": "#coach",
           "uv": [
             13,
-            -5,
+            9,
             15,
-            2
+            16
           ]
         },
         "east": {
           "texture": "#coach",
           "uv": [
             1,
-            -5,
+            9,
             2,
-            2
+            16
           ]
         },
         "west": {
           "texture": "#coach",
           "uv": [
             14,
-            -5,
+            9,
             15,
-            2
+            16
           ]
         },
         "up": {
