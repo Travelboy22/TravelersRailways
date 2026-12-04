@@ -12,28 +12,43 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.CraftingBookCategory;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.RecipeSerializer;
-import net.minecraft.world.item.crafting.ShapedRecipe;
 import net.minecraft.world.item.crafting.ShapelessRecipe;
 
 /**
- * A shapeless crafting recipe that gives back one of its ingredients, the catalyst, like the milk buckets in a cake:
- * the result is crafted and the catalyst stays in the crafting grid. Used for The Railway Handbook (a book plus any
- * item tagged {@code vanillarailways:guide_catalysts}).
+ * A shapeless crafting recipe for a Patchouli guide book that gives back one of its ingredients, the catalyst, like
+ * the milk buckets in a cake: the book is crafted and the catalyst stays in the crafting grid. Used for The Railway
+ * Handbook (a book plus any item tagged {@code vanillarailways:guide_catalysts}). The result is the Patchouli book
+ * named by {@code "book"}.
  */
 public class KeepCatalystRecipe extends ShapelessRecipe {
     final String group;
     final CraftingBookCategory category;
-    final ItemStack result;
+    final ResourceLocation book;
     final NonNullList<Ingredient> ingredients;
     final Ingredient catalyst;
 
-    public KeepCatalystRecipe(ResourceLocation id, String group, CraftingBookCategory category, ItemStack result, NonNullList<Ingredient> ingredients, Ingredient catalyst) {
-        super(id, group, category, result, ingredients);
+    public KeepCatalystRecipe(ResourceLocation id, String group, CraftingBookCategory category, ResourceLocation book, NonNullList<Ingredient> ingredients, Ingredient catalyst) {
+        super(id, group, category, ItemStack.EMPTY, ingredients);
         this.group = group;
         this.category = category;
-        this.result = result;
+        this.book = book;
         this.ingredients = ingredients;
         this.catalyst = catalyst;
+    }
+
+    /** The Patchouli book (empty if Patchouli doesn't know it). */
+    public ItemStack bookStack() {
+        return vazkii.patchouli.api.PatchouliAPI.get().getBookStack(book);
+    }
+
+    @Override
+    public ItemStack assemble(CraftingContainer input, net.minecraft.core.RegistryAccess registries) {
+        return bookStack();
+    }
+
+    @Override
+    public ItemStack getResultItem(net.minecraft.core.RegistryAccess registries) {
+        return bookStack();
     }
 
     @Override
@@ -67,9 +82,9 @@ public class KeepCatalystRecipe extends ShapelessRecipe {
             }
             if (ings.isEmpty()) throw new JsonParseException("No ingredients");
             if (ings.size() > 9) throw new JsonParseException("Too many ingredients");
-            ItemStack result = ShapedRecipe.itemStackFromJson(GsonHelper.getAsJsonObject(json, "result"));
+            ResourceLocation book = new ResourceLocation(GsonHelper.getAsString(json, "book"));
             Ingredient catalyst = Ingredient.fromJson(json.get("catalyst"), false);
-            return new KeepCatalystRecipe(id, group, category, result, ings, catalyst);
+            return new KeepCatalystRecipe(id, group, category, book, ings, catalyst);
         }
 
         @Override
@@ -79,9 +94,9 @@ public class KeepCatalystRecipe extends ShapelessRecipe {
             int n = buf.readVarInt();
             NonNullList<Ingredient> ings = NonNullList.withSize(n, Ingredient.EMPTY);
             for (int k = 0; k < n; k++) ings.set(k, Ingredient.fromNetwork(buf));
-            ItemStack result = buf.readItem();
+            ResourceLocation book = buf.readResourceLocation();
             Ingredient catalyst = Ingredient.fromNetwork(buf);
-            return new KeepCatalystRecipe(id, group, category, result, ings, catalyst);
+            return new KeepCatalystRecipe(id, group, category, book, ings, catalyst);
         }
 
         @Override
@@ -90,7 +105,7 @@ public class KeepCatalystRecipe extends ShapelessRecipe {
             buf.writeEnum(r.category);
             buf.writeVarInt(r.ingredients.size());
             for (Ingredient ing : r.ingredients) ing.toNetwork(buf);
-            buf.writeItem(r.result);
+            buf.writeResourceLocation(r.book);
             r.catalyst.toNetwork(buf);
         }
     }

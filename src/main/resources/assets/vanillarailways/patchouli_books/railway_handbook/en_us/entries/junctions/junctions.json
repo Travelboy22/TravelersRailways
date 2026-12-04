@@ -1,0 +1,24 @@
+{
+  "name": "book.vanillarailways.railway_handbook.entry.junctions.junctions",
+  "icon": "vanillarailways:junction_sign",
+  "category": "vanillarailways:junctions",
+  "sortnum": 0,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "book.vanillarailways.railway_handbook.entry.junctions.junctions.p1"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "book.vanillarailways.railway_handbook.entry.junctions.junctions.p2"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "book.vanillarailways.railway_handbook.entry.junctions.junctions.p3"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "vanillarailways:junction_sign"
+    }
+  ]
+}

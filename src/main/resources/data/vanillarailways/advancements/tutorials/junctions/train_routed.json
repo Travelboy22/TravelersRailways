@@ -20,5 +20,11 @@
         "event": "train_routed"
       }
     }
+  },
+  "rewards": {
+    "loot": [
+      "vanillarailways:tutorials/junctions"
+    ],
+    "experience": 20
   }
 }

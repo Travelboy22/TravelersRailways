@@ -1,0 +1,6 @@
+{
+  "name": "book.vanillarailways.railway_handbook.category.junctions",
+  "description": "book.vanillarailways.railway_handbook.category.junctions.desc",
+  "icon": "vanillarailways:junction_sign",
+  "sortnum": 3
+}

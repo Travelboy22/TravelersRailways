@@ -1,0 +1,29 @@
+{
+  "name": "book.vanillarailways.railway_handbook.entry.signals.path",
+  "icon": "vanillarailways:path_signal",
+  "category": "vanillarailways:signals",
+  "sortnum": 3,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "book.vanillarailways.railway_handbook.entry.signals.path.p1"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "book.vanillarailways.railway_handbook.entry.signals.path.p2"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "book.vanillarailways.railway_handbook.entry.signals.path.p3"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "vanillarailways:path_signal"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "vanillarailways:oneway_path_signal"
+    }
+  ],
+  "advancement": "vanillarailways:tutorials/signals/signal_built"
+}

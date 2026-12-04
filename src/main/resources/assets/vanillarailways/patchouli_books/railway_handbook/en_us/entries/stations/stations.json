@@ -1,0 +1,24 @@
+{
+  "name": "book.vanillarailways.railway_handbook.entry.stations.stations",
+  "icon": "vanillarailways:station_sign",
+  "category": "vanillarailways:stations",
+  "sortnum": 0,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "book.vanillarailways.railway_handbook.entry.stations.stations.p1"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "book.vanillarailways.railway_handbook.entry.stations.stations.p2"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "book.vanillarailways.railway_handbook.entry.stations.stations.p3"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "vanillarailways:station_sign"
+    }
+  ]
+}

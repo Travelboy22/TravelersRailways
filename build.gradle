@@ -23,11 +23,8 @@ mixin {
 }
 
 repositories {
-    // Cyclops Core (The Railway Handbook's infobook), bundled with jar-in-jar; see libs/README.md
-    exclusiveContent {
-        forRepository { maven { name = 'Bundled libraries'; url = file('libs/maven') } }
-        filter { includeGroup 'org.cyclops.cyclopscore' }
-    }
+    // Patchouli (The Railway Handbook), a required dependency; also in the dev runs
+    maven { name = 'BlameJared'; url = 'https://maven.blamejared.com' }
     // Little Logistics, Railcraft Reborn, KubeJS, Rhino and Architectury: optional integrations, compile-only
     exclusiveContent {
         forRepository { maven { name = 'Modrinth'; url = 'https://api.modrinth.com/maven' } }
@@ -37,10 +34,7 @@ repositories {
 
 dependencies {
     annotationProcessor 'org.spongepowered:mixin:0.8.5:processor'
-    modImplementation "org.cyclops.cyclopscore:cyclopscore-${minecraft_version}-forge:${cyclopscore_version}"
-    jarJar("org.cyclops.cyclopscore:cyclopscore-${minecraft_version}-forge") {
-        version { strictly "[${cyclopscore_version},1.23)"; prefer cyclopscore_version }
-    }
+    modImplementation "vazkii.patchouli:Patchouli:${patchouli_version}"
     // modCompileOnly remaps the (SRG-named) jars to the dev mappings; they are not loaded in dev runs.
     modCompileOnly "maven.modrinth:little-logistics:${littlelogistics_version}"
     modCompileOnly "maven.modrinth:railcraft-reborn:${railcraft_version}"

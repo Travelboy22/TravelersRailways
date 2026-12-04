@@ -20,5 +20,11 @@
         "event": "train_held"
       }
     }
+  },
+  "rewards": {
+    "loot": [
+      "vanillarailways:tutorials/signals"
+    ],
+    "experience": 20
   }
 }

@@ -13,7 +13,7 @@ import net.minecraft.world.item.crafting.CraftingRecipe;
 import net.minecraftforge.gametest.GameTestHolder;
 import net.minecraftforge.gametest.PrefixGameTestTemplate;
 
-/** The Railway Handbook's recipe: a book and a catalyst make the handbook, and the catalyst stays in the grid. */
+/** The Railway Handbook's recipe: a book and a catalyst make the Patchouli handbook, and the catalyst stays in the grid. */
 @GameTestHolder("vanillarailways")
 @PrefixGameTestTemplate(false)
 public class BookGameTests {
@@ -36,7 +36,8 @@ public class BookGameTests {
         var input = grid(new ItemStack(ModItems.EXIT_SIGNAL.get(), 3), ItemStack.EMPTY, new ItemStack(Items.BOOK));
         h.assertTrue(recipe.matches(input, level), "book + exit signal should match");
         ItemStack out = recipe.assemble(input, level.registryAccess());
-        h.assertTrue(out.is(ModItems.RAILWAY_HANDBOOK.get()), "result should be the handbook, got " + out);
+        ItemStack book = vazkii.patchouli.api.PatchouliAPI.get().getBookStack(new net.minecraft.resources.ResourceLocation("vanillarailways:railway_handbook"));
+        h.assertTrue(!book.isEmpty() && ItemStack.isSameItemSameTags(out, book), "result should be the Patchouli handbook, got " + out);
         var remaining = recipe.getRemainingItems(input);
         h.assertTrue(remaining.get(0).is(ModItems.EXIT_SIGNAL.get()) && remaining.get(0).getCount() == 1, "one exit signal should stay: " + remaining.get(0));
         h.assertTrue(remaining.get(2).isEmpty(), "the book should be used up");

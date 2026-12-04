@@ -1,0 +1,6 @@
+{
+  "name": "book.vanillarailways.railway_handbook.category.tasks",
+  "description": "book.vanillarailways.railway_handbook.category.tasks.desc",
+  "icon": "minecraft:writable_book",
+  "sortnum": 1
+}

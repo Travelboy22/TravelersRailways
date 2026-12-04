@@ -1,0 +1,29 @@
+{
+  "name": "book.vanillarailways.railway_handbook.entry.tasks.junctions",
+  "icon": "vanillarailways:junction_sign",
+  "category": "vanillarailways:tasks",
+  "sortnum": 1,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "book.vanillarailways.railway_handbook.entry.tasks.junctions.p1"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "book.vanillarailways.railway_handbook.entry.tasks.junctions.p2"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "book.vanillarailways.railway_handbook.entry.tasks.junctions.p3"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "book.vanillarailways.railway_handbook.entry.tasks.junctions.p4"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "book.vanillarailways.railway_handbook.entry.tasks.junctions.p5"
+    }
+  ],
+  "advancement": "vanillarailways:tutorials/first_stop/train_arrived"
+}

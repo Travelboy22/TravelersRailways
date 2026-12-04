@@ -20,5 +20,11 @@
         "event": "slope_built"
       }
     }
+  },
+  "rewards": {
+    "loot": [
+      "vanillarailways:tutorials/curves"
+    ],
+    "experience": 20
   }
 }
