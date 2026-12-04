@@ -51,6 +51,9 @@ public class VanillaRailways {
         if (net.minecraftforge.fml.loading.FMLEnvironment.dist.isClient()) {
             modBus.addListener(dev.travelboy.vanillarailways.client.ClientSetup::registerRenderers);
             MinecraftForge.EVENT_BUS.addListener(dev.travelboy.vanillarailways.client.CurvePreview::onClientTick);
+            MinecraftForge.EVENT_BUS.addListener((net.minecraftforge.event.TickEvent.ClientTickEvent e) -> {
+                if (e.phase == net.minecraftforge.event.TickEvent.Phase.END) dev.travelboy.vanillarailways.client.LittleLogisticsCurveVisuals.onClientTick();
+            });
             MinecraftForge.EVENT_BUS.addListener(dev.travelboy.vanillarailways.client.CurvePreview::onRenderLevel);
         }
         MinecraftForge.EVENT_BUS.addListener((ServerStoppedEvent e) -> {
