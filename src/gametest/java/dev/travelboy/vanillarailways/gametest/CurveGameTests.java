@@ -225,6 +225,8 @@ public class CurveGameTests {
         h.assertTrue(Curves.check(level, a, EndDir.S, b, EndDir.W, rail) == null, "plain rail should make an 8-block curve");
         var wide = dev.travelboy.vanillarailways.api.RailType.of("test:wide").curveMinRadius(12.0);
         h.assertTrue(Curves.check(level, a, EndDir.S, b, EndDir.W, wide) != null, "a 12-block minimum radius must refuse an 8-block curve");
+        var exact = dev.travelboy.vanillarailways.api.RailType.of("test:exact").curveMinRadius(8.0);
+        h.assertTrue(Curves.check(level, a, EndDir.S, b, EndDir.W, exact) == null, "a quarter circle of exactly the minimum radius must be allowed");
         h.assertTrue(Curves.check(level, a, EndDir.S, up, EndDir.N, rail) == null, "plain rail should climb 1 in 16");
         var flat = dev.travelboy.vanillarailways.api.RailType.of("test:flat").curveMaxSlope(0.0);
         h.assertTrue(Curves.check(level, a, EndDir.S, up, EndDir.N, flat) != null, "a rail without slopes must refuse to climb");
