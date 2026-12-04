@@ -1,8 +1,9 @@
 # Vanilla Railways (NeoForge 1.21.1)
 
 Create-style railway logistics on vanilla rails: named stations, train schedules, OpenTTD-style semaphore signals (block, pre-signals, path signals),
-junctions that route every train to its next station by themselves, and Create-style curved and sloped track that
-any minecart can ride.
+junctions that route every train to its next station by themselves, Create-style curved and sloped track that
+any minecart can ride, and its own trains: a coal-fired steam locomotive with tender, cargo wagons and passenger
+coaches, plus trains you build yourself from blocks on Train Frames.
 
 It works with anything that rides vanilla rails: vanilla minecarts and furnace minecarts, Little Logistics
 locomotives and trains, Railcraft Reborn locomotives and linked trains, and other mods' minecart-based vehicles.
@@ -45,6 +46,33 @@ right-click with an empty hand takes the sign off again and leaves a plain rail.
   the nearest one is taken (within 48 rails of extra travel).
 - **Train Schedule:** use it in the air to edit the stops; use it on a cart or locomotive to give the whole train
   the schedule; sneak-use to copy a train's schedule onto the item. Station names may contain `*` as a wildcard.
+
+## Trains
+
+Vanilla Railways trains are made of cars one block long, one block wide and at most two blocks high, so they fit any
+track a minecart fits. The leading car moves with ordinary minecart rail physics, so every station, signal, junction
+and curve works with it; every car behind it is placed exactly on the path the leader travelled. Cars cannot drift
+apart, bunch up or derail on corners.
+
+- **Steam Locomotive** (two cars: boiler and cab). Burns any furnace fuel from its firebox (sneak-use the cab) and from
+  **Coal Tenders** in the train, which hoppers can fill. Without fuel it coasts to a stop.
+- **Cargo Wagon**: 27 slots, loaded and unloaded by hoppers. Counts as cargo for station conditions and comparators.
+- **Passenger Coach**: one seat.
+- **Coupler**: use on a car, then on a car of another train, to couple them (ends at most two rails apart). Sneak-use to
+  uncouple. Stock placed right next to the end of another train couples by itself.
+- **Train Frame** and **Train Controls**: put frames on plain straight rails, build up to two blocks high on each, put
+  the controls on one of them facing the way to drive, and right-click the controls. A single plain rail between frames
+  makes two coupled cars. Chests, barrels and other storage keep their items (reachable on the train and by hoppers);
+  stairs and slabs are seats. Built trains need no fuel. Sneak-use a built train with an empty hand to take it apart:
+  it stops centred on its rails and turns back into blocks.
+
+**Driving.** Right-click the locomotive cab or the Train Controls. W speeds up, S brakes, no key keeps the speed; hold S
+while standing to reverse. A and D choose left or right at the next junction. Speed, fuel and the next junction are
+shown above the hotbar. Driving pauses the train's schedule until the driver gets out.
+
+**Automatic running.** A train with a schedule and an engine drives itself. It looks ahead along the track and brakes
+in time for its next station, a signal that would hold it, another train, and the end of the line. Scheduled trains
+keep the chunks around them loaded (config `rollingStock.loadChunks`), like Create trains.
 
 ## The Railway Handbook
 
@@ -192,7 +220,7 @@ types in the tag `vanillarailways:ignored_carts` are ignored by stations, signal
 ## Configuration
 
 `config/vanillarailways-common.toml`: departure speed of unpowered carts, routing and section size limits, signal
-reservation time and more. Every value can also be overridden from scripts with `VanillaRailways.setSetting`.
+reservation time, train top speed, acceleration, braking, the longest built train and chunk loading, and more. Every value can also be overridden from scripts with `VanillaRailways.setSetting`.
 
 ## Building
 

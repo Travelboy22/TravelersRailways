@@ -2,7 +2,7 @@
   "name": "book.vanillarailways.railway_handbook.entry.trains.tips",
   "icon": "minecraft:compass",
   "category": "vanillarailways:trains",
-  "sortnum": 1,
+  "sortnum": 6,
   "pages": [
     {
       "type": "patchouli:text",

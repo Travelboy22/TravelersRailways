@@ -10,5 +10,6 @@ public final class ClientSetup {
     public static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
         event.registerBlockEntityRenderer(ModBlockEntities.STATION.get(), StationSignRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.TRACK_ANCHOR.get(), CurveRenderer::new);
+        event.registerEntityRenderer(dev.travelboy.vanillarailways.stock.StockRegistry.TRAIN_CAR.get(), TrainCarRenderer::new);
     }
 }

@@ -19,6 +19,12 @@ public final class RailConfig {
     public static final ModConfigSpec.DoubleValue CURVE_MIN_RADIUS;
     public static final ModConfigSpec.DoubleValue CURVE_MAX_SLOPE;
     public static final ModConfigSpec.IntValue CURVE_MAX_LENGTH;
+    public static final ModConfigSpec.DoubleValue TRAIN_TOP_SPEED;
+    public static final ModConfigSpec.DoubleValue TRAIN_ACCELERATION;
+    public static final ModConfigSpec.DoubleValue STEAM_ACCELERATION;
+    public static final ModConfigSpec.DoubleValue TRAIN_BRAKING;
+    public static final ModConfigSpec.IntValue TRAIN_MAX_LENGTH;
+    public static final ModConfigSpec.BooleanValue TRAINS_LOAD_CHUNKS;
 
     static {
         ModConfigSpec.Builder b = new ModConfigSpec.Builder();
@@ -54,6 +60,20 @@ public final class RailConfig {
         CURVE_MAX_LENGTH = b.comment("Longest single curve piece, in blocks.")
             .defineInRange("maxLength", 32, 2, 256);
         b.pop();
+        b.push("rollingStock");
+        TRAIN_TOP_SPEED = b.comment("Top speed of Vanilla Railways trains (steam locomotives and built trains), in blocks per tick. The rail's own top speed also applies (vanilla rail: 0.4).")
+            .defineInRange("topSpeed", 0.4, 0.05, 2.0);
+        TRAIN_ACCELERATION = b.comment("How fast built trains (with Train Controls) speed up, in blocks per tick per tick.")
+            .defineInRange("acceleration", 0.005, 0.0005, 0.1);
+        STEAM_ACCELERATION = b.comment("How fast steam locomotives speed up, in blocks per tick per tick.")
+            .defineInRange("steamAcceleration", 0.004, 0.0005, 0.1);
+        TRAIN_BRAKING = b.comment("How fast trains slow down when braking, in blocks per tick per tick.")
+            .defineInRange("braking", 0.01, 0.001, 0.2);
+        TRAIN_MAX_LENGTH = b.comment("Most Train Frames (cars) in one built train.")
+            .defineInRange("maxBuiltLength", 32, 1, 256);
+        TRAINS_LOAD_CHUNKS = b.comment("Keep the chunks around running trains loaded, so scheduled trains keep going when no player is near.")
+            .define("loadChunks", true);
+        b.pop();
         SPEC = b.build();
     }
 
@@ -68,6 +88,7 @@ public final class RailConfig {
             case "departGraceTicks" -> 40;
             case "signalUpdateInterval" -> 10;
             case "curveMaxLength" -> 32;
+            case "trainMaxLength" -> 32;
             default -> 0;
         };
     }

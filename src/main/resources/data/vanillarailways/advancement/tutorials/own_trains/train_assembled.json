@@ -1,0 +1,30 @@
+{
+  "parent": "vanillarailways:tutorials/own_trains/train_coupled",
+  "display": {
+    "icon": {
+      "id": "vanillarailways:train_controls"
+    },
+    "title": {
+      "translate": "advancements.vanillarailways.own_trains.train_assembled.title"
+    },
+    "description": {
+      "translate": "advancements.vanillarailways.own_trains.train_assembled.description"
+    },
+    "show_toast": true,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "event": {
+      "trigger": "vanillarailways:railway",
+      "conditions": {
+        "event": "train_assembled"
+      }
+    }
+  },
+  "rewards": {
+    "loot": [
+      "vanillarailways:tutorials/own_trains"
+    ],
+    "experience": 20
+  }
+}

@@ -1,0 +1,340 @@
+package dev.travelboy.vanillarailways.gametest;
+
+import dev.travelboy.vanillarailways.block.SignalRailBlock;
+import dev.travelboy.vanillarailways.block.SignalType;
+import dev.travelboy.vanillarailways.block.StationBlockEntity;
+import dev.travelboy.vanillarailways.block.StationRailBlock;
+import dev.travelboy.vanillarailways.curve.Curves;
+import dev.travelboy.vanillarailways.curve.EndDir;
+import dev.travelboy.vanillarailways.init.ModBlocks;
+import dev.travelboy.vanillarailways.rail.RailNetwork;
+import dev.travelboy.vanillarailways.schedule.Schedule;
+import dev.travelboy.vanillarailways.schedule.ScheduleEntry;
+import dev.travelboy.vanillarailways.schedule.TrainState;
+import dev.travelboy.vanillarailways.schedule.WaitCondition;
+import dev.travelboy.vanillarailways.stock.*;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.gametest.framework.GameTest;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.ChestBlock;
+import net.minecraft.world.level.block.RailBlock;
+import net.minecraft.world.level.block.entity.ChestBlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.RailShape;
+import net.neoforged.neoforge.gametest.GameTestHolder;
+import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+
+import java.util.ArrayList;
+import java.util.List;
+
+/** Vanilla Railways' own trains. Track on a stone floor at y=0, rails at y=1. */
+@GameTestHolder("vanillarailways")
+@PrefixGameTestTemplate(false)
+public class TrainGameTests {
+
+    private static void floor(GameTestHelper h) {
+        CurveGameTests.clearArea(h);
+        for (int x = 0; x < 24; x++) for (int z = 0; z < 24; z++) {
+            h.setBlock(new BlockPos(x, 0, z), Blocks.STONE);
+            for (int y = 1; y < 5; y++) h.setBlock(new BlockPos(x, y, z), Blocks.AIR);
+        }
+    }
+
+    private static void rail(GameTestHelper h, int x, int z, RailShape shape) {
+        BlockState s = Blocks.RAIL.defaultBlockState().setValue(RailBlock.SHAPE, shape);
+        h.setBlock(new BlockPos(x, 1, z), s);
+        h.getLevel().setBlock(h.absolutePos(new BlockPos(x, 1, z)), s, 2);
+    }
+
+    private static void lineX(GameTestHelper h, int x1, int x2, int z) {
+        for (int x = x1; x <= x2; x++) rail(h, x, z, RailShape.EAST_WEST);
+    }
+
+    private static void lineZ(GameTestHelper h, int x, int z1, int z2) {
+        for (int z = z1; z <= z2; z++) rail(h, x, z, RailShape.NORTH_SOUTH);
+    }
+
+    /** Places a vehicle with its front car at (x, z), facing {@code forward}. */
+    private static List<TrainCar> stock(GameTestHelper h, StockKind kind, int x, int z, Direction forward) {
+        List<BlockPos> spots = new ArrayList<>();
+        for (int i = 0; i < kind.parts.size(); i++) spots.add(h.absolutePos(new BlockPos(x, 1, z).relative(forward.getOpposite(), i)));
+        return StockItem.place(h.getLevel(), kind, spots, forward);
+    }
+
+    private static Train train(TrainCar car) {
+        return car.train();
+    }
+
+    private static void fuel(TrainCar car) {
+        car.setItem(0, new ItemStack(Items.COAL, 64));
+    }
+
+    private static Schedule schedule(String station, int seconds) {
+        return new Schedule(List.of(new ScheduleEntry(station, List.of(WaitCondition.time(seconds * 20)))), true);
+    }
+
+    private static double rx(GameTestHelper h, TrainCar c) {
+        return c.getX() - h.absolutePos(BlockPos.ZERO).getX();
+    }
+
+    private static double rz(GameTestHelper h, TrainCar c) {
+        return c.getZ() - h.absolutePos(BlockPos.ZERO).getZ();
+    }
+
+    /** Locomotive, tender and wagon; returns the cars front first. */
+    private static List<TrainCar> steamTrain(GameTestHelper h, int x, int z, Direction forward) {
+        List<TrainCar> loco = stock(h, StockKind.STEAM_LOCOMOTIVE, x, z, forward);
+        BlockPos behind = new BlockPos(x, 1, z).relative(forward.getOpposite(), 2);
+        List<TrainCar> tender = stock(h, StockKind.COAL_TENDER, behind.getX(), behind.getZ(), forward);
+        BlockPos behind2 = behind.relative(forward.getOpposite());
+        stock(h, StockKind.CARGO_WAGON, behind2.getX(), behind2.getZ(), forward);
+        fuel(tender.get(0));
+        Train t = train(loco.get(0));
+        h.assertTrue(t != null && t.cars().size() == 4, "placing stock next to each other should couple it into one train of 4 cars, got "
+            + (t == null ? "none" : t.cars().size()));
+        return t.resolve(h.getLevel());
+    }
+
+    private static void assertOnTrack(GameTestHelper h, List<TrainCar> cars) {
+        ServerLevel level = h.getLevel();
+        for (TrainCar c : cars) {
+            BlockPos p = c.blockPosition();
+            boolean rail = level.getBlockState(p).is(net.minecraft.tags.BlockTags.RAILS) || level.getBlockState(p.below()).is(net.minecraft.tags.BlockTags.RAILS)
+                || dev.travelboy.vanillarailways.curve.CurveRiding.riding(c);
+            if (!rail) {
+                // a car following along a curve piece is between rail blocks: accept it near the piece's path
+                rail = cars.get(0).train() != null && cars.stream().anyMatch(dev.travelboy.vanillarailways.curve.CurveRiding::riding);
+            }
+            h.assertTrue(rail, "car left the track at " + p.subtract(h.absolutePos(BlockPos.ZERO)));
+        }
+    }
+
+    // ------------------------------------------------------------------ tests
+
+    /** A train goes round a loop of vanilla corners again and again; the cars never leave the track or drift apart. */
+    @GameTest(template = "empty24", timeoutTicks = 500)
+    public static void trainKeepsFormationOnCorners(GameTestHelper h) {
+        floor(h);
+        lineZ(h, 2, 3, 19);
+        lineZ(h, 20, 3, 19);
+        lineX(h, 3, 19, 2);
+        lineX(h, 3, 19, 20);
+        rail(h, 2, 2, RailShape.SOUTH_EAST);
+        rail(h, 20, 2, RailShape.SOUTH_WEST);
+        rail(h, 20, 20, RailShape.NORTH_WEST);
+        rail(h, 2, 20, RailShape.NORTH_EAST);
+        List<TrainCar> cars = steamTrain(h, 2, 12, Direction.NORTH);
+        TrainState.apply(cars.get(0), schedule("Nowhere", 1));
+        double[] travelled = {0};
+        double[] last = {cars.get(0).getX(), cars.get(0).getZ()};
+        h.onEachTick(() -> {
+            TrainCar lead = cars.get(0);
+            travelled[0] += Math.hypot(lead.getX() - last[0], lead.getZ() - last[1]);
+            last[0] = lead.getX();
+            last[1] = lead.getZ();
+            assertOnTrack(h, cars);
+            for (int i = 1; i < cars.size(); i++) {
+                double d = cars.get(i).position().distanceTo(cars.get(i - 1).position());
+                h.assertTrue(d > 0.6 && d < 1.1, "cars " + (i - 1) + " and " + i + " are " + d + " apart");
+            }
+        });
+        h.runAfterDelay(450, () -> {
+            h.assertTrue(travelled[0] > 100, "the train should have gone round the loop at least once, travelled " + travelled[0]);
+            h.succeed();
+        });
+    }
+
+    /** A scheduled train brakes for its station, stops with the front car on the station rail, and leaves again. */
+    @GameTest(template = "empty24", timeoutTicks = 600)
+    public static void trainStopsAtStation(GameTestHelper h) {
+        floor(h);
+        lineX(h, 1, 22, 10);
+        BlockState st = ModBlocks.STATION_RAIL.get().defaultBlockState().setValue(StationRailBlock.SHAPE, RailShape.EAST_WEST).setValue(StationRailBlock.SIGN, Direction.SOUTH);
+        h.setBlock(new BlockPos(14, 1, 10), st);
+        ((StationBlockEntity) h.getBlockEntity(new BlockPos(14, 1, 10))).setStationName("Alpha");
+        RailNetwork.get(h.getLevel()).invalidate();
+        List<TrainCar> cars = steamTrain(h, 5, 10, Direction.EAST);
+        TrainState.apply(cars.get(0), new Schedule(List.of(new ScheduleEntry("Alpha", List.of(WaitCondition.time(40))),
+            new ScheduleEntry("Nowhere", List.of(WaitCondition.time(20)))), true));
+        StationBlockEntity be = (StationBlockEntity) h.getBlockEntity(new BlockPos(14, 1, 10));
+        boolean[] held = {false};
+        h.onEachTick(() -> {
+            if (be.isHolding() && !held[0]) {
+                held[0] = true;
+                double x = rx(h, cars.get(0));
+                h.assertTrue(Math.abs(x - 14.5) < 0.15, "front car should stand on the station rail, at x=" + x);
+                h.assertTrue(train(cars.get(0)).speed() == 0, "train should be stopped at the station");
+                for (int i = 1; i < cars.size(); i++) {
+                    double xi = rx(h, cars.get(i));
+                    h.assertTrue(Math.abs(xi - (14.5 - i)) < 0.2, "car " + i + " should be right behind, at x=" + xi);
+                }
+            }
+        });
+        h.runAfterDelay(500, () -> {
+            h.assertTrue(held[0], "the train never stopped at the station");
+            h.assertTrue(!be.isHolding(), "the train should have left the station after waiting");
+            h.assertTrue(rx(h, cars.get(0)) > 18, "the train should have driven on after its stop");
+            h.succeed();
+        });
+    }
+
+    /** A train never runs into a standing one: it stops a car's length behind it. */
+    @GameTest(template = "empty24", timeoutTicks = 400)
+    public static void trainStopsBehindAnotherTrain(GameTestHelper h) {
+        floor(h);
+        lineX(h, 1, 22, 10);
+        List<TrainCar> wagon = stock(h, StockKind.CARGO_WAGON, 18, 10, Direction.EAST);
+        List<TrainCar> cars = steamTrain(h, 5, 10, Direction.EAST);
+        TrainState.apply(cars.get(0), schedule("Nowhere", 1));
+        h.runAfterDelay(350, () -> {
+            double x = rx(h, cars.get(0));
+            double wx = rx(h, wagon.get(0));
+            h.assertTrue(Math.abs(wx - 18.5) < 0.05, "the standing wagon was pushed to x=" + wx);
+            h.assertTrue(x < wx - 0.9 && x > wx - 2.5, "the train should wait right behind the wagon, front at x=" + x);
+            h.assertTrue(train(cars.get(0)).speed() < 1.0E-3, "the train should be standing");
+            h.succeed();
+        });
+    }
+
+    /** A block signal holds the train while the section ahead is occupied, and lets it go once it is free. */
+    @GameTest(template = "empty24", timeoutTicks = 600)
+    public static void trainWaitsAtRedSignal(GameTestHelper h) {
+        floor(h);
+        lineX(h, 1, 22, 10);
+        BlockState sig = ModBlocks.SIGNAL_RAIL.get().defaultBlockState().setValue(SignalRailBlock.FACING, Direction.EAST)
+            .setValue(SignalRailBlock.TYPE, SignalType.BLOCK).setValue(SignalRailBlock.SHAPE, RailShape.EAST_WEST).setValue(SignalRailBlock.SIGN, Direction.SOUTH);
+        h.setBlock(new BlockPos(12, 1, 10), sig);
+        RailNetwork.get(h.getLevel()).invalidate();
+        List<TrainCar> wagon = stock(h, StockKind.CARGO_WAGON, 19, 10, Direction.EAST);
+        List<TrainCar> cars = steamTrain(h, 5, 10, Direction.EAST);
+        TrainState.apply(cars.get(0), schedule("Nowhere", 1));
+        h.runAfterDelay(250, () -> {
+            double x = rx(h, cars.get(0));
+            h.assertTrue(Math.abs(x - 12.5) < 0.15, "the train should wait on the signal rail, front at x=" + x);
+            wagon.get(0).discard();
+        });
+        h.runAfterDelay(520, () -> {
+            double x = rx(h, cars.get(0));
+            h.assertTrue(x > 19, "after the section was cleared the train should have gone on, front at x=" + x);
+            h.assertTrue(x < 22.7, "the train must stop at the end of the line, front at x=" + x);
+            h.succeed();
+        });
+    }
+
+    /** A steam locomotive without fuel does not move; with coal in its tender it does. */
+    @GameTest(template = "empty24", timeoutTicks = 300)
+    public static void steamNeedsFuel(GameTestHelper h) {
+        floor(h);
+        lineX(h, 1, 22, 10);
+        List<TrainCar> loco = stock(h, StockKind.STEAM_LOCOMOTIVE, 6, 10, Direction.EAST);
+        List<TrainCar> tender = stock(h, StockKind.COAL_TENDER, 4, 10, Direction.EAST);
+        TrainState.apply(loco.get(0), schedule("Nowhere", 1));
+        h.runAfterDelay(60, () -> {
+            h.assertTrue(Math.abs(rx(h, loco.get(0)) - 6.5) < 0.01, "a locomotive without fuel moved");
+            fuel(tender.get(0));
+        });
+        h.runAfterDelay(200, () -> {
+            h.assertTrue(rx(h, loco.get(0)) > 9, "with coal in the tender the locomotive should run, front at x=" + rx(h, loco.get(0)));
+            h.assertTrue(tender.get(0).getItem(0).getCount() < 64, "the locomotive should have taken coal from the tender");
+            h.succeed();
+        });
+    }
+
+    /** The train follows a curve piece and keeps its cars together. */
+    @GameTest(template = "empty24", timeoutTicks = 500)
+    public static void trainRidesCurvePiece(GameTestHelper h) {
+        floor(h);
+        lineZ(h, 2, 0, 2);
+        BlockPos a = new BlockPos(2, 1, 2), b = new BlockPos(10, 1, 10);
+        h.assertTrue(Curves.create(h.getLevel(), h.absolutePos(a), EndDir.S, h.absolutePos(b), EndDir.W, dev.travelboy.vanillarailways.api.RailTypes.RAIL) != null, "curve not built");
+        lineX(h, 11, 21, 10);
+        List<TrainCar> loco = stock(h, StockKind.STEAM_LOCOMOTIVE, 2, 1, Direction.SOUTH);
+        fuel(loco.get(1));
+        TrainState.apply(loco.get(0), schedule("Nowhere", 1));
+        List<TrainCar> cars = train(loco.get(0)).resolve(h.getLevel());
+        h.onEachTick(() -> {
+            for (int i = 1; i < cars.size(); i++) {
+                double d = cars.get(i).position().distanceTo(cars.get(i - 1).position());
+                h.assertTrue(d > 0.85 && d < 1.1, "cars are " + d + " apart on the curve");
+            }
+        });
+        h.runAfterDelay(420, () -> {
+            for (TrainCar c : cars) {
+                h.assertTrue(rx(h, c) > 18 && Math.abs(rz(h, c) - 10.5) < 0.1, "car should have come round the curve and stopped at the end, at "
+                    + rx(h, c) + ", " + rz(h, c));
+            }
+            h.assertTrue(rx(h, cars.get(0)) < 21.7, "the train must stop at the end of the line");
+            h.succeed();
+        });
+    }
+
+    /** Frames with blocks on them become a train; taking it apart puts every block (and the chest's items) back. */
+    @GameTest(template = "empty24", timeoutTicks = 100)
+    public static void buildAndTakeApartTrain(GameTestHelper h) {
+        floor(h);
+        lineX(h, 1, 22, 10);
+        for (int x = 5; x <= 8; x++) {
+            if (x == 7) continue; // a one-rail gap: two coupled cars
+            h.setBlock(new BlockPos(x, 1, 10), StockRegistry.FRAMED_RAIL.get().defaultBlockState().setValue(FramedRailBlock.SHAPE, RailShape.EAST_WEST));
+        }
+        h.setBlock(new BlockPos(5, 2, 10), Blocks.OAK_PLANKS);
+        h.setBlock(new BlockPos(5, 3, 10), Blocks.STONE_BRICKS);
+        h.setBlock(new BlockPos(6, 2, 10), Blocks.CHEST.defaultBlockState().setValue(ChestBlock.FACING, Direction.NORTH));
+        ((ChestBlockEntity) h.getBlockEntity(new BlockPos(6, 2, 10))).setItem(3, new ItemStack(Items.DIAMOND, 5));
+        h.setBlock(new BlockPos(8, 2, 10), StockRegistry.TRAIN_CONTROLS.get().defaultBlockState().setValue(TrainControlsBlock.FACING, Direction.EAST));
+        BlockPos controls = h.absolutePos(new BlockPos(8, 2, 10));
+        h.assertTrue(TrainAssembly.assemble(h.getLevel(), controls, null), "assembly failed");
+        List<TrainCar> found = h.getLevel().getEntitiesOfClass(TrainCar.class, new net.minecraft.world.phys.AABB(h.absolutePos(new BlockPos(0, 0, 0))).expandTowards(23, 4, 23));
+        h.assertTrue(found.size() == 3, "expected 3 cars, found " + found.size());
+        h.assertBlockPresent(Blocks.AIR, new BlockPos(6, 2, 10));
+        h.assertBlockPresent(Blocks.AIR, new BlockPos(5, 3, 10));
+        h.assertBlockPresent(Blocks.RAIL, new BlockPos(5, 1, 10));
+        Train t = found.get(0).train();
+        List<TrainCar> cars = t.resolve(h.getLevel());
+        h.assertTrue(cars.get(0).hasControls(), "the car with the controls should be at the front");
+        TrainCar chestCar = cars.get(1);
+        h.assertTrue(chestCar.getContainerSize() == 27 && chestCar.getItem(3).is(Items.DIAMOND) && chestCar.isCargo(), "the chest's items should ride in its car");
+        h.runAfterDelay(20, () -> {
+            h.assertTrue(t.speed() == 0, "a train without a schedule or driver should stand still");
+            h.assertTrue(TrainAssembly.disassemble(h.getLevel(), t, t.resolve(h.getLevel()), null), "taking apart failed");
+            h.assertBlockPresent(Blocks.OAK_PLANKS, new BlockPos(5, 2, 10));
+            h.assertBlockPresent(Blocks.STONE_BRICKS, new BlockPos(5, 3, 10));
+            h.assertBlockPresent(StockRegistry.TRAIN_CONTROLS.get(), new BlockPos(8, 2, 10));
+            h.assertBlockPresent(StockRegistry.FRAMED_RAIL.get(), new BlockPos(5, 1, 10));
+            h.assertBlockPresent(Blocks.RAIL, new BlockPos(7, 1, 10));
+            ChestBlockEntity chest = (ChestBlockEntity) h.getBlockEntity(new BlockPos(6, 2, 10));
+            h.assertTrue(chest.getItem(3).is(Items.DIAMOND) && chest.getItem(3).getCount() == 5, "the chest lost its diamonds");
+            h.assertTrue(h.getLevel().getEntitiesOfClass(TrainCar.class, new net.minecraft.world.phys.AABB(h.absolutePos(BlockPos.ZERO)).expandTowards(23, 4, 23)).isEmpty(),
+                "the cars should be gone");
+            h.succeed();
+        });
+    }
+
+    /** Coupling and uncoupling with the API used by the Coupler. */
+    @GameTest(template = "empty24", timeoutTicks = 60)
+    public static void coupleAndUncouple(GameTestHelper h) {
+        floor(h);
+        lineX(h, 1, 22, 10);
+        List<TrainCar> loco = stock(h, StockKind.STEAM_LOCOMOTIVE, 6, 10, Direction.EAST);
+        List<TrainCar> wagon = stock(h, StockKind.CARGO_WAGON, 8, 10, Direction.WEST); // facing the other way, one rail between
+        TrainRegistry reg = TrainRegistry.get(h.getLevel());
+        h.assertTrue(train(loco.get(0)) != train(wagon.get(0)), "the wagon is not touching, it must be its own train");
+        TrainRegistry.CoupleResult r = reg.couple(h.getLevel(), loco.get(0), wagon.get(0));
+        h.assertTrue(r == TrainRegistry.CoupleResult.OK, "coupling failed: " + r);
+        Train t = train(loco.get(0));
+        h.assertTrue(t == train(wagon.get(0)) && t.cars().size() == 3, "coupled train should have 3 cars");
+        List<TrainCar> cars = t.resolve(h.getLevel());
+        // the locomotive faces east, so the train runs east and pushes the wagon coupled in front of it
+        h.assertTrue(cars.get(0) == wagon.get(0) && cars.get(1).part() == CarPart.LOCO_FRONT && cars.get(2).part() == CarPart.LOCO_CAB,
+            "expected wagon, locomotive front, cab; got " + cars.stream().map(c -> c.part().name()).toList());
+        h.assertTrue(t.isReversed() == false && cars.get(1).baseYaw() == 0f, "the locomotive should still face forward");
+        h.assertTrue(reg.uncouple(h.getLevel(), wagon.get(0)), "uncoupling failed");
+        h.assertTrue(train(loco.get(0)) != train(wagon.get(0)) && train(loco.get(0)).cars().size() == 2, "uncoupling should leave the locomotive alone");
+        h.succeed();
+    }
+}

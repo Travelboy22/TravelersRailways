@@ -46,8 +46,11 @@ public final class JunctionRouting {
         if (exits.isEmpty()) return current;
 
         UUID train = Trains.trainId(cart);
-        Direction exit = net.trainDecision(train, cart, pos, entered, now);
-        if (exit == null || !exits.contains(exit)) {
+        Direction steered = dev.travelboy.vanillarailways.stock.TrainSteering.exitFor(cart, entered, exits);
+        Direction exit = steered != null ? steered : net.trainDecision(train, cart, pos, entered, now);
+        if (steered != null) {
+            net.rememberTrain(train, cart, pos, entered, steered, now);
+        } else if (exit == null || !exits.contains(exit)) {
             String target = null;
             exit = null;
             TrainState ts = Trains.state(cart);

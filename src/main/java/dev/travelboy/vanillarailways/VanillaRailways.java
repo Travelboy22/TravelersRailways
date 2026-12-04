@@ -33,11 +33,13 @@ public class VanillaRailways {
         ModDataComponents.COMPONENTS.register(modBus);
         ModTabs.TABS.register(modBus);
         dev.travelboy.vanillarailways.book.BookRegistry.register(modBus);
+        dev.travelboy.vanillarailways.stock.StockRegistry.register(modBus);
         container.registerConfig(ModConfig.Type.COMMON, RailConfig.SPEC);
         modBus.addListener(ModNetwork::register);
         modBus.addListener(this::commonSetup);
         if (net.neoforged.fml.loading.FMLEnvironment.dist.isClient()) {
             modBus.addListener(dev.travelboy.vanillarailways.client.ClientSetup::registerRenderers);
+            modBus.addListener(dev.travelboy.vanillarailways.client.TrainCarRenderer::registerModels);
             NeoForge.EVENT_BUS.addListener(dev.travelboy.vanillarailways.client.CurvePreview::onClientTick);
             NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.client.event.ClientTickEvent.Post e) ->
                 dev.travelboy.vanillarailways.client.LittleLogisticsCurveVisuals.onClientTick());
@@ -49,7 +51,10 @@ public class VanillaRailways {
         });
         NeoForge.EVENT_BUS.addListener(ScheduleItem::onEntityInteract);
         NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.tick.LevelTickEvent.Post e) -> {
-            if (e.getLevel() instanceof ServerLevel level) RailNetwork.get(level).paths().tick(level);
+            if (e.getLevel() instanceof ServerLevel level) {
+                RailNetwork.get(level).paths().tick(level);
+                dev.travelboy.vanillarailways.stock.TrainRegistry.get(level).tick(level);
+            }
         });
         NeoForge.EVENT_BUS.addListener(dev.travelboy.vanillarailways.curve.CurveRiding::onEntityTick);
         NeoForge.EVENT_BUS.addListener(dev.travelboy.vanillarailways.curve.CurvePlacement::onRightClickBlock);
@@ -65,6 +70,7 @@ public class VanillaRailways {
 
     private void commonSetup(FMLCommonSetupEvent event) {
         event.enqueueWork(() -> {
+            Trains.register(new dev.travelboy.vanillarailways.stock.StockTrainAdapter());
             if (ModList.get().isLoaded("littlelogistics")) {
                 try {
                     Trains.register(new dev.travelboy.vanillarailways.compat.littlelogistics.LittleLogisticsAdapter());

@@ -30,7 +30,7 @@ public final class Cargo {
         long hash = 17;
         for (AbstractMinecart car : cars) {
             // locomotives and furnace carts: their inventories hold fuel, not cargo
-            if (car.isPoweredCart()) continue;
+            if (car instanceof dev.travelboy.vanillarailways.stock.TrainCar tc ? !tc.isCargo() : car.isPoweredCart()) continue;
             IItemHandler items = null;
             try {
                 items = car.getCapability(Capabilities.ItemHandler.ENTITY);
