@@ -50,6 +50,8 @@ public class VanillaRailways {
             if (e.getLevel() instanceof ServerLevel level) RailNetwork.get(level).onBlockChanged(e.getPos(), e.getState());
         });
         NeoForge.EVENT_BUS.addListener(ScheduleItem::onEntityInteract);
+        NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.AddReloadListenerEvent e) ->
+            e.addListener(new dev.travelboy.vanillarailways.stock.LocomotiveFuels()));
         NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.tick.LevelTickEvent.Post e) -> {
             if (e.getLevel() instanceof ServerLevel level) {
                 RailNetwork.get(level).paths().tick(level);
