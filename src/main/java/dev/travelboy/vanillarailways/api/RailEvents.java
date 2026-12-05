@@ -33,6 +33,22 @@ public final class RailEvents {
         /**
          * Decides a "custom" wait condition. Return null if this listener does not know the id.
          */
+        /** Frames are about to become a train. Return false to stop it (the player is told it was blocked). */
+        default boolean trainAssembling(ServerLevel level, BlockPos controls, @Nullable net.minecraft.world.entity.player.Player player, int cars) {
+            return true;
+        }
+
+        /** Two trains are about to be coupled. Return false to stop it. */
+        default boolean trainCoupling(ServerLevel level, AbstractMinecart a, AbstractMinecart b) {
+            return true;
+        }
+
+        /** A player names a train with a name tag. Return the name to use (possibly changed), or null to refuse it. */
+        @Nullable
+        default String trainNaming(ServerLevel level, AbstractMinecart car, String name, @Nullable net.minecraft.world.entity.player.Player player) {
+            return name;
+        }
+
         @Nullable
         default Boolean customCondition(ServerLevel level, BlockPos station, String stationName, String id,
                                         AbstractMinecart cart, List<AbstractMinecart> cars, int waitedTicks) {
@@ -64,6 +80,43 @@ public final class RailEvents {
                 if (d != null && exits.contains(d)) result = d;
             } catch (Throwable t) {
                 dev.travelboy.vanillarailways.VanillaRailways.LOGGER.error("Vanilla Railways junction listener failed", t);
+            }
+        }
+        return result;
+    }
+
+    public static boolean assembling(ServerLevel level, BlockPos controls, @Nullable net.minecraft.world.entity.player.Player player, int cars) {
+        for (Listener l : LISTENERS) {
+            try {
+                if (!l.trainAssembling(level, controls, player, cars)) return false;
+            } catch (Throwable t) {
+                dev.travelboy.vanillarailways.VanillaRailways.LOGGER.error("Vanilla Railways assembly listener failed", t);
+            }
+        }
+        return true;
+    }
+
+    public static boolean coupling(ServerLevel level, AbstractMinecart a, AbstractMinecart b) {
+        for (Listener l : LISTENERS) {
+            try {
+                if (!l.trainCoupling(level, a, b)) return false;
+            } catch (Throwable t) {
+                dev.travelboy.vanillarailways.VanillaRailways.LOGGER.error("Vanilla Railways coupling listener failed", t);
+            }
+        }
+        return true;
+    }
+
+    /** The name a train ends up with, or null if a listener refused it. */
+    @Nullable
+    public static String naming(ServerLevel level, AbstractMinecart car, String name, @Nullable net.minecraft.world.entity.player.Player player) {
+        String result = name;
+        for (Listener l : LISTENERS) {
+            try {
+                result = l.trainNaming(level, car, result, player);
+                if (result == null) return null;
+            } catch (Throwable t) {
+                dev.travelboy.vanillarailways.VanillaRailways.LOGGER.error("Vanilla Railways naming listener failed", t);
             }
         }
         return result;

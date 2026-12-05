@@ -411,7 +411,8 @@ public class TrainCar extends AbstractMinecart implements Container {
         if (part() == CarPart.LOCO_FRONT && lit() && random.nextInt(3) == 0) {
             double r = Math.toRadians(yaw);
             double fx = Math.cos(r), fz = Math.sin(r);
-            level().addParticle(random.nextInt(4) == 0 ? ParticleTypes.LARGE_SMOKE : ParticleTypes.CAMPFIRE_COSY_SMOKE,
+            if (dev.travelboy.vanillarailways.config.RailClientConfig.SMOKE.get())
+                level().addParticle(random.nextInt(4) == 0 ? ParticleTypes.LARGE_SMOKE : ParticleTypes.CAMPFIRE_COSY_SMOKE,
                 getX() + fx * 0.3, getY() + 2.05, getZ() + fz * 0.3, 0, 0.05, 0);
         }
     }
@@ -488,10 +489,13 @@ public class TrainCar extends AbstractMinecart implements Container {
         ItemStack stack = player.getItemInHand(hand);
         if (stack.getItem() instanceof CouplerItem) return CouplerItem.useOnCar(player, stack, this);
         if (stack.is(net.minecraft.world.item.Items.NAME_TAG) && stack.has(net.minecraft.core.component.DataComponents.CUSTOM_NAME)) {
+            if (!dev.travelboy.vanillarailways.config.RailConfig.TRAIN_NAMING.get()) return InteractionResult.PASS;
             if (level().isClientSide) return InteractionResult.SUCCESS;
             Train t = train();
             if (t == null) return InteractionResult.PASS;
-            t.setName(stack.getHoverName().getString());
+            String name = dev.travelboy.vanillarailways.api.RailEvents.naming((ServerLevel) level(), this, stack.getHoverName().getString(), player);
+            if (name == null) return InteractionResult.CONSUME;
+            t.setName(name);
             if (!player.getAbilities().instabuild) stack.shrink(1);
             player.displayClientMessage(Component.translatable("vanillarailways.train.named", t.name()), true);
             return InteractionResult.CONSUME;

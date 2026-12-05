@@ -37,6 +37,7 @@ public class VanillaRailways {
         dev.travelboy.vanillarailways.book.BookRegistry.register(modBus);
         dev.travelboy.vanillarailways.stock.StockRegistry.register(modBus);
         container.registerConfig(ModConfig.Type.COMMON, RailConfig.SPEC);
+        container.registerConfig(ModConfig.Type.CLIENT, dev.travelboy.vanillarailways.config.RailClientConfig.SPEC);
         modBus.addListener(ModNetwork::register);
         modBus.addListener(this::commonSetup);
         if (net.neoforged.fml.loading.FMLEnvironment.dist.isClient()) {

@@ -44,6 +44,7 @@ public final class CarWorkstations {
 
     /** True if the click was handled by a work block. */
     static boolean use(TrainCar car, Player player, InteractionHand hand, int slot) {
+        if (!dev.travelboy.vanillarailways.config.RailConfig.WORK_BLOCKS.get()) return false;
         BlockState state = car.block(slot);
         Block b = state.getBlock();
         ContainerLevelAccess away = ContainerLevelAccess.create(car.level(), nowhere(car));
@@ -118,7 +119,7 @@ public final class CarWorkstations {
 
     /** Keeps the furnaces on a built car burning, and shows them lit while they burn. */
     static void tick(TrainCar car) {
-        if (!(car.level() instanceof ServerLevel level)) return;
+        if (!(car.level() instanceof ServerLevel level) || !dev.travelboy.vanillarailways.config.RailConfig.WORK_BLOCKS.get()) return;
         for (int i = 0; i < TrainCar.SLOTS; i++) {
             BlockState state = car.block(i);
             if (!(state.getBlock() instanceof AbstractFurnaceBlock)) continue;

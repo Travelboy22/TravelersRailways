@@ -46,7 +46,8 @@ public class StationBoardBlockEntity extends BlockEntity {
     }
 
     void serverTick(ServerLevel level) {
-        if (level.getGameTime() % 40 != Math.floorMod(worldPosition.asLong(), 40)) return;
+        int every = dev.travelboy.vanillarailways.api.RailSettings.get("stationBoardRefreshTicks").intValue();
+        if (level.getGameTime() % every != Math.floorMod(worldPosition.asLong(), every)) return;
         Direction facing = getBlockState().getValue(StationBoardBlock.FACING);
         if (!StationBoardBlock.master(level, worldPosition, facing).equals(worldPosition)) {
             if (!lines.isEmpty()) update(List.of());
@@ -115,7 +116,8 @@ public class StationBoardBlockEntity extends BlockEntity {
     private StationBlockEntity nearestStation(ServerLevel level) {
         StationBlockEntity best = null;
         double bestD = Double.MAX_VALUE;
-        for (BlockPos p : BlockPos.betweenClosed(worldPosition.offset(-10, -6, -10), worldPosition.offset(10, 6, 10))) {
+        int r = dev.travelboy.vanillarailways.api.RailSettings.get("stationBoardRange").intValue();
+        for (BlockPos p : BlockPos.betweenClosed(worldPosition.offset(-r, -6, -r), worldPosition.offset(r, 6, r))) {
             if (level.getBlockEntity(p) instanceof StationBlockEntity st && !st.getStationName().isEmpty()) {
                 double d = p.distSqr(worldPosition);
                 if (d < bestD) {

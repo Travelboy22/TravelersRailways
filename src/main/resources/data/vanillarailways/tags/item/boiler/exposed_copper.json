@@ -1,0 +1,17 @@
+{
+  "replace": false,
+  "values": [
+    "minecraft:exposed_copper",
+    "minecraft:exposed_cut_copper",
+    "minecraft:waxed_exposed_copper",
+    "minecraft:waxed_exposed_cut_copper",
+    {
+      "id": "minecraft:exposed_chiseled_copper",
+      "required": false
+    },
+    {
+      "id": "minecraft:waxed_exposed_chiseled_copper",
+      "required": false
+    }
+  ]
+}

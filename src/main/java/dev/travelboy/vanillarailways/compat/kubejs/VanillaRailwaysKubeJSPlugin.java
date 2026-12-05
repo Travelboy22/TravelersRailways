@@ -32,6 +32,24 @@ public class VanillaRailwaysKubeJSPlugin implements KubeJSPlugin {
         registry.of(net.minecraft.core.registries.Registries.BLOCK, reg -> reg.add(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("vanillarailways", "rail"), RailBlockBuilder.class, RailBlockBuilder::new));
     }
 
+    /**
+     * Recipe schemas, so scripts can write {@code event.recipes.vanillarailways.<type>(...)}:
+     * crafting_wood_sign(result, ingredients) is shapeless and takes the wood from its ingredients;
+     * crafting_shapeless_keep_catalyst(book, ingredients, catalyst) makes a Patchouli book and leaves the catalyst;
+     * crafting_special_sign_rewood() and crafting_special_stock_restyle() take no arguments (they are always on).
+     */
+    @Override
+    public void registerRecipeSchemas(dev.latvian.mods.kubejs.recipe.schema.RecipeSchemaRegistry registry) {
+        var book = dev.latvian.mods.kubejs.recipe.component.StringComponent.ID.otherKey("book");
+        var ingredients = dev.latvian.mods.kubejs.recipe.component.IngredientComponent.INGREDIENT.instance().asList().inputKey("ingredients");
+        var catalyst = dev.latvian.mods.kubejs.recipe.component.IngredientComponent.INGREDIENT.inputKey("catalyst");
+        registry.namespace("vanillarailways")
+            .shapeless("crafting_wood_sign")
+            .register("crafting_shapeless_keep_catalyst", new dev.latvian.mods.kubejs.recipe.schema.RecipeSchema(book, ingredients, catalyst))
+            .special("crafting_special_sign_rewood")
+            .special("crafting_special_stock_restyle");
+    }
+
     @Override
     public void registerEvents(EventGroupRegistry registry) {
         registry.register(VanillaRailwaysJSEvents.GROUP);

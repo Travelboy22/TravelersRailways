@@ -38,10 +38,9 @@ public class TrainCarRenderer extends EntityRenderer<TrainCar> {
     private static final ModelResourceLocation COUPLER = model("coupler_bar");
     private static final ModelResourceLocation WHEEL_LARGE = model("wheel_large");
     private static final ModelResourceLocation WHEEL_SMALL = model("wheel_small");
-    /** The same wheels with only their flat layers, for cars more than {@link #NEAR} blocks away. */
+    /** The same wheels with only their flat layers, for cars more than the client config's wheel detail distance. */
     private static final ModelResourceLocation WHEEL_LARGE_FAR = model("wheel_large_far");
     private static final ModelResourceLocation WHEEL_SMALL_FAR = model("wheel_small_far");
-    private static final double NEAR = 12, FAR = 48;
     private static final ModelResourceLocation ROD = model("rod");
     private static final ModelResourceLocation CYLINDER = model("cylinder");
     private static final ModelResourceLocation FIRE_GLOW = model("fire_glow");
@@ -127,9 +126,11 @@ public class TrainCarRenderer extends EntityRenderer<TrainCar> {
         CarPart part = car.part();
         double rolled = Mth.lerp(partialTicks, car.wheelDistO, car.wheelDist);
         double dist2 = entityRenderDispatcher.distanceToSqr(car);
-        boolean near = dist2 < NEAR * NEAR;
+        double nearD = dev.travelboy.vanillarailways.config.RailClientConfig.WHEEL_DETAIL_DISTANCE.get();
+        double farD = dev.travelboy.vanillarailways.config.RailClientConfig.WHEEL_HIDE_DISTANCE.get();
+        boolean near = dist2 < nearD * nearD;
         // beyond FAR the wheels and rods are a few pixels: leave them out
-        boolean far = dist2 > FAR * FAR;
+        boolean far = dist2 > farD * farD;
         if (!far) for (Wheel w : WHEELS.getOrDefault(part, List.of())) wheels(w, rolled, near, pose, buffers, light);
         if (part == CarPart.FRAME) {
             draw(CHASSIS, pose, buffers, light);

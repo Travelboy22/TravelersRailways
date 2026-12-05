@@ -37,6 +37,27 @@ final class KubeJSRailListener implements RailEvents.Listener {
         return e.getExit();
     }
 
+    @Override
+    public boolean trainAssembling(ServerLevel level, BlockPos controls, @Nullable net.minecraft.world.entity.player.Player player, int cars) {
+        if (!VanillaRailwaysJSEvents.TRAIN_ASSEMBLING.hasListeners()) return true;
+        return !VanillaRailwaysJSEvents.TRAIN_ASSEMBLING.post(ScriptType.SERVER, new TrainAssemblingKubeEvent(level, controls, player, cars)).interruptFalse();
+    }
+
+    @Override
+    public boolean trainCoupling(ServerLevel level, AbstractMinecart a, AbstractMinecart b) {
+        if (!VanillaRailwaysJSEvents.TRAIN_COUPLING.hasListeners()) return true;
+        return !VanillaRailwaysJSEvents.TRAIN_COUPLING.post(ScriptType.SERVER, new TrainCouplingKubeEvent(level, a, b)).interruptFalse();
+    }
+
+    @Nullable
+    @Override
+    public String trainNaming(ServerLevel level, AbstractMinecart car, String name, @Nullable net.minecraft.world.entity.player.Player player) {
+        if (!VanillaRailwaysJSEvents.TRAIN_NAMING.hasListeners()) return name;
+        TrainNamingKubeEvent e = new TrainNamingKubeEvent(level, car, name, player);
+        if (VanillaRailwaysJSEvents.TRAIN_NAMING.post(ScriptType.SERVER, e).interruptFalse()) return null;
+        return e.getName();
+    }
+
     @Nullable
     @Override
     public Boolean customCondition(ServerLevel level, BlockPos station, String name, String id, AbstractMinecart cart,

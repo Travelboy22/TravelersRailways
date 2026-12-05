@@ -69,6 +69,11 @@ public final class TrainAssembly {
     }
 
     /** Where block {@code slot} of a car on frame {@code f} stands, with {@code right} the car's right-hand side. */
+    /** Which of a car's seven block places are used: all of them, or (with wide cars off in the config) only the middle two. */
+    static boolean slotUsed(int slot) {
+        return slot == 0 || slot == 2 || dev.travelboy.vanillarailways.config.RailConfig.WIDE_CARS.get();
+    }
+
     static BlockPos slotPos(BlockPos f, int slot, Direction right) {
         return f.above(TrainCar.SLOT_HEIGHT[slot]).relative(right, TrainCar.SLOT_LATERAL[slot]);
     }
@@ -99,6 +104,7 @@ public final class TrainAssembly {
         for (BlockPos f : frames) {
             if (level.getBlockState(f).getValue(FramedRailBlock.SHAPE) != startShape) return fail(player, "vanillarailways.train.frames_line");
             for (int slot = 0; slot < TrainCar.SLOTS; slot++) {
+                if (!slotUsed(slot)) continue;
                 BlockPos p = slotPos(f, slot, right);
                 BlockState s = level.getBlockState(p);
                 if (!empty(s) && !carryable(level, p, s))
@@ -106,6 +112,8 @@ public final class TrainAssembly {
             }
         }
 
+        if (!dev.travelboy.vanillarailways.api.RailEvents.assembling(level, controls, player, frames.size()))
+            return fail(player, "vanillarailways.train.assembly_blocked");
         float yaw = (float) Math.toDegrees(Math.atan2(facing.getStepZ(), facing.getStepX()));
         List<TrainCar> cars = new ArrayList<>();
         List<Vec3> positions = new ArrayList<>();
@@ -121,7 +129,7 @@ public final class TrainAssembly {
             List<List<ItemStack>> cargo = new ArrayList<>();
             for (int slot = 0; slot < TrainCar.SLOTS; slot++) {
                 BlockPos p = slotPos(f, slot, right);
-                BlockState s = level.getBlockState(p);
+                BlockState s = slotUsed(slot) ? level.getBlockState(p) : Blocks.AIR.defaultBlockState();
                 if (empty(s)) s = Blocks.AIR.defaultBlockState();
                 NonNullList<ItemStack> items = NonNullList.create();
                 int[] n = {0};
@@ -140,6 +148,7 @@ public final class TrainAssembly {
         // take the blocks away (top first) and the frames off the rails
         for (BlockPos f : frames) {
             for (int slot = TrainCar.SLOTS - 1; slot >= 0; slot--) {
+                if (!slotUsed(slot)) continue;
                 BlockPos p = slotPos(f, slot, right);
                 if (!empty(level.getBlockState(p))) level.setBlock(p, Blocks.AIR.defaultBlockState(), FLAGS_REMOVE);
             }

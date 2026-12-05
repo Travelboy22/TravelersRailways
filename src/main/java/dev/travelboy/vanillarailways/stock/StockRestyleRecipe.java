@@ -24,13 +24,11 @@ public class StockRestyleRecipe extends CustomRecipe {
         super(category);
     }
 
+    /** The boiler copper stage this item gives (0 plain to 3 oxidized, from the vanillarailways:boiler/* tags), or -1. */
     private static int stage(ItemStack s) {
-        String path = BuiltInRegistries.ITEM.getKey(s.getItem()).getPath();
-        if (!path.contains("copper") || !(s.getItem() instanceof net.minecraft.world.item.BlockItem)) return -1;
-        if (path.contains("oxidized")) return 3;
-        if (path.contains("weathered")) return 2;
-        if (path.contains("exposed")) return 1;
-        return 0;
+        for (int i = dev.travelboy.vanillarailways.init.ModTags.BOILER_COPPER.size() - 1; i >= 0; i--)
+            if (s.is(dev.travelboy.vanillarailways.init.ModTags.BOILER_COPPER.get(i))) return i;
+        return -1;
     }
 
     /** The restyled vehicle, or EMPTY if this grid isn't a restyle (or changes nothing). */
@@ -56,7 +54,7 @@ public class StockRestyleRecipe extends CustomRecipe {
             style = StockStyle.withCopper(style, st);
         } else if (tool.getItem() instanceof DyeItem dye) {
             style = StockStyle.withCushion(style, dye.getDyeColor() == net.minecraft.world.item.DyeColor.RED ? 0 : dye.getDyeColor().getId() + 1);
-        } else if (tool.is(Items.SHEARS)) {
+        } else if (tool.is(dev.travelboy.vanillarailways.init.ModTags.CUSHION_REMOVERS)) {
             style = StockStyle.withCushion(style, StockStyle.NO_CUSHIONS);
         } else if (tool.is(ItemTags.PLANKS) && SignWood.of(tool) != null) {
             style = StockStyle.withWood(style, SignWood.of(tool).ordinal() + 1);
@@ -80,7 +78,7 @@ public class StockRestyleRecipe extends CustomRecipe {
         NonNullList<ItemStack> out = NonNullList.withSize(input.size(), ItemStack.EMPTY);
         for (int i = 0; i < input.size(); i++) {
             ItemStack s = input.getItem(i);
-            if (s.is(Items.SHEARS)) out.set(i, s.copyWithCount(1));
+            if (s.is(dev.travelboy.vanillarailways.init.ModTags.CUSHION_REMOVERS)) out.set(i, s.copyWithCount(1));
             else if (s.getItem().hasCraftingRemainingItem(s)) out.set(i, s.getItem().getCraftingRemainingItem(s));
         }
         return out;

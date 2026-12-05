@@ -1,5 +1,6 @@
 package dev.travelboy.vanillarailways.rail;
 
+import dev.travelboy.vanillarailways.api.RailSettings;
 import dev.travelboy.vanillarailways.api.RailEvents;
 import dev.travelboy.vanillarailways.block.JunctionRailBlock;
 import dev.travelboy.vanillarailways.schedule.ScheduleEntry;
@@ -104,7 +105,6 @@ public final class JunctionRouting {
     }
 
     /** How much longer (in blocks) a free alternative may be before a train waits for the shortest way instead. */
-    private static final int FREE_DETOUR = 48;
 
     /**
      * The exit towards the train's next stop: the shortest one, unless it leads straight to a busy platform or a red
@@ -120,7 +120,7 @@ public final class JunctionRouting {
         reach.sort(Comparator.comparingInt(costs::get));
         Direction best = reach.get(0);
         if (reach.size() == 1 || !busyAhead(level, pos, best, train)) return best;
-        int limit = costs.get(best) + FREE_DETOUR;
+        int limit = costs.get(best) + RailSettings.get("junctionFreeDetour").intValue();
         for (Direction d : reach) {
             if (d == best || costs.get(d) > limit) continue;
             if (!busyAhead(level, pos, d, train)) return d;
