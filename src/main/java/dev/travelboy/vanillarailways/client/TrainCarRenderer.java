@@ -40,7 +40,7 @@ public class TrainCarRenderer extends EntityRenderer<TrainCar> {
     /** The same wheels with only their flat layers, for cars more than {@link #NEAR} blocks away. */
     private static final ResourceLocation WHEEL_LARGE_FAR = model("wheel_large_far");
     private static final ResourceLocation WHEEL_SMALL_FAR = model("wheel_small_far");
-    private static final double NEAR = 12;
+    private static final double NEAR = 12, FAR = 48;
     private static final ResourceLocation ROD = model("rod");
     private static final ResourceLocation CYLINDER = model("cylinder");
     private static final ResourceLocation FIRE_GLOW = model("fire_glow");
@@ -65,9 +65,10 @@ public class TrainCarRenderer extends EntityRenderer<TrainCar> {
         }
         COACHES[0] = model(CarPart.COACH.model);
         for (var w : dev.travelboy.vanillarailways.block.SignWood.values()) COACHES[w.ordinal() + 1] = model(CarPart.COACH.model + "_" + w.getSerializedName());
-        WHEELS.put(CarPart.FRAME, List.of(new Wheel(WHEEL_SMALL, 4, 3, 6, SIDE_Z), new Wheel(WHEEL_SMALL, 12, 3, 6, SIDE_Z)));
+        // built cars: the wheels run just outside the frame, so the blocks on it never cut into them
+        WHEELS.put(CarPart.FRAME, List.of(new Wheel(WHEEL_SMALL, 4, 3, 6, -1.0f), new Wheel(WHEEL_SMALL, 12, 3, 6, -1.0f)));
         WHEELS.put(CarPart.LOCO_FRONT, List.of(new Wheel(WHEEL_LARGE, 7.5f, 7, 14, 1.0f)));
-        WHEELS.put(CarPart.LOCO_CAB, List.of(new Wheel(WHEEL_SMALL, 12, 4, 8, SIDE_Z)));
+        WHEELS.put(CarPart.LOCO_CAB, List.of(new Wheel(WHEEL_SMALL, 4, 4, 8, SIDE_Z), new Wheel(WHEEL_SMALL, 12, 4, 8, SIDE_Z)));
         List<Wheel> twoAxles = List.of(new Wheel(WHEEL_SMALL, 4, 3f, 6, SIDE_Z), new Wheel(WHEEL_SMALL, 12, 3f, 6, SIDE_Z));
         WHEELS.put(CarPart.TENDER, twoAxles);
         WHEELS.put(CarPart.WAGON, twoAxles);
@@ -121,8 +122,11 @@ public class TrainCarRenderer extends EntityRenderer<TrainCar> {
         pose.translate(-0.5, 0, -0.5);
         CarPart part = car.part();
         double rolled = Mth.lerp(partialTicks, car.wheelDistO, car.wheelDist);
-        boolean near = entityRenderDispatcher.distanceToSqr(car) < NEAR * NEAR;
-        for (Wheel w : WHEELS.getOrDefault(part, List.of())) wheels(w, rolled, near, pose, buffers, light);
+        double dist2 = entityRenderDispatcher.distanceToSqr(car);
+        boolean near = dist2 < NEAR * NEAR;
+        // beyond FAR the wheels and rods are a few pixels: leave them out
+        boolean far = dist2 > FAR * FAR;
+        if (!far) for (Wheel w : WHEELS.getOrDefault(part, List.of())) wheels(w, rolled, near, pose, buffers, light);
         if (part == CarPart.FRAME) {
             draw(CHASSIS, pose, buffers, light);
             pose.translate(0, 1 / 16f + TrainCar.FRAME_RAISE, 0);
@@ -149,7 +153,7 @@ public class TrainCarRenderer extends EntityRenderer<TrainCar> {
                 }
                 default -> draw(MODELS.get(part), pose, buffers, light);
             }
-            if (part == CarPart.LOCO_FRONT) valveGear(rolled, pose, buffers, light);
+            if (part == CarPart.LOCO_FRONT && !far) valveGear(rolled, pose, buffers, light);
             if (part == CarPart.LOCO_CAB && car.lit()) draw(FIRE_GLOW, pose, buffers, LightTexture.FULL_BRIGHT);
         }
         pose.popPose();

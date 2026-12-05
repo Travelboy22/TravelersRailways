@@ -22,7 +22,12 @@ import net.minecraft.world.phys.shapes.VoxelShape;
  * Train Frames to turn the frames and everything built on them into a train.
  */
 public class TrainControlsBlock extends HorizontalDirectionalBlock {
-    private static final VoxelShape SHAPE = Shapes.or(Block.box(2, 0, 2, 14, 10, 14), Block.box(2, 10, 2, 14, 14, 9));
+    /** A platform to stand on, with the control pedestal at the front (shapes by facing: north, east, south, west). */
+    private static final VoxelShape[] SHAPES = {
+        Shapes.or(Block.box(0, 0, 0, 16, 3, 16), Block.box(5, 3, 1, 11, 12, 4)),
+        Shapes.or(Block.box(0, 0, 0, 16, 3, 16), Block.box(12, 3, 5, 15, 12, 11)),
+        Shapes.or(Block.box(0, 0, 0, 16, 3, 16), Block.box(5, 3, 12, 11, 12, 15)),
+        Shapes.or(Block.box(0, 0, 0, 16, 3, 16), Block.box(1, 3, 5, 4, 12, 11))};
 
     public TrainControlsBlock(Properties props) {
         super(props);
@@ -41,7 +46,7 @@ public class TrainControlsBlock extends HorizontalDirectionalBlock {
 
     @Override
     public VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext ctx) {
-        return SHAPE;
+        return SHAPES[state.getValue(FACING).get2DDataValue() == 2 ? 0 : state.getValue(FACING).get2DDataValue() == 3 ? 1 : state.getValue(FACING).get2DDataValue() == 0 ? 2 : 3];
     }
 
     @Override

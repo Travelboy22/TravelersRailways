@@ -448,7 +448,7 @@ public class TrainCar extends AbstractMinecart implements Container {
         if (part() != CarPart.FRAME) return InteractionResult.PASS;
         if (player.getItemInHand(hand).getItem() instanceof CouplerItem || player.isSecondaryUseActive()) return InteractionResult.PASS;
         if (level().isClientSide) return InteractionResult.SUCCESS;
-        int slot = clickedSlot(hit);
+        int slot = aimedSlot(player, hit);
         BlockState clicked = block(slot);
         // only a block that is itself a storage opens one (a lantern on a barrel is not the barrel)
         if (blockSlots[slot] > 0 && !(clicked.getBlock() instanceof TrainControlsBlock) && seatTop(clicked) == 0) {
@@ -527,6 +527,51 @@ public class TrainCar extends AbstractMinecart implements Container {
             }
         }
         return best;
+    }
+
+    /**
+     * The block of a built car the player is looking at: their line of sight is traced through each of the car's
+     * blocks and the first one it enters wins. (The click point Minecraft reports is not enough: wide cars can be
+     * clicked from up to 1.4 blocks around them, and from that close the reported point is the player's own eye.)
+     */
+    public int aimedSlot(Player player, Vec3 hit) {
+        Vec3 eye = player.getEyePosition().subtract(position());
+        Vec3 look = player.getViewVector(1.0f);
+        double a = Math.toRadians(baseYaw() - yaw());
+        double cos = Math.cos(a), sin = Math.sin(a);
+        // into the layout the car was built with: x along the built side, y up, z the other way
+        Direction side = side();
+        double sx = side.getStepX(), sz = side.getStepZ();
+        double ox = eye.x * cos - eye.z * sin, oz = eye.x * sin + eye.z * cos;
+        double dx = look.x * cos - look.z * sin, dz = look.x * sin + look.z * cos;
+        double oLat = ox * sx + oz * sz, oAlong = -ox * sz + oz * sx;
+        double dLat = dx * sx + dz * sz, dAlong = -dx * sz + dz * sx;
+        double base = 0.0625 + FRAME_RAISE;
+        int best = -1;
+        double bestT = Double.MAX_VALUE;
+        for (int i = 0; i < SLOTS; i++) {
+            if (block(i).isAir()) continue;
+            double[] lo = {SLOT_LATERAL[i] - 0.5, base + SLOT_HEIGHT[i] - 1, -0.5};
+            double[] hi = {SLOT_LATERAL[i] + 0.5, base + SLOT_HEIGHT[i], 0.5};
+            double[] o = {oLat, eye.y, oAlong}, d = {dLat, look.y, dAlong};
+            double tMin = 0, tMax = 8;
+            boolean miss = false;
+            for (int k = 0; k < 3 && !miss; k++) {
+                if (Math.abs(d[k]) < 1.0E-9) {
+                    if (o[k] < lo[k] || o[k] > hi[k]) miss = true;
+                    continue;
+                }
+                double t1 = (lo[k] - o[k]) / d[k], t2 = (hi[k] - o[k]) / d[k];
+                tMin = Math.max(tMin, Math.min(t1, t2));
+                tMax = Math.min(tMax, Math.max(t1, t2));
+                if (tMin > tMax) miss = true;
+            }
+            if (!miss && tMin < bestT) {
+                bestT = tMin;
+                best = i;
+            }
+        }
+        return best >= 0 ? best : clickedSlot(hit);
     }
 
     /** Opens the inventory of one block on a built car (a chest, a barrel, a hopper...). */
