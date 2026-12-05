@@ -5,6 +5,10 @@ import dev.latvian.mods.kubejs.event.EventHandler;
 import dev.latvian.mods.kubejs.event.EventTargetType;
 import dev.latvian.mods.kubejs.event.TargetedEventHandler;
 
+/**
+ * The {@code VanillaRailwaysEvents} event group for KubeJS server scripts. Fired from KubeJSRailListener,
+ * which turns the mod's own RailEvents hooks into KubeJS events.
+ */
 public interface VanillaRailwaysJSEvents {
     EventGroup GROUP = EventGroup.of("VanillaRailwaysEvents");
 

@@ -18,6 +18,10 @@ import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 
+/**
+ * Client-to-server packets: renaming a station, saving a schedule from its editor, and placing or cancelling
+ * a curve. The server checks each packet (distance, held item) before it changes anything.
+ */
 public final class ModNetwork {
     private ModNetwork() {}
 

@@ -5,6 +5,10 @@ import net.minecraft.world.level.block.Mirror;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.state.properties.RailShape;
 
+/**
+ * Rotation and mirroring of vanilla rail shapes for the mod's rail blocks, so structures and
+ * {@code /place} turn junction, station and signal rails the same way vanilla turns its rails.
+ */
 final class RailShapes {
     private RailShapes() {}
 

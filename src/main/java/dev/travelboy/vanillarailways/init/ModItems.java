@@ -7,6 +7,9 @@ import net.minecraft.world.item.Item;
 import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
+/**
+ * All items: block items, the Schedule, Coupler, Railway Handbook and the ready-made vehicles.
+ */
 public final class ModItems {
     private ModItems() {}
 

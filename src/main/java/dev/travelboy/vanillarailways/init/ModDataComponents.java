@@ -7,6 +7,9 @@ import net.minecraft.network.codec.ByteBufCodecs;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
+/**
+ * Item data components: schedules, sign wood, a curve being placed, vehicle styles and train frame contents.
+ */
 public final class ModDataComponents {
     private ModDataComponents() {}
 

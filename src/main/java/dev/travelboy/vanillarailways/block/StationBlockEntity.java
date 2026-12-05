@@ -28,6 +28,11 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.*;
 
+/**
+ * State of a Station Rail: the station's name, the train it is holding and the cargo watch used by the
+ * "cargo idle" wait condition. Keeps a per-level list of loaded stations, which schedules, junction routing
+ * and Station Boards use to find stations by name.
+ */
 public class StationBlockEntity extends BlockEntity {
     private static final Map<Level, Set<StationBlockEntity>> LOADED = new WeakHashMap<>();
 

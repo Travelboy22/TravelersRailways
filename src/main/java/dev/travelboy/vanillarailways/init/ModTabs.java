@@ -8,6 +8,9 @@ import net.minecraft.world.item.CreativeModeTabs;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
+/**
+ * The Vanilla Railways creative tab, which lists every sign and signal in every wood type.
+ */
 public final class ModTabs {
     private ModTabs() {}
 

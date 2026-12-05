@@ -10,6 +10,10 @@ import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.neoforged.neoforge.registries.DeferredBlock;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
+/**
+ * The core rail blocks: station, junction and signal rails and the track anchor. Signs and signals,
+ * rolling stock blocks (stock/StockRegistry) and the Station Board (board/BoardRegistry) register themselves.
+ */
 public final class ModBlocks {
     private ModBlocks() {}
 

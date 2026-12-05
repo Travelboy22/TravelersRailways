@@ -9,6 +9,10 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
+/**
+ * Block entity types for station rails, signal rails and track anchors. The Station Board's type is
+ * registered in board/BoardRegistry, the signs' in their own registry.
+ */
 public final class ModBlockEntities {
     private ModBlockEntities() {}
 

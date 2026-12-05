@@ -21,6 +21,11 @@ import net.neoforged.neoforge.event.level.BlockEvent;
 import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 import org.slf4j.Logger;
 
+/**
+ * Mod entry point: registers blocks, items, block entities, recipes, the creative tab, the Railway Handbook,
+ * rolling stock and the configs on the mod bus, and connects the optional integrations (Little Logistics,
+ * Railcraft Reborn) in common setup. KubeJS hooks itself in through kubejs.plugins.txt.
+ */
 @Mod(VanillaRailways.MODID)
 public class VanillaRailways {
     public static final String MODID = "vanillarailways";
