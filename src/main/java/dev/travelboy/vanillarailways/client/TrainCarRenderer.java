@@ -37,6 +37,10 @@ public class TrainCarRenderer extends EntityRenderer<TrainCar> {
     private static final ResourceLocation COUPLER = model("coupler_bar");
     private static final ResourceLocation WHEEL_LARGE = model("wheel_large");
     private static final ResourceLocation WHEEL_SMALL = model("wheel_small");
+    /** The same wheels with only their flat layers, for cars more than {@link #NEAR} blocks away. */
+    private static final ResourceLocation WHEEL_LARGE_FAR = model("wheel_large_far");
+    private static final ResourceLocation WHEEL_SMALL_FAR = model("wheel_small_far");
+    private static final double NEAR = 12;
     private static final ResourceLocation ROD = model("rod");
     private static final ResourceLocation CYLINDER = model("cylinder");
     private static final ResourceLocation FIRE_GLOW = model("fire_glow");
@@ -49,7 +53,7 @@ public class TrainCarRenderer extends EntityRenderer<TrainCar> {
     /** A pair of wheels (one each side): centre along the car and above the rail, diameter, in pixels. */
     private record Wheel(ResourceLocation model, float x, float y, float d, float z) {}
 
-    private static final float SIDE_Z = 0.875f;
+    private static final float SIDE_Z = 1.0f;
     private static final Map<CarPart, List<Wheel>> WHEELS = new EnumMap<>(CarPart.class);
 
     static {
@@ -64,7 +68,7 @@ public class TrainCarRenderer extends EntityRenderer<TrainCar> {
         WHEELS.put(CarPart.FRAME, List.of(new Wheel(WHEEL_SMALL, 4, 3, 6, SIDE_Z), new Wheel(WHEEL_SMALL, 12, 3, 6, SIDE_Z)));
         WHEELS.put(CarPart.LOCO_FRONT, List.of(new Wheel(WHEEL_LARGE, 7.5f, 7, 14, 1.0f)));
         WHEELS.put(CarPart.LOCO_CAB, List.of(new Wheel(WHEEL_SMALL, 12, 4, 8, SIDE_Z)));
-        List<Wheel> twoAxles = List.of(new Wheel(WHEEL_SMALL, 4, 3.5f, 7, SIDE_Z), new Wheel(WHEEL_SMALL, 12, 3.5f, 7, SIDE_Z));
+        List<Wheel> twoAxles = List.of(new Wheel(WHEEL_SMALL, 4, 3f, 6, SIDE_Z), new Wheel(WHEEL_SMALL, 12, 3f, 6, SIDE_Z));
         WHEELS.put(CarPart.TENDER, twoAxles);
         WHEELS.put(CarPart.WAGON, twoAxles);
         WHEELS.put(CarPart.COACH, twoAxles);
@@ -81,7 +85,7 @@ public class TrainCarRenderer extends EntityRenderer<TrainCar> {
 
     public static void registerModels(ModelEvent.RegisterAdditional event) {
         for (ResourceLocation m : MODELS.values()) event.register(m);
-        for (ResourceLocation m : List.of(CHASSIS, COUPLER, WHEEL_LARGE, WHEEL_SMALL, ROD, CYLINDER, FIRE_GLOW, BENCHES, CUSHIONS)) event.register(m);
+        for (ResourceLocation m : List.of(CHASSIS, COUPLER, WHEEL_LARGE, WHEEL_SMALL, WHEEL_LARGE_FAR, WHEEL_SMALL_FAR, ROD, CYLINDER, FIRE_GLOW, BENCHES, CUSHIONS)) event.register(m);
         for (ResourceLocation m : LOCO_FRONTS) event.register(m);
         for (ResourceLocation m : LOCO_CABS) event.register(m);
         for (ResourceLocation m : COACHES) event.register(m);
@@ -117,7 +121,8 @@ public class TrainCarRenderer extends EntityRenderer<TrainCar> {
         pose.translate(-0.5, 0, -0.5);
         CarPart part = car.part();
         double rolled = Mth.lerp(partialTicks, car.wheelDistO, car.wheelDist);
-        for (Wheel w : WHEELS.getOrDefault(part, List.of())) wheels(w, rolled, pose, buffers, light);
+        boolean near = entityRenderDispatcher.distanceToSqr(car) < NEAR * NEAR;
+        for (Wheel w : WHEELS.getOrDefault(part, List.of())) wheels(w, rolled, near, pose, buffers, light);
         if (part == CarPart.FRAME) {
             draw(CHASSIS, pose, buffers, light);
             pose.translate(0, 1 / 16f + TrainCar.FRAME_RAISE, 0);
@@ -156,7 +161,7 @@ public class TrainCarRenderer extends EntityRenderer<TrainCar> {
         return (float) -(rolled * 16.0 / (d / 2.0));
     }
 
-    private static void wheels(Wheel w, double rolled, PoseStack pose, MultiBufferSource buffers, int light) {
+    private static void wheels(Wheel w, double rolled, boolean near, PoseStack pose, MultiBufferSource buffers, int light) {
         float angle = turn(rolled, w.d);
         for (int side = 0; side < 2; side++) {
             float z = side == 0 ? w.z : 16 - w.z;
@@ -166,7 +171,7 @@ public class TrainCarRenderer extends EntityRenderer<TrainCar> {
             pose.mulPose(Axis.ZP.rotation(angle + (side == 1 && w.model == WHEEL_LARGE ? Mth.HALF_PI : 0)));
             pose.scale(w.d / 16f, w.d / 16f, 1);
             pose.translate(-0.5, -0.5, -0.5);
-            draw(w.model, pose, buffers, light);
+            draw(near ? w.model : w.model == WHEEL_LARGE ? WHEEL_LARGE_FAR : WHEEL_SMALL_FAR, pose, buffers, light);
             pose.popPose();
         }
     }
