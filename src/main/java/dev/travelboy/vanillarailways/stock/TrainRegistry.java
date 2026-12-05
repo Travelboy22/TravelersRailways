@@ -186,7 +186,7 @@ public final class TrainRegistry extends SavedData {
 
     // ------------------------------------------------------------------ coupling
 
-    public enum CoupleResult { OK, SAME_TRAIN, MOVING, TOO_FAR, NOT_LOADED }
+    public enum CoupleResult { OK, SAME_TRAIN, MOVING, TOO_FAR, NOT_LOADED, BLOCKED }
 
     /** Joins the trains of two cars. The ends of the two trains that are closest to each other are coupled. */
     public CoupleResult couple(ServerLevel level, TrainCar a, TrainCar b) {
@@ -209,7 +209,8 @@ public final class TrainRegistry extends SavedData {
                 bestFrontB = eb == 0;
             }
         }
-        if (best > 2.6) return CoupleResult.TOO_FAR;
+        if (best > dev.travelboy.vanillarailways.api.RailSettings.get("couplerReach").doubleValue()) return CoupleResult.TOO_FAR;
+        if (!dev.travelboy.vanillarailways.api.RailEvents.coupling(level, a, b)) return CoupleResult.BLOCKED;
 
         Side sa = new Side(ta, la), sb = new Side(tb, lb);
         // a one-car train has its front and back on the same car: which end touches is where the other train is

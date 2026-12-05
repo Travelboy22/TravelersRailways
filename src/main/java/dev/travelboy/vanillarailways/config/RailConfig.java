@@ -2,6 +2,7 @@ package dev.travelboy.vanillarailways.config;
 
 import net.minecraftforge.common.ForgeConfigSpec;
 
+
 /** {@code config/vanillarailways-common.toml}. Every value can also be overridden at runtime (see RailSettings). */
 public final class RailConfig {
     private RailConfig() {}
@@ -25,6 +26,13 @@ public final class RailConfig {
     public static final ForgeConfigSpec.DoubleValue TRAIN_BRAKING;
     public static final ForgeConfigSpec.IntValue TRAIN_MAX_LENGTH;
     public static final ForgeConfigSpec.BooleanValue TRAINS_LOAD_CHUNKS;
+    public static final ForgeConfigSpec.IntValue JUNCTION_FREE_DETOUR;
+    public static final ForgeConfigSpec.IntValue BOARD_RANGE;
+    public static final ForgeConfigSpec.IntValue BOARD_REFRESH_TICKS;
+    public static final ForgeConfigSpec.DoubleValue COUPLER_REACH;
+    public static final ForgeConfigSpec.BooleanValue WIDE_CARS;
+    public static final ForgeConfigSpec.BooleanValue WORK_BLOCKS;
+    public static final ForgeConfigSpec.BooleanValue TRAIN_NAMING;
 
     static {
         ForgeConfigSpec.Builder b = new ForgeConfigSpec.Builder();
@@ -43,6 +51,14 @@ public final class RailConfig {
             .defineInRange("junctionPenalty", 4, 0, 10_000);
         TRAIN_MEMORY_TICKS = b.comment("How long a junction remembers which way a train went, so the following cars take the same way.")
             .defineInRange("trainMemoryTicks", 12000, 20, 1_000_000);
+        JUNCTION_FREE_DETOUR = b.comment("How much longer (in blocks) a free way to a matching station may be before a train waits for the shortest way instead. 0 always takes the shortest way. Default 48.")
+            .defineInRange("freeDetour", 48, 0, 100_000);
+        b.pop();
+        b.push("stations");
+        BOARD_RANGE = b.comment("How far (in blocks) a Station Board looks for the station it belongs to. Default 10.")
+            .defineInRange("boardRange", 10, 1, 32);
+        BOARD_REFRESH_TICKS = b.comment("Ticks between updates of what a Station Board shows. Default 40 (two seconds).")
+            .defineInRange("boardRefreshTicks", 40, 5, 1200);
         b.pop();
         b.push("signals");
         MAX_SECTION_SIZE = b.comment("Most rail blocks in one signal section.")
@@ -73,6 +89,14 @@ public final class RailConfig {
             .defineInRange("maxBuiltLength", 32, 1, 256);
         TRAINS_LOAD_CHUNKS = b.comment("Keep the chunks around running trains loaded, so scheduled trains keep going when no player is near.")
             .define("loadChunks", true);
+        COUPLER_REACH = b.comment("Furthest gap (in blocks, between the nearest ends) that the Coupler joins two trains across. Default 2.6.")
+            .defineInRange("couplerReach", 2.6, 1.0, 8.0);
+        WIDE_CARS = b.comment("Let built cars be a T of up to seven blocks (one on the frame, two rows of three above). Off: one block wide and two high. Default true.")
+            .define("wideCars", true);
+        WORK_BLOCKS = b.comment("Let work blocks on built trains work: crafting tables, anvils and other screens, furnaces that keep cooking, cauldrons and composters. Default true.")
+            .define("workBlocks", true);
+        TRAIN_NAMING = b.comment("Let players name trains with name tags. Default true.")
+            .define("trainNaming", true);
         b.pop();
         SPEC = b.build();
     }
@@ -89,6 +113,9 @@ public final class RailConfig {
             case "signalUpdateInterval" -> 10;
             case "curveMaxLength" -> 32;
             case "trainMaxLength" -> 32;
+            case "junctionFreeDetour" -> 48;
+            case "stationBoardRange" -> 10;
+            case "stationBoardRefreshTicks" -> 40;
             default -> 0;
         };
     }

@@ -219,4 +219,23 @@ public final class VanillaRailwaysAPI {
         }
         return GSON.toJsonTree(o);
     }
+
+    // ------------------------------------------------------------------ Vanilla Railways trains
+
+    /** The name players gave the train of this car with a name tag ("" if none, or for other mods' carts). */
+    public static String getTrainName(Entity cart) {
+        dev.travelboy.vanillarailways.stock.Train t = cart instanceof dev.travelboy.vanillarailways.stock.TrainCar c ? c.train() : null;
+        return t == null ? "" : t.name();
+    }
+
+    /** Names the train of this car (Vanilla Railways trains only). */
+    public static void setTrainName(Entity cart, String name) {
+        if (cart instanceof dev.travelboy.vanillarailways.stock.TrainCar c && c.train() != null) c.train().setName(name);
+    }
+
+    /** Speed of the train of this car in blocks per tick (0 for other mods' carts). */
+    public static double getTrainSpeed(Entity cart) {
+        dev.travelboy.vanillarailways.stock.Train t = cart instanceof dev.travelboy.vanillarailways.stock.TrainCar c ? c.train() : null;
+        return t == null ? 0 : t.speed();
+    }
 }

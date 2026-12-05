@@ -13,6 +13,12 @@ public interface VanillaRailwaysJSEvents {
     EventHandler TRAIN_DEPARTED = GROUP.server("trainDeparted", () -> TrainStationKubeEvent.class);
     /** A cart reached a junction; call event.setExit('north'|'east'|...) to send it another way. */
     EventHandler JUNCTION_ROUTE = GROUP.server("junctionRoute", () -> JunctionRouteKubeEvent.class);
+    /** Frames are about to become a built train; event.cancel() stops it. */
+    EventHandler TRAIN_ASSEMBLING = GROUP.server("trainAssembling", () -> TrainAssemblingKubeEvent.class).hasResult();
+    /** Two trains are about to be coupled; event.cancel() stops it. */
+    EventHandler TRAIN_COUPLING = GROUP.server("trainCoupling", () -> TrainCouplingKubeEvent.class).hasResult();
+    /** A player names a train with a name tag; event.setName(...) changes the name, event.cancel() refuses it. */
+    EventHandler TRAIN_NAMING = GROUP.server("trainNaming", () -> TrainNamingKubeEvent.class).hasResult();
     /** Decides a "custom" wait condition with the given id: event.setMet(true) lets the train go. */
     EventHandler CUSTOM_CONDITION = GROUP.server("customCondition", () -> CustomConditionKubeEvent.class).extra(Extra.STRING);
 }

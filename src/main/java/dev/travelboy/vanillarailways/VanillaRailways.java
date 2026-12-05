@@ -38,6 +38,7 @@ public class VanillaRailways {
         dev.travelboy.vanillarailways.book.BookRegistry.register(modBus);
         dev.travelboy.vanillarailways.stock.StockRegistry.register(modBus);
         ModLoadingContext.get().registerConfig(ModConfig.Type.COMMON, RailConfig.SPEC);
+        ModLoadingContext.get().registerConfig(ModConfig.Type.CLIENT, dev.travelboy.vanillarailways.config.RailClientConfig.SPEC);
         modBus.addListener(this::commonSetup);
 
         MinecraftForge.EVENT_BUS.addListener((BlockEvent.NeighborNotifyEvent e) -> {

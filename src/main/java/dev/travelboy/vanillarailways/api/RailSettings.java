@@ -18,7 +18,8 @@ public final class RailSettings {
         "departSpeed", "maxEdgeLength", "maxRouteJunctions", "junctionPenalty", "maxSectionSize",
         "reservationTicks", "trainMemoryTicks", "departGraceTicks", "signalUpdateInterval",
         "curveMinRadius", "curveMaxSlope", "curveMaxLength",
-        "trainTopSpeed", "trainAcceleration", "steamAcceleration", "trainBraking", "trainMaxLength");
+        "trainTopSpeed", "trainAcceleration", "steamAcceleration", "trainBraking", "trainMaxLength",
+        "junctionFreeDetour", "stationBoardRange", "stationBoardRefreshTicks", "couplerReach");
 
     private static final Map<String, Number> OVERRIDES = new HashMap<>();
 
@@ -56,6 +57,10 @@ public final class RailSettings {
             case "steamAcceleration" -> RailConfig.STEAM_ACCELERATION.get();
             case "trainBraking" -> RailConfig.TRAIN_BRAKING.get();
             case "trainMaxLength" -> RailConfig.TRAIN_MAX_LENGTH.get();
+            case "junctionFreeDetour" -> RailConfig.JUNCTION_FREE_DETOUR.get();
+            case "stationBoardRange" -> RailConfig.BOARD_RANGE.get();
+            case "stationBoardRefreshTicks" -> RailConfig.BOARD_REFRESH_TICKS.get();
+            case "couplerReach" -> RailConfig.COUPLER_REACH.get();
             default -> throw new IllegalArgumentException("Unknown Vanilla Railways setting '" + key + "'");
         };
     }
