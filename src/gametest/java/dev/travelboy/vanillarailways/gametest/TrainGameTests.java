@@ -629,4 +629,20 @@ public class TrainGameTests {
         h.assertTrue(picked.is(Items.RAIL), "picking a curve end should give a rail, got " + picked);
         h.succeed();
     }
+
+    /** Boards in a T become a small board on top and a wide board under it, which never overlap. */
+    @GameTest(template = "empty24", timeoutTicks = 20)
+    public static void boardShapesSplitIntoRectangles(GameTestHelper h) {
+        floor(h);
+        var board = dev.travelboy.vanillarailways.board.BoardRegistry.BOARD.get().defaultBlockState()
+            .setValue(dev.travelboy.vanillarailways.board.StationBoardBlock.FACING, Direction.NORTH);
+        for (int x = 5; x <= 7; x++) h.setBlock(new BlockPos(x, 2, 12), board);
+        h.setBlock(new BlockPos(6, 3, 12), board);
+        var top = dev.travelboy.vanillarailways.board.StationBoardBlock.region(h.getLevel(), h.absolutePos(new BlockPos(6, 3, 12)), Direction.NORTH);
+        var low = dev.travelboy.vanillarailways.board.StationBoardBlock.region(h.getLevel(), h.absolutePos(new BlockPos(6, 2, 12)), Direction.NORTH);
+        h.assertTrue(top.width() == 1 && top.height() == 1 && top.master().equals(h.absolutePos(new BlockPos(6, 3, 12))), "top board: " + top);
+        // facing north, the viewer's left is east: the wide board starts at x = 7
+        h.assertTrue(low.width() == 3 && low.height() == 1 && low.master().equals(h.absolutePos(new BlockPos(7, 2, 12))), "wide board: " + low);
+        h.succeed();
+    }
 }
