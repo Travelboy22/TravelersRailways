@@ -1,0 +1,16 @@
+{
+  "name": "book.vanillarailways.railway_handbook.entry.trains.work",
+  "icon": "minecraft:crafting_table",
+  "category": "vanillarailways:trains",
+  "sortnum": 8,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "book.vanillarailways.railway_handbook.entry.trains.work.p1"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "book.vanillarailways.railway_handbook.entry.trains.work.p2"
+    }
+  ]
+}

@@ -5,7 +5,9 @@
   "sortnum": 0,
   "pages": [
     {
-      "type": "patchouli:text",
+      "type": "patchouli:spotlight",
+      "item": "vanillarailways:junction_sign",
+      "link_recipe": true,
       "text": "book.vanillarailways.railway_handbook.entry.junctions.junctions.p1"
     },
     {
@@ -23,6 +25,10 @@
     {
       "type": "patchouli:text",
       "text": "book.vanillarailways.railway_handbook.entry.junctions.junctions.p5"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "book.vanillarailways.railway_handbook.entry.junctions.junctions.p6"
     },
     {
       "type": "patchouli:crafting",

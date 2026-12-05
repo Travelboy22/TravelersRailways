@@ -2,7 +2,7 @@
   "name": "book.vanillarailways.railway_handbook.entry.trains.other",
   "icon": "minecraft:minecart",
   "category": "vanillarailways:trains",
-  "sortnum": 5,
+  "sortnum": 11,
   "pages": [
     {
       "type": "patchouli:text",

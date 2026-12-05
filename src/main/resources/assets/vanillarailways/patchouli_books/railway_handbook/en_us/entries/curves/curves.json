@@ -11,6 +11,14 @@
     {
       "type": "patchouli:text",
       "text": "book.vanillarailways.railway_handbook.entry.curves.curves.p2"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "book.vanillarailways.railway_handbook.entry.curves.curves.p3"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "book.vanillarailways.railway_handbook.entry.curves.curves.p4"
     }
   ]
 }
