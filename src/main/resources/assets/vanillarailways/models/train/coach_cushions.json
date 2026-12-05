@@ -139,16 +139,6 @@
       13.6
      ],
      "tintindex": 0
-    },
-    "down": {
-     "texture": "#seat",
-     "uv": [
-      2.5,
-      2.4,
-      3.2,
-      13.6
-     ],
-     "tintindex": 0
     }
    }
   },
@@ -279,16 +269,6 @@
      "tintindex": 0
     },
     "up": {
-     "texture": "#seat",
-     "uv": [
-      12.8,
-      2.4,
-      13.5,
-      13.6
-     ],
-     "tintindex": 0
-    },
-    "down": {
      "texture": "#seat",
      "uv": [
       12.8,

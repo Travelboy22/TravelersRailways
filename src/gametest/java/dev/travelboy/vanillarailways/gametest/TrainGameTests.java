@@ -483,6 +483,14 @@ public class TrainGameTests {
         h.assertTrue(car.clickedSlot(new net.minecraft.world.phys.Vec3(0, mid + 1.5, 1.0)) == 3, "a click on the south side should hit the chest");
         h.assertTrue(car.clickedSlot(new net.minecraft.world.phys.Vec3(0, mid + 1.5, -1.0)) == 1, "a click on the north side should hit the barrel");
         h.assertTrue(car.clickedSlot(new net.minecraft.world.phys.Vec3(0, mid + 2.5, 0)) == 5, "a click on top should hit the lantern");
+        // standing right beside the car (inside its click area) and looking at the chest picks the chest
+        var viewer = h.makeMockPlayer(net.minecraft.world.level.GameType.CREATIVE);
+        viewer.moveTo(car.getX(), car.getY() + 0.19, car.getZ() + 1.7, 180, 0); viewer.setYHeadRot(180);
+        h.assertTrue(car.aimedSlot(viewer, net.minecraft.world.phys.Vec3.ZERO) == 3, "looking at the chest from close by should pick it, got " + car.aimedSlot(viewer, net.minecraft.world.phys.Vec3.ZERO));
+        viewer.moveTo(car.getX(), car.getY() + 0.19, car.getZ() - 1.7, 0, 0); viewer.setYHeadRot(0);
+        h.assertTrue(car.aimedSlot(viewer, net.minecraft.world.phys.Vec3.ZERO) == 1, "looking at the barrel from the other side should pick it");
+        viewer.moveTo(car.getX() + 0.3, car.getY() + 0.19, car.getZ() + 1.7, 180, 0); viewer.setYHeadRot(180);
+        h.assertTrue(car.aimedSlot(viewer, net.minecraft.world.phys.Vec3.ZERO) == 3, "a little off centre still picks the chest");
         h.runAfterDelay(20, () -> {
             h.assertTrue(TrainAssembly.disassemble(h.getLevel(), t, t.resolve(h.getLevel()), null), "taking apart failed");
             h.assertBlockPresent(Blocks.BARREL, new BlockPos(6, 3, 9));
