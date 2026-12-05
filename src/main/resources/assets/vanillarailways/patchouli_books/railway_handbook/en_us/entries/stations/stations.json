@@ -20,7 +20,8 @@
     },
     {
       "type": "patchouli:crafting",
-      "recipe": "vanillarailways:station_sign"
+      "recipe": "vanillarailways:station_sign",
+      "title": "book.vanillarailways.railway_handbook.recipe.station_sign"
     }
   ]
 }
