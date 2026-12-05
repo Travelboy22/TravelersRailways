@@ -51,6 +51,31 @@ public class RailSignItem extends Item {
         return signalType;
     }
 
+    /** The wood a sign item is made of. */
+    public static dev.travelboy.vanillarailways.block.SignWood wood(ItemStack stack) {
+        var tag = stack.getTag();
+        var w = tag == null ? null : dev.travelboy.vanillarailways.block.SignWood.byName(tag.getString("Wood"));
+        return w == null ? dev.travelboy.vanillarailways.block.SignWood.DEFAULT : w;
+    }
+
+    /** The same stack made of the given wood (the default wood is stored as no tag, so old and new stacks merge). */
+    public static ItemStack withWood(ItemStack stack, dev.travelboy.vanillarailways.block.SignWood wood) {
+        if (wood == null || wood == dev.travelboy.vanillarailways.block.SignWood.DEFAULT) {
+            if (stack.getTag() != null) {
+                stack.getTag().remove("Wood");
+                if (stack.getTag().isEmpty()) stack.setTag(null);
+            }
+        } else {
+            stack.getOrCreateTag().putString("Wood", wood.getSerializedName());
+        }
+        return stack;
+    }
+
+    @Override
+    public Component getName(ItemStack stack) {
+        return Component.translatable("item.vanillarailways.wooden_sign", Component.translatable(wood(stack).translationKey()), super.getName(stack));
+    }
+
     @Override
     public InteractionResult useOn(UseOnContext ctx) {
         Level level = ctx.getLevel();
@@ -74,9 +99,10 @@ public class RailSignItem extends Item {
             if (!level.isClientSide) {
                 int old = state.getValue(SignalRailBlock.BOTH) ? 2 : 1;
                 if (player == null || !player.getAbilities().instabuild) {
-                    Block.popResource(level, pos, new ItemStack(SignalRailBlock.itemFor(current), old));
+                    Block.popResource(level, pos, RailSigns.signItem(state, SignalRailBlock.itemFor(current), old));
                 }
-                level.setBlock(pos, state.setValue(SignalRailBlock.TYPE, signalType).setValue(SignalRailBlock.BOTH, false), Block.UPDATE_ALL);
+                level.setBlock(pos, state.setValue(SignalRailBlock.TYPE, signalType).setValue(SignalRailBlock.BOTH, false)
+                    .setValue(RailSigns.WOOD, wood(ctx.getItemInHand())), Block.UPDATE_ALL);
                 used(level, pos, ctx.getItemInHand(), player);
             }
             return InteractionResult.sidedSuccess(level.isClientSide);
@@ -89,6 +115,7 @@ public class RailSignItem extends Item {
         if (kind != Kind.JUNCTION && !straight) return fail(player, "vanillarailways.message.straight_rail");
 
         Direction side = RailSigns.edgeFor(shape, pos, hit);
+        var wood = wood(ctx.getItemInHand());
         BlockState result = switch (kind) {
             case STATION -> ModBlocks.STATION_RAIL.get().defaultBlockState()
                 .setValue(StationRailBlock.SHAPE, shape).setValue(StationRailBlock.SIGN, side);
@@ -101,6 +128,7 @@ public class RailSignItem extends Item {
             case JUNCTION -> ModBlocks.JUNCTION_RAIL.get().defaultBlockState()
                 .setValue(JunctionRailBlock.SHAPE, shape).setValue(JunctionRailBlock.SIGN, side);
         };
+        result = result.setValue(RailSigns.WOOD, wood);
         if (state.hasProperty(RailBlock.WATERLOGGED)) result = result.setValue(RailBlock.WATERLOGGED, state.getValue(RailBlock.WATERLOGGED));
         if (!level.isClientSide) {
             level.setBlock(pos, result, Block.UPDATE_ALL);

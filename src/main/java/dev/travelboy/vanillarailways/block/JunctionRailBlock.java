@@ -32,12 +32,12 @@ public class JunctionRailBlock extends BaseRailBlock {
 
     public JunctionRailBlock(Properties props) {
         super(false, props);
-        registerDefaultState(stateDefinition.any().setValue(SHAPE, RailShape.NORTH_SOUTH).setValue(POWERED, false).setValue(SIGN, net.minecraft.core.Direction.EAST).setValue(WATERLOGGED, false));
+        registerDefaultState(stateDefinition.any().setValue(SHAPE, RailShape.NORTH_SOUTH).setValue(POWERED, false).setValue(SIGN, net.minecraft.core.Direction.EAST).setValue(WATERLOGGED, false).setValue(RailSigns.WOOD, SignWood.DEFAULT));
     }
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(SHAPE, POWERED, SIGN, WATERLOGGED);
+        builder.add(SHAPE, POWERED, SIGN, WATERLOGGED, RailSigns.WOOD);
     }
 
     @Override
@@ -83,14 +83,14 @@ public class JunctionRailBlock extends BaseRailBlock {
     public net.minecraft.world.InteractionResult use(BlockState state, Level level, BlockPos pos, net.minecraft.world.entity.player.Player player, net.minecraft.world.InteractionHand hand, net.minecraft.world.phys.BlockHitResult hit) {
         if (!player.isSecondaryUseActive()) return net.minecraft.world.InteractionResult.PASS;
         if (!level.isClientSide) {
-            RailSigns.removeSign(level, pos, state.getValue(SHAPE), new net.minecraft.world.item.ItemStack(dev.travelboy.vanillarailways.init.ModItems.JUNCTION_SIGN.get()), player);
+            RailSigns.removeSign(level, pos, state.getValue(SHAPE), RailSigns.signItem(state, dev.travelboy.vanillarailways.init.ModItems.JUNCTION_SIGN.get(), 1), player);
         }
         return net.minecraft.world.InteractionResult.sidedSuccess(level.isClientSide);
     }
 
     @Override
     public net.minecraft.world.item.ItemStack getCloneItemStack(net.minecraft.world.level.BlockGetter level, BlockPos pos, BlockState state) {
-        return new net.minecraft.world.item.ItemStack(dev.travelboy.vanillarailways.init.ModItems.JUNCTION_SIGN.get());
+        return RailSigns.signItem(state, dev.travelboy.vanillarailways.init.ModItems.JUNCTION_SIGN.get(), 1);
     }
 
     @Override

@@ -287,5 +287,17 @@
   "vanillarailways.coupler.too_far": "The ends of the two trains must be at most two rails apart",
   "vanillarailways.coupler.not_loaded": "Part of a train is not loaded",
   "vanillarailways.coupler.uncoupled": "Uncoupled",
-  "vanillarailways.coupler.cannot_uncouple": "Nothing to uncouple here (the train must stand still)"
+  "vanillarailways.coupler.cannot_uncouple": "Nothing to uncouple here (the train must stand still)",
+  "item.vanillarailways.wooden_sign": "%s %s",
+  "vanillarailways.wood.oak": "Oak",
+  "vanillarailways.wood.spruce": "Spruce",
+  "vanillarailways.wood.birch": "Birch",
+  "vanillarailways.wood.jungle": "Jungle",
+  "vanillarailways.wood.acacia": "Acacia",
+  "vanillarailways.wood.dark_oak": "Dark Oak",
+  "vanillarailways.wood.mangrove": "Mangrove",
+  "vanillarailways.wood.cherry": "Cherry",
+  "vanillarailways.wood.bamboo": "Bamboo",
+  "vanillarailways.wood.crimson": "Crimson",
+  "vanillarailways.wood.warped": "Warped"
 }

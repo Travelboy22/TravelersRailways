@@ -24,6 +24,15 @@ public final class RailSigns {
     private RailSigns() {}
 
     public static final DirectionProperty SIGN = DirectionProperty.create("sign", Direction.Plane.HORIZONTAL);
+    /** The wood the sign is made of (its post and board). */
+    public static final net.minecraft.world.level.block.state.properties.EnumProperty<SignWood> WOOD =
+        net.minecraft.world.level.block.state.properties.EnumProperty.create("wood", SignWood.class);
+
+    /** The sign item a sign rail gives back: the given item made of the rail's wood. */
+    public static ItemStack signItem(BlockState state, net.minecraft.world.level.ItemLike item, int count) {
+        ItemStack stack = new ItemStack(item, count);
+        return dev.travelboy.vanillarailways.item.RailSignItem.withWood(stack, state.getValue(WOOD));
+    }
 
     /** Edge of the block nearest to where it was clicked; for straight rails only the two sides beside the track. */
     public static Direction edgeFor(RailShape shape, BlockPos pos, Vec3 hit) {

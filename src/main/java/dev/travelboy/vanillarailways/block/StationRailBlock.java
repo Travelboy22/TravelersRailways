@@ -43,12 +43,12 @@ public class StationRailBlock extends BaseRailBlock implements EntityBlock {
 
     public StationRailBlock(Properties props) {
         super(true, props);
-        registerDefaultState(stateDefinition.any().setValue(SHAPE, RailShape.NORTH_SOUTH).setValue(SIGN, Direction.EAST).setValue(OCCUPIED, false).setValue(WATERLOGGED, false));
+        registerDefaultState(stateDefinition.any().setValue(SHAPE, RailShape.NORTH_SOUTH).setValue(SIGN, Direction.EAST).setValue(OCCUPIED, false).setValue(WATERLOGGED, false).setValue(RailSigns.WOOD, SignWood.DEFAULT));
     }
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(SHAPE, SIGN, OCCUPIED, WATERLOGGED);
+        builder.add(SHAPE, SIGN, OCCUPIED, WATERLOGGED, RailSigns.WOOD);
     }
 
     @Override
@@ -74,7 +74,7 @@ public class StationRailBlock extends BaseRailBlock implements EntityBlock {
 
     @Override
     public ItemStack getCloneItemStack(net.minecraft.world.level.BlockGetter level, BlockPos pos, BlockState state) {
-        return new ItemStack(ModItems.STATION_SIGN.get());
+        return RailSigns.signItem(state, ModItems.STATION_SIGN.get(), 1);
     }
 
     @Nullable
@@ -100,7 +100,7 @@ public class StationRailBlock extends BaseRailBlock implements EntityBlock {
     @Override
     public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player, net.minecraft.world.InteractionHand hand, BlockHitResult hit) {
         if (player.isSecondaryUseActive()) {
-            if (!level.isClientSide) RailSigns.removeSign(level, pos, state.getValue(SHAPE), new ItemStack(ModItems.STATION_SIGN.get()), player);
+            if (!level.isClientSide) RailSigns.removeSign(level, pos, state.getValue(SHAPE), RailSigns.signItem(state, ModItems.STATION_SIGN.get(), 1), player);
             return InteractionResult.sidedSuccess(level.isClientSide);
         }
         if (level.isClientSide && level.getBlockEntity(pos) instanceof StationBlockEntity be) {

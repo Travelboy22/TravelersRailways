@@ -2,8 +2,8 @@
  "render_type": "minecraft:cutout",
  "textures": {
   "arm": "vanillarailways:block/semaphore_arm_block",
-  "post": "vanillarailways:block/semaphore_post",
-  "particle": "vanillarailways:block/semaphore_post"
+  "post": "vanillarailways:block/train/iron",
+  "particle": "vanillarailways:block/train/iron"
  },
  "elements": [
   {

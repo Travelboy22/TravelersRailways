@@ -6,6 +6,7 @@ import dev.travelboy.vanillarailways.VanillaRailways;
 import dev.travelboy.vanillarailways.stock.CarPart;
 import dev.travelboy.vanillarailways.stock.TrainCar;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.Sheets;
 import net.minecraft.client.renderer.entity.EntityRenderer;
@@ -20,20 +21,46 @@ import net.minecraftforge.client.event.ModelEvent;
 import net.minecraftforge.client.model.data.ModelData;
 
 import java.util.EnumMap;
+import java.util.List;
 import java.util.Map;
 
 /**
- * Draws one train car: a ready-made part from its JSON model, or a built car as its frame plus the blocks on it.
- * Cars are turned to face along the track and tilted on slopes; a coupling bar is drawn to the next vehicle.
+ * Draws one train car: a ready-made part from its JSON model, or a built car as its wooden underframe plus the blocks
+ * on it. The wheels are drawn separately and turn with the distance the car has rolled; the locomotive's connecting
+ * rods follow its driving wheels. Cars are turned to face along the track and tilted on slopes; a coupling is drawn
+ * to the next vehicle.
  */
 public class TrainCarRenderer extends EntityRenderer<TrainCar> {
     private static final Map<CarPart, ResourceLocation> MODELS = new EnumMap<>(CarPart.class);
     private static final ResourceLocation CHASSIS = model("frame_chassis");
     private static final ResourceLocation COUPLER = model("coupler_bar");
+    private static final ResourceLocation WHEEL_LARGE = model("wheel_large");
+    private static final ResourceLocation WHEEL_SMALL = model("wheel_small");
+    private static final ResourceLocation ROD = model("rod");
+    private static final ResourceLocation CYLINDER = model("cylinder");
+    private static final ResourceLocation FIRE_GLOW = model("fire_glow");
+
+    /** A pair of wheels (one each side): centre along the car and above the rail, diameter, in pixels. */
+    private record Wheel(ResourceLocation model, float x, float y, float d, float z) {}
+
+    private static final float SIDE_Z = 0.875f;
+    private static final Map<CarPart, List<Wheel>> WHEELS = new EnumMap<>(CarPart.class);
 
     static {
         for (CarPart p : CarPart.values()) if (p != CarPart.FRAME) MODELS.put(p, model(p.model));
+        WHEELS.put(CarPart.FRAME, List.of(new Wheel(WHEEL_SMALL, 4, 3, 6, SIDE_Z), new Wheel(WHEEL_SMALL, 12, 3, 6, SIDE_Z)));
+        WHEELS.put(CarPart.LOCO_FRONT, List.of(new Wheel(WHEEL_LARGE, 7.5f, 7, 14, 1.0f)));
+        WHEELS.put(CarPart.LOCO_CAB, List.of(new Wheel(WHEEL_SMALL, 12, 4, 8, SIDE_Z)));
+        List<Wheel> twoAxles = List.of(new Wheel(WHEEL_SMALL, 4, 3.5f, 7, SIDE_Z), new Wheel(WHEEL_SMALL, 12, 3.5f, 7, SIDE_Z));
+        WHEELS.put(CarPart.TENDER, twoAxles);
+        WHEELS.put(CarPart.WAGON, twoAxles);
+        WHEELS.put(CarPart.COACH, twoAxles);
     }
+
+    // locomotive valve gear, in pixels: crank radius, connecting rod length, and where the cylinder sits on its axis
+    private static final float CRANK = 3f, ROD_LEN = 6.5f, CYL_FROM = 10.5f, CYL_TO = 15f;
+    /** The cylinders point up and back from the driving axle (Rocket's were steeply inclined). */
+    private static final float AXIS_ANGLE = (float) Math.toRadians(140);
 
     private static ResourceLocation model(String name) {
         return new ResourceLocation(VanillaRailways.MODID, "train/" + name);
@@ -41,8 +68,7 @@ public class TrainCarRenderer extends EntityRenderer<TrainCar> {
 
     public static void registerModels(ModelEvent.RegisterAdditional event) {
         for (ResourceLocation m : MODELS.values()) event.register(m);
-        event.register(CHASSIS);
-        event.register(COUPLER);
+        for (ResourceLocation m : List.of(CHASSIS, COUPLER, WHEEL_LARGE, WHEEL_SMALL, ROD, CYLINDER, FIRE_GLOW)) event.register(m);
     }
 
     public TrainCarRenderer(EntityRendererProvider.Context ctx) {
@@ -74,17 +100,79 @@ public class TrainCarRenderer extends EntityRenderer<TrainCar> {
         pose.mulPose(Axis.YP.rotationDegrees(car.baseYaw()));
         pose.translate(-0.5, 0, -0.5);
         CarPart part = car.part();
+        double rolled = Mth.lerp(partialTicks, car.wheelDistO, car.wheelDist);
+        for (Wheel w : WHEELS.getOrDefault(part, List.of())) wheels(w, rolled, pose, buffers, light);
         if (part == CarPart.FRAME) {
             draw(CHASSIS, pose, buffers, light);
-            pose.translate(0, 1 / 16f, 0);
+            pose.translate(0, 1 / 16f + TrainCar.FRAME_RAISE, 0);
             block(car.lower(), pose, buffers, light);
             pose.translate(0, 1, 0);
             block(car.upper(), pose, buffers, light);
         } else {
             draw(MODELS.get(part), pose, buffers, light);
+            if (part == CarPart.LOCO_FRONT) valveGear(rolled, pose, buffers, light);
+            if (part == CarPart.LOCO_CAB && car.lit()) draw(FIRE_GLOW, pose, buffers, LightTexture.FULL_BRIGHT);
         }
         pose.popPose();
         super.render(car, entityYaw, partialTicks, pose, buffers, light);
+    }
+
+    /** Wheel turn in radians for a wheel of diameter d pixels after rolling {@code rolled} blocks (forward = clockwise seen from +Z). */
+    private static float turn(double rolled, float d) {
+        return (float) -(rolled * 16.0 / (d / 2.0));
+    }
+
+    private static void wheels(Wheel w, double rolled, PoseStack pose, MultiBufferSource buffers, int light) {
+        float angle = turn(rolled, w.d);
+        for (int side = 0; side < 2; side++) {
+            float z = side == 0 ? w.z : 16 - w.z;
+            pose.pushPose();
+            pose.translate(w.x / 16f, w.y / 16f, z / 16f);
+            // the far side's crank is a quarter turn ahead (only the driving wheels show their crank pin)
+            pose.mulPose(Axis.ZP.rotation(angle + (side == 1 && w.model == WHEEL_LARGE ? Mth.HALF_PI : 0)));
+            pose.scale(w.d / 16f, w.d / 16f, 1);
+            pose.translate(-0.5, -0.5, -0.5);
+            draw(w.model, pose, buffers, light);
+            pose.popPose();
+        }
+    }
+
+    /**
+     * Rocket-style drive: an inclined cylinder each side, its piston driving the front wheels through a connecting
+     * rod. The two sides are a quarter turn apart, like a real locomotive's cranks.
+     */
+    private static void valveGear(double rolled, PoseStack pose, MultiBufferSource buffers, int light) {
+        Wheel w = WHEELS.get(CarPart.LOCO_FRONT).get(0);
+        float wheel = turn(rolled, w.d);
+        float ax = Mth.cos(AXIS_ANGLE), ay = Mth.sin(AXIS_ANGLE);
+        for (int side = 0; side < 2; side++) {
+            float z = side == 0 ? -0.35f : 16.35f;
+            float crank = wheel + (side == 0 ? 0 : Mth.HALF_PI);
+            float px = w.x + CRANK * Mth.cos(crank), py = w.y + CRANK * Mth.sin(crank);
+            // crosshead: on the cylinder axis, one rod length from the crank pin
+            float along = (px - w.x) * ax + (py - w.y) * ay;
+            float off = (px - w.x) * -ay + (py - w.y) * ax;
+            float s = along + Mth.sqrt(Math.max(0, ROD_LEN * ROD_LEN - off * off));
+            float cx = w.x + ax * s, cy = w.y + ay * s;
+            bar(CYLINDER, w.x + ax * CYL_FROM, w.y + ay * CYL_FROM, w.x + ax * CYL_TO, w.y + ay * CYL_TO, z, 2.5f, pose, buffers, light);
+            bar(ROD, cx, cy, w.x + ax * CYL_FROM, w.y + ay * CYL_FROM, z, 0.7f, pose, buffers, light);
+            bar(ROD, px, py, cx, cy, z - (side == 0 ? 0.5f : -0.5f), 1f, pose, buffers, light);
+        }
+    }
+
+    /** Draws a unit bar model stretched from (x1,y1) to (x2,y2) at depth z, all in pixels, with the given thickness. */
+    private static void bar(ResourceLocation model, float x1, float y1, float x2, float y2, float z, float thick,
+                            PoseStack pose, MultiBufferSource buffers, int light) {
+        float dx = x2 - x1, dy = y2 - y1;
+        float len = Mth.sqrt(dx * dx + dy * dy);
+        if (len < 0.01f) return;
+        pose.pushPose();
+        pose.translate(x1 / 16f, y1 / 16f, z / 16f);
+        pose.mulPose(Axis.ZP.rotation((float) Math.atan2(dy, dx)));
+        pose.scale(len / 16f, thick / 16f, thick / 16f);
+        pose.translate(0, -0.5, -0.5);
+        draw(model, pose, buffers, light);
+        pose.popPose();
     }
 
     private static void draw(ResourceLocation id, PoseStack pose, MultiBufferSource buffers, int light) {

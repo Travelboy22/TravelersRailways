@@ -1,16 +1,16 @@
 {
-  "type": "minecraft:crafting_shapeless",
-  "category": "misc",
-  "ingredients": [
-    {
-      "tag": "minecraft:signs"
-    },
-    {
-      "item": "minecraft:iron_ingot"
-    }
-  ],
-  "result": {
-    "item": "vanillarailways:station_sign",
-    "count": 2
+ "type": "vanillarailways:crafting_wood_sign",
+ "category": "misc",
+ "ingredients": [
+  {
+   "tag": "minecraft:signs"
+  },
+  {
+   "item": "minecraft:iron_ingot"
   }
+ ],
+ "result": {
+  "item": "vanillarailways:station_sign",
+  "count": 2
+ }
 }

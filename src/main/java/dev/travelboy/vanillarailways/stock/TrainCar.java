@@ -68,6 +68,8 @@ public class TrainCar extends AbstractMinecart implements Container {
 
     // client-side smoothing of the rotation
     public float clientYaw, clientYawO, clientPitch, clientPitchO;
+    /** Client only: distance this car has rolled along its own length axis, for turning the wheels. */
+    public double wheelDist, wheelDistO;
     private boolean clientInit;
 
     public TrainCar(EntityType<? extends TrainCar> type, Level level) {
@@ -204,16 +206,19 @@ public class TrainCar extends AbstractMinecart implements Container {
         return p == CarPart.WAGON || (p == CarPart.FRAME && !items.isEmpty());
     }
 
+    /** How far a built car's blocks sit above its rails: the deck stands on the wheels. */
+    public static final double FRAME_RAISE = 0.25;
+
     /** Seat height above the rail, or 0 if nobody can ride this car. */
     public double seatHeight() {
         CarPart p = part();
         if (p != CarPart.FRAME) return p.seat;
         double lowerSeat = seatTop(lower());
-        if (lowerSeat > 0) return 0.0625 + lowerSeat - 0.1;
+        if (lowerSeat > 0) return FRAME_RAISE + 0.0625 + lowerSeat - 0.1;
         if (lower().isAir()) {
             double upperSeat = seatTop(upper());
-            if (upperSeat > 0) return 1.0625 + upperSeat - 0.1;
-            return 0.0625 + 0.0625; // an empty flatbed: sit on the frame
+            if (upperSeat > 0) return FRAME_RAISE + 1.0625 + upperSeat - 0.1;
+            return FRAME_RAISE + 0.0625; // an empty flatbed: sit on the deck
         }
         return 0;
     }
@@ -320,6 +325,12 @@ public class TrainCar extends AbstractMinecart implements Container {
         }
         clientYawO = clientYaw;
         clientPitchO = clientPitch;
+        // roll the wheels by the distance moved along the car's own front direction (model +X)
+        wheelDistO = wheelDist;
+        double t = Math.toRadians(baseYaw() - clientYaw);
+        double moved = (getX() - xo) * Math.cos(t) - (getZ() - zo) * Math.sin(t);
+        double horizontal = Math.sqrt((getX() - xo) * (getX() - xo) + (getZ() - zo) * (getZ() - zo));
+        if (horizontal < 2) wheelDist += Math.copySign(Math.hypot(horizontal, getY() - yo), moved);
         // ease towards the synced rotation over a couple of ticks, the same way positions are interpolated
         clientYaw = clientYaw + Mth.wrapDegrees(yaw - clientYaw) * 0.5f;
         clientPitch = clientPitch + (pitch - clientPitch) * 0.5f;
@@ -327,7 +338,7 @@ public class TrainCar extends AbstractMinecart implements Container {
             double r = Math.toRadians(yaw);
             double fx = Math.cos(r), fz = Math.sin(r);
             level().addParticle(random.nextInt(4) == 0 ? ParticleTypes.LARGE_SMOKE : ParticleTypes.CAMPFIRE_COSY_SMOKE,
-                getX() + fx * 0.25, getY() + 1.5, getZ() + fz * 0.25, 0, 0.04, 0);
+                getX() + fx * 0.3, getY() + 2.05, getZ() + fz * 0.3, 0, 0.05, 0);
         }
     }
 
@@ -367,16 +378,21 @@ public class TrainCar extends AbstractMinecart implements Container {
         if (player.getItemInHand(hand).getItem() instanceof CouplerItem || player.isSecondaryUseActive()) return InteractionResult.PASS;
         if (level().isClientSide) return InteractionResult.SUCCESS;
         // which of the two blocks was clicked
-        boolean upperClicked = hit.y > 1.0625;
+        boolean upperClicked = hit.y > 1.0625 + FRAME_RAISE;
         BlockState clicked = upperClicked ? upper() : lower();
-        if (clicked.isAir()) clicked = upperClicked ? lower() : upper();
         int slots = upperClicked ? upperSlots : lowerSlots;
-        if (slots == 0) slots = upperClicked ? lowerSlots : upperSlots;
+        if (clicked.isAir()) { // clicked empty space: use the block that is there
+            upperClicked = !upperClicked;
+            clicked = upperClicked ? upper() : lower();
+            slots = upperClicked ? upperSlots : lowerSlots;
+        }
+        // only a block that is itself a storage opens one (a lantern on a barrel is not the barrel)
         if (slots > 0 && !(clicked.getBlock() instanceof TrainControlsBlock) && seatTop(clicked) == 0) {
             openInventory(player, clicked.getBlock().getName());
             return InteractionResult.CONSUME;
         }
-        return ride(player);
+        ride(player);
+        return InteractionResult.CONSUME;
     }
 
     @Override

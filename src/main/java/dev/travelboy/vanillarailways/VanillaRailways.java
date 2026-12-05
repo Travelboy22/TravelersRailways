@@ -33,6 +33,7 @@ public class VanillaRailways {
         ModItems.ITEMS.register(modBus);
         ModBlockEntities.BLOCK_ENTITIES.register(modBus);
         ModTabs.TABS.register(modBus);
+        dev.travelboy.vanillarailways.init.ModRecipes.SERIALIZERS.register(modBus);
         dev.travelboy.vanillarailways.book.BookRegistry.register(modBus);
         dev.travelboy.vanillarailways.stock.StockRegistry.register(modBus);
         ModLoadingContext.get().registerConfig(ModConfig.Type.COMMON, RailConfig.SPEC);
@@ -58,6 +59,7 @@ public class VanillaRailways {
         if (net.minecraftforge.fml.loading.FMLEnvironment.dist.isClient()) {
             modBus.addListener(dev.travelboy.vanillarailways.client.ClientSetup::registerRenderers);
             modBus.addListener(dev.travelboy.vanillarailways.client.TrainCarRenderer::registerModels);
+            modBus.addListener(dev.travelboy.vanillarailways.client.ClientSetup::registerItemColors);
             MinecraftForge.EVENT_BUS.addListener(dev.travelboy.vanillarailways.client.CurvePreview::onClientTick);
             MinecraftForge.EVENT_BUS.addListener((net.minecraftforge.event.TickEvent.ClientTickEvent e) -> {
                 if (e.phase == net.minecraftforge.event.TickEvent.Phase.END) dev.travelboy.vanillarailways.client.LittleLogisticsCurveVisuals.onClientTick();

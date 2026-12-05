@@ -1,16 +1,16 @@
 {
-  "type": "minecraft:crafting_shapeless",
-  "category": "misc",
-  "ingredients": [
-    {
-      "item": "vanillarailways:path_signal"
-    },
-    {
-      "item": "minecraft:arrow"
-    }
-  ],
-  "result": {
-    "item": "vanillarailways:oneway_path_signal",
-    "count": 1
+ "type": "vanillarailways:crafting_wood_sign",
+ "category": "misc",
+ "ingredients": [
+  {
+   "item": "vanillarailways:path_signal"
+  },
+  {
+   "item": "minecraft:arrow"
   }
+ ],
+ "result": {
+  "item": "vanillarailways:oneway_path_signal",
+  "count": 1
+ }
 }

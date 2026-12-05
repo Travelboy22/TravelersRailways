@@ -1,19 +1,19 @@
 {
-  "type": "minecraft:crafting_shapeless",
-  "category": "misc",
-  "ingredients": [
-    {
-      "item": "minecraft:redstone_torch"
-    },
-    {
-      "item": "minecraft:iron_ingot"
-    },
-    {
-      "item": "minecraft:stick"
-    }
-  ],
-  "result": {
-    "item": "vanillarailways:signal_sign",
-    "count": 2
+ "type": "vanillarailways:crafting_wood_sign",
+ "category": "misc",
+ "ingredients": [
+  {
+   "item": "minecraft:redstone_torch"
+  },
+  {
+   "item": "minecraft:iron_ingot"
+  },
+  {
+   "tag": "minecraft:planks"
   }
+ ],
+ "result": {
+  "item": "vanillarailways:signal_sign",
+  "count": 2
+ }
 }
