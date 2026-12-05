@@ -449,4 +449,53 @@ public class TrainGameTests {
             new ItemStack(StockRegistry.PASSENGER_COACH.get())), "the standard look should be stored as nothing");
         h.succeed();
     }
+
+    /** A built car can carry a T of seven blocks: one on the frame and two rows of three above it, storage included. */
+    @GameTest(template = "empty24", timeoutTicks = 100)
+    public static void buildWideCar(GameTestHelper h) {
+        floor(h);
+        lineX(h, 1, 22, 10);
+        for (int x = 6; x <= 7; x++)
+            h.setBlock(new BlockPos(x, 1, 10), StockRegistry.FRAMED_RAIL.get().defaultBlockState().setValue(FramedRailBlock.SHAPE, RailShape.EAST_WEST));
+        h.setBlock(new BlockPos(7, 2, 10), StockRegistry.TRAIN_CONTROLS.get().defaultBlockState().setValue(TrainControlsBlock.FACING, Direction.EAST));
+        // the car behind the controls, facing east: its right-hand side is south (+z)
+        h.setBlock(new BlockPos(6, 2, 10), Blocks.OAK_PLANKS);
+        h.setBlock(new BlockPos(6, 3, 9), Blocks.BARREL);
+        h.setBlock(new BlockPos(6, 3, 10), Blocks.STONE_BRICKS);
+        h.setBlock(new BlockPos(6, 3, 11), Blocks.CHEST.defaultBlockState().setValue(ChestBlock.FACING, Direction.SOUTH));
+        h.setBlock(new BlockPos(6, 4, 9), Blocks.OAK_SLAB);
+        h.setBlock(new BlockPos(6, 4, 10), Blocks.LANTERN);
+        h.setBlock(new BlockPos(6, 4, 11), Blocks.GLASS);
+        ((net.minecraft.world.level.block.entity.BarrelBlockEntity) h.getBlockEntity(new BlockPos(6, 3, 9))).setItem(2, new ItemStack(Items.DIAMOND, 4));
+        ((ChestBlockEntity) h.getBlockEntity(new BlockPos(6, 3, 11))).setItem(5, new ItemStack(Items.GOLD_INGOT, 7));
+        h.assertTrue(TrainAssembly.assemble(h.getLevel(), h.absolutePos(new BlockPos(7, 2, 10)), null), "assembly failed");
+        for (BlockPos p : List.of(new BlockPos(6, 3, 9), new BlockPos(6, 3, 11), new BlockPos(6, 4, 9), new BlockPos(6, 4, 11), new BlockPos(6, 4, 10)))
+            h.assertBlockPresent(Blocks.AIR, p);
+        List<TrainCar> found = h.getLevel().getEntitiesOfClass(TrainCar.class, new net.minecraft.world.phys.AABB(h.absolutePos(BlockPos.ZERO)).expandTowards(23, 5, 23));
+        Train t = found.get(0).train();
+        TrainCar car = t.resolve(h.getLevel()).get(1);
+        h.assertTrue(car.side() == Direction.SOUTH, "the car's right-hand side should be south, was " + car.side());
+        h.assertTrue(car.block(1).is(Blocks.BARREL) && car.block(3).is(Blocks.CHEST) && car.block(5).is(Blocks.LANTERN) && car.wide(),
+            "the car should carry the barrel on its left, the chest on its right and the lantern on top");
+        h.assertTrue(car.getItem(car.regionStart(1) + 2).is(Items.DIAMOND) && car.getItem(car.regionStart(3) + 5).is(Items.GOLD_INGOT),
+            "the barrel and the chest should keep their own items");
+        double mid = 0.0625 + TrainCar.FRAME_RAISE;
+        h.assertTrue(car.clickedSlot(new net.minecraft.world.phys.Vec3(0, mid + 1.5, 1.0)) == 3, "a click on the south side should hit the chest");
+        h.assertTrue(car.clickedSlot(new net.minecraft.world.phys.Vec3(0, mid + 1.5, -1.0)) == 1, "a click on the north side should hit the barrel");
+        h.assertTrue(car.clickedSlot(new net.minecraft.world.phys.Vec3(0, mid + 2.5, 0)) == 5, "a click on top should hit the lantern");
+        h.runAfterDelay(20, () -> {
+            h.assertTrue(TrainAssembly.disassemble(h.getLevel(), t, t.resolve(h.getLevel()), null), "taking apart failed");
+            h.assertBlockPresent(Blocks.BARREL, new BlockPos(6, 3, 9));
+            h.assertBlockPresent(Blocks.CHEST, new BlockPos(6, 3, 11));
+            h.assertBlockPresent(Blocks.OAK_SLAB, new BlockPos(6, 4, 9));
+            h.assertBlockPresent(Blocks.LANTERN, new BlockPos(6, 4, 10));
+            h.assertBlockPresent(Blocks.GLASS, new BlockPos(6, 4, 11));
+            h.assertBlockPresent(Blocks.OAK_PLANKS, new BlockPos(6, 2, 10));
+            var barrel = (net.minecraft.world.level.block.entity.BarrelBlockEntity) h.getBlockEntity(new BlockPos(6, 3, 9));
+            var chest = (ChestBlockEntity) h.getBlockEntity(new BlockPos(6, 3, 11));
+            h.assertTrue(barrel.getItem(2).is(Items.DIAMOND) && barrel.getItem(2).getCount() == 4, "the barrel lost its diamonds");
+            h.assertTrue(chest.getItem(5).is(Items.GOLD_INGOT) && chest.getItem(5).getCount() == 7, "the chest lost its gold");
+            h.succeed();
+        });
+    }
 }

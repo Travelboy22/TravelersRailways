@@ -21,6 +21,10 @@
       "text": "book.vanillarailways.railway_handbook.entry.trains.building.p4"
     },
     {
+      "type": "patchouli:text",
+      "text": "book.vanillarailways.railway_handbook.entry.trains.building.p5"
+    },
+    {
       "type": "patchouli:crafting",
       "recipe": "vanillarailways:train_frame"
     },

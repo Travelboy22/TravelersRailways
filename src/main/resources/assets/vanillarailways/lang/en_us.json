@@ -94,7 +94,7 @@
   "item.vanillarailways.coupler": "Coupler",
   "item.vanillarailways.coupler.tooltip": "Use on two cars to couple their trains. Sneak-use to uncouple.",
   "item.vanillarailways.train_frame": "Train Frame",
-  "item.vanillarailways.train_frame.tooltip": "Use on a plain straight rail, then build up to two blocks on it.",
+  "item.vanillarailways.train_frame.tooltip": "Use on a plain straight rail, then build on it: one block on the frame, and up to two rows of three above.",
   "block.vanillarailways.framed_rail": "Framed Rail",
   "block.vanillarailways.train_controls": "Train Controls",
   "vanillarailways.train.place_straight": "Place rolling stock on a straight rail, facing along it",
@@ -258,7 +258,7 @@
   "book.vanillarailways.railway_handbook.entry.curves.limits": "Limits and Cost",
   "book.vanillarailways.railway_handbook.category.trains": "Trains",
   "book.vanillarailways.railway_handbook.category.trains.desc": "Locomotives, wagons, trains you build yourself, and how to drive them.",
-  "book.vanillarailways.railway_handbook.entry.trains.rolling_stock.p1": "Vanilla Railways has its own trains. Each car is one block long, one block wide and at most two blocks high, so they fit any track a minecart fits.",
+  "book.vanillarailways.railway_handbook.entry.trains.rolling_stock.p1": "Vanilla Railways has its own trains. Each car is one block long. Ready-made cars are one block wide and at most two blocks high, so they fit any track a minecart fits; cars you build can be wider and taller.",
   "book.vanillarailways.railway_handbook.entry.trains.rolling_stock.p2": "Hold a locomotive, tender, wagon or coach and right-click a straight rail. It is placed facing the way you look. Placed right next to the end of another train, it couples to it.",
   "book.vanillarailways.railway_handbook.entry.trains.rolling_stock.p3": "The front car follows the track; every car behind it runs exactly where the front car went, so trains never come apart, bunch up or leave the rails on corners and curves.",
   "book.vanillarailways.railway_handbook.entry.trains.rolling_stock.p4": "Hit a car a few times to pick its vehicle up again. Anything in it drops.",
@@ -274,7 +274,7 @@
   "book.vanillarailways.railway_handbook.entry.trains.driving.p2": "Hold $(l)S$() while standing to reverse. $(l)A$() and $(l)D$() choose left or right at the next junction; otherwise the train goes straight on. The speed and fuel are shown above your hotbar.",
   "book.vanillarailways.railway_handbook.entry.trains.driving.p3": "A train with a schedule drives itself. It brakes in time for its station, for a signal showing stop, for another train ahead and for the end of the line. Driving it pauses the schedule until you get out.",
   "book.vanillarailways.railway_handbook.entry.trains.driving": "Driving",
-  "book.vanillarailways.railway_handbook.entry.trains.building.p1": "Use $(l)Train Frames$() on plain straight rails in a row. On each frame you can build up to two blocks high. A single plain rail between two frames splits the train into two coupled cars.",
+  "book.vanillarailways.railway_handbook.entry.trains.building.p1": "Use $(l)Train Frames$() on plain straight rails in a row. On each frame you can build a T: one block on the frame, then up to two rows of three blocks above it, reaching one block out on each side. A single plain rail between two frames splits the train into two coupled cars.",
   "book.vanillarailways.railway_handbook.entry.trains.building.p2": "Put $(l)Train Controls$() on one of the frames, facing the way the train should drive, and right-click them. Frames and blocks turn into a train. It needs no fuel.",
   "book.vanillarailways.railway_handbook.entry.trains.building.p3": "Chests, barrels and hoppers keep their items, which you can reach on the train and which hoppers can load. Stairs and slabs are seats.",
   "book.vanillarailways.railway_handbook.entry.trains.building.p4": "To take it apart, sneak and right-click it with an empty hand. It stops on the middle of its rails and turns back into blocks. That needs plain straight rails with room above them.",
@@ -334,5 +334,6 @@
   "vanillarailways.style.bare_benches": "Bare wooden benches",
   "book.vanillarailways.railway_handbook.entry.trains.styles": "Liveries",
   "book.vanillarailways.railway_handbook.entry.trains.styles.p1": "Ready-made vehicles can be given a different look in the crafting grid, one change at a time.$(br2)Craft a $(l)Steam Locomotive$() with a copper block to give it a boiler of that copper: plain, exposed, weathered or oxidized copper all work, waxed or not.",
-  "book.vanillarailways.railway_handbook.entry.trains.styles.p2": "Craft a $(l)Passenger Coach$() with:$(br2)$(li)a dye, for cushions of that colour;$(li)planks, for side panels of that wood;$(li)shears, to take the cushions off and leave bare wooden benches. The shears stay in the grid.$(br2)A vehicle keeps its look when you pick it up again."
+  "book.vanillarailways.railway_handbook.entry.trains.styles.p2": "Craft a $(l)Passenger Coach$() with:$(br2)$(li)a dye, for cushions of that colour;$(li)planks, for side panels of that wood;$(li)shears, to take the cushions off and leave bare wooden benches. The shears stay in the grid.$(br2)A vehicle keeps its look when you pick it up again.",
+  "book.vanillarailways.railway_handbook.entry.trains.building.p5": "The side blocks start two blocks above the rail, so they pass over signal posts and station signs. They do not stop at walls, so leave room beside the track for wide cars. Each chest or barrel on a car keeps its own items: right-click it to open it."
 }
