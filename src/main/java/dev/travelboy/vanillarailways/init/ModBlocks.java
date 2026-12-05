@@ -12,6 +12,10 @@ import net.minecraftforge.registries.DeferredRegister;
 import net.minecraftforge.registries.ForgeRegistries;
 import net.minecraftforge.registries.RegistryObject;
 
+/**
+ * The core rail blocks: station, junction and signal rails and the track anchor. Signs and signals,
+ * rolling stock blocks (stock/StockRegistry) and the Station Board (board/BoardRegistry) register themselves.
+ */
 public final class ModBlocks {
     private ModBlocks() {}
 

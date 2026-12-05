@@ -9,6 +9,9 @@ import net.minecraft.world.level.Level;
 
 import java.util.List;
 
+/**
+ * KubeJS events {@code trainArrived} and {@code trainDeparted}: a scheduled train stopped at, or left, a station.
+ */
 public class TrainStationKubeEvent extends LevelEventJS {
     private final ServerLevel level;
     private final BlockPos pos;

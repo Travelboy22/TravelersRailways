@@ -9,6 +9,10 @@ import net.minecraftforge.registries.DeferredRegister;
 import net.minecraftforge.registries.ForgeRegistries;
 import net.minecraftforge.registries.RegistryObject;
 
+/**
+ * Block entity types for station rails, signal rails and track anchors. The Station Board's type is
+ * registered in board/BoardRegistry, the signs' in their own registry.
+ */
 public final class ModBlockEntities {
     private ModBlockEntities() {}
 

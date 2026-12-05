@@ -6,6 +6,11 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.entity.EntityType;
 
+/**
+ * Tags the mod reads, so pack makers can change which blocks, items and entities count:
+ * {@code not_train_movable} (blocks a train frame won't pick up), {@code ignored_carts},
+ * {@code guide_catalysts}, {@code locomotive_fuels}, {@code boiler/<copper stage>} and {@code cushion_removers}.
+ */
 public final class ModTags {
     private ModTags() {}
 

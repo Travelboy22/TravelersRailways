@@ -22,6 +22,11 @@ import net.minecraftforge.fml.event.lifecycle.FMLCommonSetupEvent;
 import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
 import org.slf4j.Logger;
 
+/**
+ * Mod entry point: registers blocks, items, block entities, recipes, the creative tab, the Railway Handbook,
+ * rolling stock and the configs on the mod bus, and connects the optional integrations (Little Logistics,
+ * Railcraft Reborn) in common setup. KubeJS hooks itself in through kubejs.plugins.txt.
+ */
 @Mod(VanillaRailways.MODID)
 public class VanillaRailways {
     public static final String MODID = "vanillarailways";

@@ -19,6 +19,10 @@ import net.minecraftforge.network.simple.SimpleChannel;
 import java.util.Optional;
 import java.util.function.Supplier;
 
+/**
+ * Client-to-server packets: renaming a station, saving a schedule from its editor, and placing or cancelling
+ * a curve. The server checks each packet (distance, held item) before it changes anything.
+ */
 public final class ModNetwork {
     private ModNetwork() {}
 

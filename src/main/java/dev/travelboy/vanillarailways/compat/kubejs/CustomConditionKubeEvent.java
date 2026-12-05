@@ -8,6 +8,10 @@ import net.minecraft.world.level.Level;
 
 import java.util.List;
 
+/**
+ * KubeJS event {@code VanillaRailwaysEvents.customCondition(id, event => ...)}: a train waits at a station
+ * on a "custom" condition with this id; the script calls {@code setMet(true)} to let it leave.
+ */
 public class CustomConditionKubeEvent extends LevelEventJS {
     private final ServerLevel level;
     private final BlockPos pos;

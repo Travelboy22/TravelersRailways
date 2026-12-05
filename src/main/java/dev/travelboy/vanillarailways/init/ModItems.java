@@ -8,6 +8,9 @@ import net.minecraftforge.registries.DeferredRegister;
 import net.minecraftforge.registries.ForgeRegistries;
 import net.minecraftforge.registries.RegistryObject;
 
+/**
+ * All items: block items, the Schedule, Coupler, Railway Handbook and the ready-made vehicles.
+ */
 public final class ModItems {
     private ModItems() {}
 

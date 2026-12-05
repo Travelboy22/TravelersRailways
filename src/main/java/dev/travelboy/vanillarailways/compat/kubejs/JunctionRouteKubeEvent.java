@@ -10,6 +10,10 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
 
+/**
+ * KubeJS event {@code VanillaRailwaysEvents.junctionRoute}: a cart reached a junction rail. Shows the way the
+ * mod chose and the exits on offer; {@code setExit(...)} sends the cart another way.
+ */
 public class JunctionRouteKubeEvent extends LevelEventJS {
     private final ServerLevel level;
     private final BlockPos pos;
