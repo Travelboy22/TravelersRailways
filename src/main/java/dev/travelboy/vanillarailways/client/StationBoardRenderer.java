@@ -33,11 +33,9 @@ public class StationBoardRenderer implements BlockEntityRenderer<StationBoardBlo
         if (level == null || be.lines().isEmpty()) return;
         BlockPos pos = be.getBlockPos();
         Direction facing = be.getBlockState().getValue(StationBoardBlock.FACING);
-        if (!StationBoardBlock.master(level, pos, facing).equals(pos)) return;
-        Direction right = StationBoardBlock.right(facing);
-        int w = 1, h = 1;
-        while (w < StationBoardBlock.MAX && StationBoardBlock.isBoard(level, pos.relative(right, w), facing)) w++;
-        while (h < StationBoardBlock.MAX && StationBoardBlock.isBoard(level, pos.below(h), facing)) h++;
+        StationBoardBlock.Region region = StationBoardBlock.region(level, pos, facing);
+        if (!region.master().equals(pos)) return;
+        int w = region.width(), h = region.height();
 
         pose.pushPose();
         pose.translate(0.5, 0.5, 0.5);
@@ -45,7 +43,7 @@ public class StationBoardRenderer implements BlockEntityRenderer<StationBoardBlo
         // now the front faces +z, right is +x, up is +y; the board's face is 1.6 pixels off the back
         float margin = 1.5f / 16;
         pose.translate(-0.5 + margin, 0.5 - margin, -0.5 + 1.62 / 16);
-        float scale = 1 / 64f;
+        float scale = w == 1 ? 1 / 100f : 1 / 64f; // smaller writing on a one-block-wide board
         pose.scale(scale, -scale, scale);
         int maxWidth = (int) ((w - 2 * margin) / scale);
         int maxRows = (int) ((h - 2 * margin) / scale / (font.lineHeight + 1));
