@@ -32,7 +32,8 @@
     },
     {
       "type": "patchouli:crafting",
-      "recipe": "vanillarailways:junction_sign"
+      "recipe": "vanillarailways:junction_sign",
+      "title": "book.vanillarailways.railway_handbook.recipe.junction_sign"
     }
   ]
 }

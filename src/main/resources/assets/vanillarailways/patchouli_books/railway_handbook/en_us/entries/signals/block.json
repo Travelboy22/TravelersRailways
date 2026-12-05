@@ -14,7 +14,8 @@
     },
     {
       "type": "patchouli:crafting",
-      "recipe": "vanillarailways:signal_sign"
+      "recipe": "vanillarailways:signal_sign",
+      "title": "book.vanillarailways.railway_handbook.recipe.signal_sign"
     }
   ]
 }

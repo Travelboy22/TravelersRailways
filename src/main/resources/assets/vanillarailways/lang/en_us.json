@@ -388,5 +388,13 @@
   "book.vanillarailways.railway_handbook.entry.trains.far.p1": "Scheduled trains keep running when no player is near. They keep the chunks around them and the track ahead loaded, also after the world is saved and loaded again.",
   "book.vanillarailways.railway_handbook.entry.trains.far.p2": "A train that has finished its schedule, or a steam locomotive out of fuel, lets its chunks unload like any other chunk. Server owners can turn chunk loading off in the config.",
   "vanillarailways.coupler.blocked": "These trains cannot be coupled here",
-  "vanillarailways.train.assembly_blocked": "This train cannot be built here"
+  "vanillarailways.train.assembly_blocked": "This train cannot be built here",
+  "book.vanillarailways.railway_handbook.recipe.signal_sign": "Block Signal",
+  "book.vanillarailways.railway_handbook.recipe.path_signal": "Path Signal",
+  "book.vanillarailways.railway_handbook.recipe.oneway_path_signal": "One-Way Path Signal",
+  "book.vanillarailways.railway_handbook.recipe.entry_signal": "Entry Pre-Signal",
+  "book.vanillarailways.railway_handbook.recipe.exit_signal": "Exit Pre-Signal",
+  "book.vanillarailways.railway_handbook.recipe.combo_signal": "Combo Pre-Signal",
+  "book.vanillarailways.railway_handbook.recipe.junction_sign": "Junction Sign",
+  "book.vanillarailways.railway_handbook.recipe.station_sign": "Station Sign"
 }

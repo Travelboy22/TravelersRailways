@@ -18,11 +18,13 @@
     },
     {
       "type": "patchouli:crafting",
-      "recipe": "vanillarailways:path_signal"
+      "recipe": "vanillarailways:path_signal",
+      "title": "book.vanillarailways.railway_handbook.recipe.path_signal"
     },
     {
       "type": "patchouli:crafting",
-      "recipe": "vanillarailways:oneway_path_signal"
+      "recipe": "vanillarailways:oneway_path_signal",
+      "title": "book.vanillarailways.railway_handbook.recipe.oneway_path_signal"
     }
   ],
   "advancement": "vanillarailways:tutorials/signals/signal_built"

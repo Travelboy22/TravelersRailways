@@ -18,15 +18,18 @@
     },
     {
       "type": "patchouli:crafting",
-      "recipe": "vanillarailways:entry_signal"
+      "recipe": "vanillarailways:entry_signal",
+      "title": "book.vanillarailways.railway_handbook.recipe.entry_signal"
     },
     {
       "type": "patchouli:crafting",
-      "recipe": "vanillarailways:exit_signal"
+      "recipe": "vanillarailways:exit_signal",
+      "title": "book.vanillarailways.railway_handbook.recipe.exit_signal"
     },
     {
       "type": "patchouli:crafting",
-      "recipe": "vanillarailways:combo_signal"
+      "recipe": "vanillarailways:combo_signal",
+      "title": "book.vanillarailways.railway_handbook.recipe.combo_signal"
     }
   ],
   "advancement": "vanillarailways:tutorials/signals/signal_built"
