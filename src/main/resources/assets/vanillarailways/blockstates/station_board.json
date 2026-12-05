@@ -46,6 +46,15 @@
   },
   {
    "when": {
+    "facing": "south",
+    "down": "false"
+   },
+   "apply": {
+    "model": "vanillarailways:block/station_board_tray"
+   }
+  },
+  {
+   "when": {
     "facing": "west"
    },
    "apply": {
@@ -94,6 +103,17 @@
    },
    "apply": {
     "model": "vanillarailways:block/station_board_right",
+    "y": 90,
+    "uvlock": false
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "down": "false"
+   },
+   "apply": {
+    "model": "vanillarailways:block/station_board_tray",
     "y": 90,
     "uvlock": false
    }
@@ -154,6 +174,17 @@
   },
   {
    "when": {
+    "facing": "north",
+    "down": "false"
+   },
+   "apply": {
+    "model": "vanillarailways:block/station_board_tray",
+    "y": 180,
+    "uvlock": false
+   }
+  },
+  {
+   "when": {
     "facing": "east"
    },
    "apply": {
@@ -202,6 +233,17 @@
    },
    "apply": {
     "model": "vanillarailways:block/station_board_right",
+    "y": 270,
+    "uvlock": false
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "down": "false"
+   },
+   "apply": {
+    "model": "vanillarailways:block/station_board_tray",
     "y": 270,
     "uvlock": false
    }

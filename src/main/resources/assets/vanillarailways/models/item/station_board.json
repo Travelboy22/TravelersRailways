@@ -3,7 +3,9 @@
  "textures": {
   "board": "vanillarailways:block/station_board",
   "frame": "minecraft:block/dark_oak_planks",
-  "particle": "minecraft:block/dark_oak_planks"
+  "particle": "minecraft:block/dark_oak_planks",
+  "chalk": "minecraft:block/white_concrete",
+  "written": "vanillarailways:item/station_board_written"
  },
  "elements": [
   {
@@ -28,7 +30,7 @@
      ]
     },
     "south": {
-     "texture": "#board",
+     "texture": "#written",
      "uv": [
       0,
       0,
@@ -345,16 +347,165 @@
      ]
     }
    }
+  },
+  {
+   "from": [
+    1,
+    0,
+    2.2
+   ],
+   "to": [
+    15,
+    1.2,
+    3.8
+   ],
+   "faces": {
+    "north": {
+     "texture": "#frame",
+     "uv": [
+      1,
+      14.8,
+      15,
+      16
+     ]
+    },
+    "south": {
+     "texture": "#frame",
+     "uv": [
+      1,
+      14.8,
+      15,
+      16
+     ]
+    },
+    "east": {
+     "texture": "#frame",
+     "uv": [
+      12.2,
+      14.8,
+      13.8,
+      16
+     ]
+    },
+    "west": {
+     "texture": "#frame",
+     "uv": [
+      2.2,
+      14.8,
+      3.8,
+      16
+     ]
+    },
+    "up": {
+     "texture": "#frame",
+     "uv": [
+      1,
+      2.2,
+      15,
+      3.8
+     ]
+    },
+    "down": {
+     "texture": "#frame",
+     "uv": [
+      1,
+      12.2,
+      15,
+      13.8
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    3,
+    1.2,
+    2.6
+   ],
+   "to": [
+    5.5,
+    1.8,
+    3.2
+   ],
+   "faces": {
+    "north": {
+     "texture": "#chalk",
+     "uv": [
+      10.5,
+      14.2,
+      13,
+      14.8
+     ]
+    },
+    "south": {
+     "texture": "#chalk",
+     "uv": [
+      3,
+      14.2,
+      5.5,
+      14.8
+     ]
+    },
+    "east": {
+     "texture": "#chalk",
+     "uv": [
+      12.8,
+      14.2,
+      13.4,
+      14.8
+     ]
+    },
+    "west": {
+     "texture": "#chalk",
+     "uv": [
+      2.6,
+      14.2,
+      3.2,
+      14.8
+     ]
+    },
+    "up": {
+     "texture": "#chalk",
+     "uv": [
+      3,
+      2.6,
+      5.5,
+      3.2
+     ]
+    },
+    "down": {
+     "texture": "#chalk",
+     "uv": [
+      3,
+      12.8,
+      5.5,
+      13.4
+     ]
+    }
+   }
   }
  ],
+ "gui_light": "front",
  "display": {
   "gui": {
    "rotation": [
     0,
-    180,
+    0,
     0
    ],
    "translation": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    0.9,
+    0.9,
+    0.9
+   ]
+  },
+  "fixed": {
+   "rotation": [
     0,
     0,
     0
@@ -365,16 +516,89 @@
     0.8
    ]
   },
-  "fixed": {
+  "ground": {
    "rotation": [
     0,
-    180,
+    0,
+    0
+   ],
+   "translation": [
+    0,
+    3,
     0
    ],
    "scale": [
-    0.8,
-    0.8,
-    0.8
+    0.4,
+    0.4,
+    0.4
+   ]
+  },
+  "firstperson_righthand": {
+   "rotation": [
+    0,
+    -25,
+    0
+   ],
+   "translation": [
+    0,
+    2,
+    0
+   ],
+   "scale": [
+    0.55,
+    0.55,
+    0.55
+   ]
+  },
+  "firstperson_lefthand": {
+   "rotation": [
+    0,
+    25,
+    0
+   ],
+   "translation": [
+    0,
+    2,
+    0
+   ],
+   "scale": [
+    0.55,
+    0.55,
+    0.55
+   ]
+  },
+  "thirdperson_righthand": {
+   "rotation": [
+    10,
+    0,
+    0
+   ],
+   "translation": [
+    0,
+    2.5,
+    1
+   ],
+   "scale": [
+    0.45,
+    0.45,
+    0.45
+   ]
+  },
+  "thirdperson_lefthand": {
+   "rotation": [
+    10,
+    0,
+    0
+   ],
+   "translation": [
+    0,
+    2.5,
+    1
+   ],
+   "scale": [
+    0.45,
+    0.45,
+    0.45
    ]
   }
  }
