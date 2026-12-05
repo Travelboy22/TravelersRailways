@@ -54,6 +54,7 @@ public class TrainCar extends AbstractMinecart implements Container {
     private static final EntityDataAccessor<Float> DATA_BASE_YAW = SynchedEntityData.defineId(TrainCar.class, EntityDataSerializers.FLOAT);
     private static final EntityDataAccessor<Float> DATA_GAP = SynchedEntityData.defineId(TrainCar.class, EntityDataSerializers.FLOAT);
     private static final EntityDataAccessor<Boolean> DATA_LIT = SynchedEntityData.defineId(TrainCar.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Integer> DATA_STYLE = SynchedEntityData.defineId(TrainCar.class, EntityDataSerializers.INT);
 
     @Nullable UUID trainId;
     UUID vehicleId = UUID.randomUUID();
@@ -97,9 +98,25 @@ public class TrainCar extends AbstractMinecart implements Container {
         builder.define(DATA_BASE_YAW, 0f);
         builder.define(DATA_GAP, 0f);
         builder.define(DATA_LIT, false);
+        builder.define(DATA_STYLE, 0);
     }
 
     // ------------------------------------------------------------------ data
+
+    /** How this car looks (see {@link StockStyle}). */
+    public int style() {
+        return entityData.get(DATA_STYLE);
+    }
+
+    public void setStyle(int style) {
+        entityData.set(DATA_STYLE, style);
+    }
+
+    /** The item this car's vehicle drops when picked up, keeping its look. */
+    public ItemStack vehicleItem() {
+        StockKind kind = part().kind();
+        return kind == null ? new ItemStack(StockRegistry.TRAIN_FRAME.get()) : StockStyle.set(new ItemStack(kind.item()), style());
+    }
 
     public CarPart part() {
         return CarPart.byId(entityData.get(DATA_PART));
@@ -274,7 +291,7 @@ public class TrainCar extends AbstractMinecart implements Container {
 
     @Override
     public ItemStack getPickResult() {
-        return new ItemStack(getDropItem());
+        return vehicleItem();
     }
 
     @Override
@@ -527,6 +544,7 @@ public class TrainCar extends AbstractMinecart implements Container {
         tag.putInt("Burn", burn);
         tag.putInt("BurnMax", burnMax);
         tag.putBoolean("Flipped", flipped);
+        if (style() != 0) tag.putInt("Style", style());
     }
 
     @Override
@@ -550,5 +568,6 @@ public class TrainCar extends AbstractMinecart implements Container {
         burn = tag.getInt("Burn");
         burnMax = tag.getInt("BurnMax");
         flipped = tag.getBoolean("Flipped");
+        entityData.set(DATA_STYLE, tag.getInt("Style"));
     }
 }

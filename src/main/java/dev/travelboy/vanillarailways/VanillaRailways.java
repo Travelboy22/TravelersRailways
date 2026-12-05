@@ -68,6 +68,9 @@ public class VanillaRailways {
         NeoForge.EVENT_BUS.addListener(dev.travelboy.vanillarailways.curve.CurveRiding::onEntityTick);
         NeoForge.EVENT_BUS.addListener(dev.travelboy.vanillarailways.curve.CurvePlacement::onRightClickBlock);
         NeoForge.EVENT_BUS.addListener(dev.travelboy.vanillarailways.curve.CurvePlacement::onRightClickItem);
+        NeoForge.EVENT_BUS.addListener(dev.travelboy.vanillarailways.curve.CurvePlacement::onLeftClickBlock);
+        if (net.neoforged.fml.loading.FMLEnvironment.dist.isClient())
+            NeoForge.EVENT_BUS.addListener(dev.travelboy.vanillarailways.curve.CurvePlacement::onLeftClickEmpty);
         NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.RegisterCommandsEvent e) ->
             dev.travelboy.vanillarailways.command.RailCommands.register(e.getDispatcher()));
         NeoForge.EVENT_BUS.addListener((ServerStoppedEvent e) -> {

@@ -66,13 +66,16 @@ travels, and the locomotive's connecting rods move with its driving wheels. The 
 and curve works with it; every car behind it is placed exactly on the path the leader travelled. Cars cannot drift
 apart, bunch up or derail on corners.
 
-- **Steam Locomotive** (two cars: boiler and cab), with a copper boiler framed with iron. Recipe: a blast furnace
+- **Steam Locomotive** (two cars: boiler and cab), with a copper boiler framed with iron. Craft it with an exposed,
+  weathered or oxidized copper block for a boiler of that copper. Recipe: a blast furnace
   between two copper blocks, iron bars for the chimney, iron ingots and a minecart. Burns any furnace fuel from its firebox (sneak-use the cab) and from
   **Coal Tenders** in the train, which hoppers can fill. Without fuel it coasts to a stop.
   Extra locomotive fuels (for example from mods whose fuel doesn't burn in a vanilla furnace) come from data files
   `data/<namespace>/locomotive_fuels/*.json` (`{"values": [{"item": "...", "burn_time": 1200}, {"tag": "...", "burn_time": 1600}]}`)
   and from the item tag `vanillarailways:locomotive_fuels` (1600 ticks). TerraFirmaCraft's coals are included.
-- **Cargo Wagon**: 27 slots, loaded and unloaded by hoppers. Counts as cargo for station conditions and comparators.
+- **Passenger Coach** looks: craft it with a dye for cushions of that colour, with planks for panels of that wood,
+  or with shears for bare wooden benches (the shears stay). Vehicles keep their look when picked up.
+- **Cargo Wagon** (with a barrel standing in it): 27 slots, loaded and unloaded by hoppers. Counts as cargo for station conditions and comparators.
 - **Passenger Coach**: one seat.
 - **Coupler**: use on a car, then on a car of another train, to couple them (ends at most two rails apart). Sneak-use to
   uncouple. Stock placed right next to the end of another train couples by itself.
@@ -117,7 +120,7 @@ modpacks can change.
 Build track like Create: hold rails (powered rails, or any rail type a modpack adds) and right-click the end of a track, then aim where the track
 should arrive. A preview follows your crosshair, green with the length and rail cost, or red with the reason
 (too sharp, too steep, too long, blocked, not enough rails). Right-click to build; the track arrives heading the way
-you look, snapped to 8 directions (sneak flips it). Sneak + right-click the air cancels.
+you look, snapped to 8 directions (sneak flips it). Left-click (or sneak + right-click the air) cancels.
 
 - Wide curves (smallest radius 7), 45-degree diagonals, S-bends and smooth slopes up to 1 block up per 2 across that
   ease in and level out. Pieces up to 32 blocks. These limits are in the config, and every kind of rail can have

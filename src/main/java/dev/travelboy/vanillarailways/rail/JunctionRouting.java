@@ -73,6 +73,36 @@ public final class JunctionRouting {
         return shape;
     }
 
+    /**
+     * The exit a train arriving through {@code entered} will most likely take, without changing anything: used by
+     * trains looking ahead for signals and stations beyond a junction. Null if the junction has no other exit.
+     */
+    @Nullable
+    public static Direction predictExit(ServerLevel level, BlockPos pos, BlockState state, AbstractMinecart cart, UUID train,
+                                        Direction entered, @Nullable ScheduleEntry entry) {
+        List<Direction> sides = RailGeometry.connectedSides(level, pos);
+        List<Direction> exits = new ArrayList<>(sides);
+        exits.remove(entered);
+        if (exits.isEmpty()) return null;
+        if (cart instanceof dev.travelboy.vanillarailways.stock.TrainCar car && car.train() != null && car.train().manual()) {
+            Direction moving = entered.getOpposite();
+            Direction want = switch (car.train().steer()) {
+                case LEFT -> moving.getCounterClockWise();
+                case RIGHT -> moving.getClockWise();
+                default -> moving;
+            };
+            return exits.contains(want) ? want : exits.contains(moving) ? moving : exits.get(0);
+        }
+        RailNetwork net = RailNetwork.get(level);
+        Direction remembered = net.peekTrainDecision(train, pos, entered, level.getGameTime());
+        if (remembered != null && exits.contains(remembered)) return remembered;
+        if (entry != null && !entry.station().isEmpty()) {
+            Direction d = chooseByCost(level, net, pos, entered, entry.station(), exits, train);
+            if (d != null) return d;
+        }
+        return defaultExit(state, entered, exits);
+    }
+
     /** How much longer (in blocks) a free alternative may be before a train waits for the shortest way instead. */
     private static final int FREE_DETOUR = 48;
 

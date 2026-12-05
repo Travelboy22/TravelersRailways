@@ -59,7 +59,7 @@
   "vanillarailways.curve.bad_dir": "Directions are n, ne, e, se, s, sw, w, nw",
   "vanillarailways.curve.failed": "The curve could not be built",
   "vanillarailways.curve.built": "Built a curve of %s blocks (%s rails)",
-  "vanillarailways.curve.started": "Curve start set: right-click where the track should go (sneak + right-click the air to cancel)",
+  "vanillarailways.curve.started": "Curve start set: right-click where the track should go (left-click to cancel)",
   "vanillarailways.curve.cancelled": "Curve cancelled",
   "vanillarailways.curve.no_target": "Point at the block where the track should go",
   "vanillarailways.curve.bad_target": "Can't join the track there",
@@ -250,7 +250,7 @@
   "book.vanillarailways.railway_handbook.category.curves": "Curves and Slopes",
   "book.vanillarailways.railway_handbook.category.curves.desc": "Track that bends and climbs, laid the way Create does it.",
   "book.vanillarailways.railway_handbook.entry.curves.curves.p1": "Hold rails and right-click the open end of a straight line of track. Then aim where the track should arrive: a wireframe shows exactly where the curve will go. It is green when it can be built, with its length and rail cost, and red when it cannot, with the reason, such as the smallest radius that rail allows.",
-  "book.vanillarailways.railway_handbook.entry.curves.curves.p2": "Right-click to build it. The track arrives facing the way you look, in one of eight directions; sneak to flip it. Sneak and right-click the air to cancel.",
+  "book.vanillarailways.railway_handbook.entry.curves.curves.p2": "Right-click to build it. The track arrives facing the way you look, in one of eight directions; sneak to flip it. Left-click to cancel, or sneak and right-click the air.",
   "book.vanillarailways.railway_handbook.entry.curves.curves": "Laying Curves",
   "book.vanillarailways.railway_handbook.entry.curves.limits.p1": "Each kind of rail has its own limits: plain rail curves as tight as 7 blocks, while other rails may need wider curves. See $(l:curves/rail_types)Kinds of Rail$() for every rail in this game. A curve can climb at most one block for every two across and be up to 32 blocks long, unless the rail says otherwise.",
   "book.vanillarailways.railway_handbook.entry.curves.limits.p2": "A curve costs about one rail per block; breaking either end gives the rails back. Powered rails make powered curves. Some modpacks add their own rails with different speeds and limits.",
@@ -325,5 +325,14 @@
   "book.vanillarailways.railway_handbook.entry.stations.automatic.p5": "Cargo counts the cargo wagons and every chest, barrel and hopper on a train you built yourself. The locomotive firebox and coal tender do not count. A steam locomotive needs fuel to keep going; a train you built needs none.",
   "book.vanillarailways.railway_handbook.entry.stations.woods": "Signs in Every Wood",
   "book.vanillarailways.railway_handbook.entry.stations.woods.p1": "Station signs, signals and junction signs come in every wood. A station sign takes the wood of the sign you craft it from. Block signals and junction signs take the wood of their planks. The other signals keep the wood of the block signal they are made from.",
-  "book.vanillarailways.railway_handbook.entry.stations.woods.p2": "To change a sign to another wood, craft it with one plank of that wood. A sign keeps its wood when you place it and when you break it again."
+  "book.vanillarailways.railway_handbook.entry.stations.woods.p2": "To change a sign to another wood, craft it with one plank of that wood. A sign keeps its wood when you place it and when you break it again.",
+  "vanillarailways.style.copper.exposed": "Exposed copper boiler",
+  "vanillarailways.style.copper.weathered": "Weathered copper boiler",
+  "vanillarailways.style.copper.oxidized": "Oxidized copper boiler",
+  "vanillarailways.style.panels": "%s panels",
+  "vanillarailways.style.cushions": "%s cushions",
+  "vanillarailways.style.bare_benches": "Bare wooden benches",
+  "book.vanillarailways.railway_handbook.entry.trains.styles": "Liveries",
+  "book.vanillarailways.railway_handbook.entry.trains.styles.p1": "Ready-made vehicles can be given a different look in the crafting grid, one change at a time.$(br2)Craft a $(l)Steam Locomotive$() with a copper block to give it a boiler of that copper: plain, exposed, weathered or oxidized copper all work, waxed or not.",
+  "book.vanillarailways.railway_handbook.entry.trains.styles.p2": "Craft a $(l)Passenger Coach$() with:$(br2)$(li)a dye, for cushions of that colour;$(li)planks, for side panels of that wood;$(li)shears, to take the cushions off and leave bare wooden benches. The shears stay in the grid.$(br2)A vehicle keeps its look when you pick it up again."
 }

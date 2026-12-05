@@ -19,4 +19,6 @@ public final class ModRecipes {
         SERIALIZERS.register("crafting_wood_sign", WoodSignRecipe.Serializer::new);
     public static final DeferredHolder<RecipeSerializer<?>, SimpleCraftingRecipeSerializer<SignRewoodRecipe>> SIGN_REWOOD =
         SERIALIZERS.register("crafting_special_sign_rewood", () -> new SimpleCraftingRecipeSerializer<>(SignRewoodRecipe::new));
+    public static final DeferredHolder<RecipeSerializer<?>, SimpleCraftingRecipeSerializer<dev.travelboy.vanillarailways.stock.StockRestyleRecipe>> STOCK_RESTYLE =
+        SERIALIZERS.register("crafting_special_stock_restyle", () -> new SimpleCraftingRecipeSerializer<>(dev.travelboy.vanillarailways.stock.StockRestyleRecipe::new));
 }

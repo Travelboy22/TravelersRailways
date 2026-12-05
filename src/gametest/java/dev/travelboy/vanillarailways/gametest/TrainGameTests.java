@@ -349,4 +349,104 @@ public class TrainGameTests {
         h.assertTrue(Fuel.burnTime(new ItemStack(Items.STONE)) == 0, "stone is not fuel");
         h.succeed();
     }
+
+    /** A train rolls onto the middle of its station rail by itself: it is not pulled forward when it gets there. */
+    @GameTest(template = "empty24", timeoutTicks = 400)
+    public static void trainArrivesWithoutJump(GameTestHelper h) {
+        floor(h);
+        lineX(h, 1, 22, 10);
+        BlockState st = ModBlocks.STATION_RAIL.get().defaultBlockState().setValue(StationRailBlock.SHAPE, RailShape.EAST_WEST).setValue(StationRailBlock.SIGN, Direction.SOUTH);
+        h.setBlock(new BlockPos(14, 1, 10), st);
+        ((StationBlockEntity) h.getBlockEntity(new BlockPos(14, 1, 10))).setStationName("Alpha");
+        RailNetwork.get(h.getLevel()).invalidate();
+        List<TrainCar> cars = steamTrain(h, 5, 10, Direction.EAST);
+        TrainState.apply(cars.get(0), new Schedule(List.of(new ScheduleEntry("Alpha", List.of(WaitCondition.time(200)))), true));
+        StationBlockEntity be = (StationBlockEntity) h.getBlockEntity(new BlockPos(14, 1, 10));
+        double[] last = {rx(h, cars.get(0))};
+        boolean[] held = {false};
+        h.onEachTick(() -> {
+            double x = rx(h, cars.get(0));
+            double step = x - last[0];
+            last[0] = x;
+            if (be.isHolding() && !held[0]) {
+                held[0] = true;
+                h.assertTrue(step < 0.08, "the train jumped " + step + " blocks in the tick it was stopped");
+                h.assertTrue(Math.abs(x - 14.5) < 0.1, "front car should stop in the middle of the station rail, at x=" + x);
+            }
+        });
+        h.runAfterDelay(300, () -> {
+            h.assertTrue(held[0], "the train never stopped at the station");
+            h.succeed();
+        });
+    }
+
+    /** A train sees a red signal beyond a junction and is already slow when it reaches it. */
+    @GameTest(template = "empty24", timeoutTicks = 400)
+    public static void trainBrakesForSignalPastJunction(GameTestHelper h) {
+        floor(h);
+        lineX(h, 1, 22, 10);
+        lineZ(h, 10, 11, 16);
+        h.setBlock(new BlockPos(10, 1, 10), ModBlocks.JUNCTION_RAIL.get().defaultBlockState()
+            .setValue(dev.travelboy.vanillarailways.block.JunctionRailBlock.SHAPE, RailShape.EAST_WEST)
+            .setValue(dev.travelboy.vanillarailways.block.JunctionRailBlock.SIGN, Direction.NORTH));
+        BlockState sig = ModBlocks.SIGNAL_RAIL.get().defaultBlockState().setValue(SignalRailBlock.FACING, Direction.EAST)
+            .setValue(SignalRailBlock.TYPE, SignalType.BLOCK).setValue(SignalRailBlock.SHAPE, RailShape.EAST_WEST).setValue(SignalRailBlock.SIGN, Direction.SOUTH);
+        h.setBlock(new BlockPos(13, 1, 10), sig);
+        RailNetwork.get(h.getLevel()).invalidate();
+        stock(h, StockKind.CARGO_WAGON, 19, 10, Direction.EAST);
+        List<TrainCar> cars = steamTrain(h, 3, 10, Direction.EAST);
+        TrainState.apply(cars.get(0), schedule("Nowhere", 1));
+        train(cars.get(0)).setSpeed(0.4); // already running at full speed
+        double[] fastest = {0};
+        h.onEachTick(() -> {
+            double x = rx(h, cars.get(0));
+            if (x > 12.4 && x < 13.3) fastest[0] = Math.max(fastest[0], train(cars.get(0)).speed());
+        });
+        h.runAfterDelay(300, () -> {
+            double x = rx(h, cars.get(0));
+            h.assertTrue(Math.abs(x - 13.5) < 0.1, "the train should wait in the middle of the signal rail, front at x=" + x);
+            h.assertTrue(fastest[0] < 0.13, "the train should already be slow in the last block before the red signal, was " + fastest[0]);
+            h.succeed();
+        });
+    }
+
+    /** Restyled vehicles keep their look when placed, and give it back when picked up. */
+    @GameTest(template = "empty24", timeoutTicks = 40)
+    public static void styledVehicleKeepsItsLook(GameTestHelper h) {
+        floor(h);
+        lineX(h, 1, 22, 10);
+        ServerLevel level = h.getLevel();
+        var input = net.minecraft.world.item.crafting.CraftingInput.of(2, 1,
+            List.of(new ItemStack(StockRegistry.STEAM_LOCOMOTIVE.get()), new ItemStack(Items.WAXED_OXIDIZED_COPPER)));
+        ItemStack loco = level.getRecipeManager().getRecipeFor(net.minecraft.world.item.crafting.RecipeType.CRAFTING, input, level)
+            .map(r -> r.value().assemble(input, level.registryAccess())).orElse(ItemStack.EMPTY);
+        h.assertTrue(loco.is(StockRegistry.STEAM_LOCOMOTIVE.get()) && StockStyle.copper(StockStyle.get(loco)) == 3,
+            "locomotive + waxed oxidized copper should give an oxidized locomotive, got " + loco);
+        var coachIn = net.minecraft.world.item.crafting.CraftingInput.of(2, 1,
+            List.of(new ItemStack(StockRegistry.PASSENGER_COACH.get()), new ItemStack(Items.BLUE_DYE)));
+        var coachRecipe = level.getRecipeManager().getRecipeFor(net.minecraft.world.item.crafting.RecipeType.CRAFTING, coachIn, level);
+        h.assertTrue(coachRecipe.isPresent(), "coach + dye should be a recipe");
+        ItemStack coach = coachRecipe.get().value().assemble(coachIn, level.registryAccess());
+        h.assertTrue(StockStyle.cushion(StockStyle.get(coach)) == net.minecraft.world.item.DyeColor.BLUE.getId() + 1, "blue cushions expected, got " + coach);
+        var shearIn = net.minecraft.world.item.crafting.CraftingInput.of(2, 1, List.of(coach, new ItemStack(Items.SHEARS)));
+        var shearRecipe = level.getRecipeManager().getRecipeFor(net.minecraft.world.item.crafting.RecipeType.CRAFTING, shearIn, level).orElseThrow();
+        h.assertTrue(StockStyle.cushion(StockStyle.get(shearRecipe.value().assemble(shearIn, level.registryAccess()))) == StockStyle.NO_CUSHIONS,
+            "shears should take the cushions off");
+        h.assertTrue(shearRecipe.value().getRemainingItems(shearIn).stream().anyMatch(s -> s.is(Items.SHEARS)), "the shears should stay in the grid");
+
+        var player = h.makeMockPlayer(net.minecraft.world.level.GameType.SURVIVAL);
+        player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, loco);
+        BlockPos abs = h.absolutePos(new BlockPos(8, 1, 10));
+        player.setYRot(-90);
+        loco.getItem().useOn(new net.minecraft.world.item.context.UseOnContext(player, net.minecraft.world.InteractionHand.MAIN_HAND,
+            new net.minecraft.world.phys.BlockHitResult(net.minecraft.world.phys.Vec3.atCenterOf(abs), Direction.UP, abs, false)));
+        List<TrainCar> placed = level.getEntitiesOfClass(TrainCar.class, new net.minecraft.world.phys.AABB(abs).inflate(3));
+        h.assertTrue(placed.size() == 2, "the locomotive should be placed as two cars, found " + placed.size());
+        for (TrainCar c : placed) h.assertTrue(StockStyle.copper(c.style()) == 3, "placed car lost its look: " + c.style());
+        ItemStack back = placed.get(0).vehicleItem();
+        h.assertTrue(back.is(StockRegistry.STEAM_LOCOMOTIVE.get()) && StockStyle.copper(StockStyle.get(back)) == 3, "picked-up item lost its look: " + back);
+        h.assertTrue(ItemStack.isSameItemSameComponents(StockStyle.set(new ItemStack(StockRegistry.PASSENGER_COACH.get()), 0),
+            new ItemStack(StockRegistry.PASSENGER_COACH.get())), "the standard look should be stored as nothing");
+        h.succeed();
+    }
 }

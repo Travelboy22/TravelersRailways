@@ -24,4 +24,8 @@ public final class ModDataComponents {
     /** Start of a curve being placed with rails in hand: {pos, dir}. Removed once the curve is built or cancelled. */
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<CompoundTag>> CURVE_START = COMPONENTS.registerComponentType("curve_start",
         b -> b.persistent(CompoundTag.CODEC).networkSynchronized(ByteBufCodecs.COMPOUND_TAG));
+
+    /** How a ready-made vehicle looks (see StockStyle); absent: the standard look. */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Integer>> STOCK_STYLE = COMPONENTS.registerComponentType("stock_style",
+        b -> b.persistent(com.mojang.serialization.Codec.INT).networkSynchronized(ByteBufCodecs.VAR_INT));
 }

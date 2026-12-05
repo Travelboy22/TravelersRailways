@@ -46,11 +46,21 @@ public final class ModNetwork {
         @Override public Type<PlaceCurve> type() { return TYPE; }
     }
 
+    /** Left-click in the air while laying a curve: forget the chosen start. */
+    public record CancelCurve() implements CustomPacketPayload {
+        public static final Type<CancelCurve> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath(VanillaRailways.MODID, "cancel_curve"));
+        public static final StreamCodec<ByteBuf, CancelCurve> CODEC = StreamCodec.unit(new CancelCurve());
+
+        @Override public Type<CancelCurve> type() { return TYPE; }
+    }
+
     public static void register(RegisterPayloadHandlersEvent event) {
         var reg = event.registrar("1");
         reg.playToServer(RenameStation.TYPE, RenameStation.CODEC, ModNetwork::handleRename);
         reg.playToServer(SaveSchedule.TYPE, SaveSchedule.CODEC, ModNetwork::handleSave);
         reg.playToServer(PlaceCurve.TYPE, PlaceCurve.CODEC, ModNetwork::handlePlaceCurve);
+        reg.playToServer(CancelCurve.TYPE, CancelCurve.CODEC, (msg, ctx) -> ctx.enqueueWork(() ->
+            dev.travelboy.vanillarailways.curve.CurvePlacement.cancel(ctx.player(), ctx.player().getMainHandItem())));
     }
 
     private static void handleRename(RenameStation msg, IPayloadContext ctx) {

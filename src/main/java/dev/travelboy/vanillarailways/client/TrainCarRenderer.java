@@ -4,6 +4,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import dev.travelboy.vanillarailways.VanillaRailways;
 import dev.travelboy.vanillarailways.stock.CarPart;
+import dev.travelboy.vanillarailways.stock.StockStyle;
 import dev.travelboy.vanillarailways.stock.TrainCar;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.LightTexture;
@@ -40,6 +41,11 @@ public class TrainCarRenderer extends EntityRenderer<TrainCar> {
     private static final ModelResourceLocation ROD = model("rod");
     private static final ModelResourceLocation CYLINDER = model("cylinder");
     private static final ModelResourceLocation FIRE_GLOW = model("fire_glow");
+    private static final ModelResourceLocation BENCHES = model("coach_benches");
+    private static final ModelResourceLocation CUSHIONS = model("coach_cushions");
+    /** Locomotive halves by copper stage, and coach bodies by panel wood (index 0: the standard look). */
+    private static final ModelResourceLocation[] LOCO_FRONTS = new ModelResourceLocation[4], LOCO_CABS = new ModelResourceLocation[4];
+    private static final ModelResourceLocation[] COACHES = new ModelResourceLocation[dev.travelboy.vanillarailways.block.SignWood.values().length + 1];
 
     /** A pair of wheels (one each side): centre along the car and above the rail, diameter, in pixels. */
     private record Wheel(ModelResourceLocation model, float x, float y, float d, float z) {}
@@ -49,6 +55,13 @@ public class TrainCarRenderer extends EntityRenderer<TrainCar> {
 
     static {
         for (CarPart p : CarPart.values()) if (p != CarPart.FRAME) MODELS.put(p, model(p.model));
+        for (int i = 0; i < 4; i++) {
+            String st = StockStyle.STAGES[i].isEmpty() ? "" : "_" + StockStyle.STAGES[i];
+            LOCO_FRONTS[i] = model(CarPart.LOCO_FRONT.model + st);
+            LOCO_CABS[i] = model(CarPart.LOCO_CAB.model + st);
+        }
+        COACHES[0] = model(CarPart.COACH.model);
+        for (var w : dev.travelboy.vanillarailways.block.SignWood.values()) COACHES[w.ordinal() + 1] = model(CarPart.COACH.model + "_" + w.getSerializedName());
         WHEELS.put(CarPart.FRAME, List.of(new Wheel(WHEEL_SMALL, 4, 3, 6, SIDE_Z), new Wheel(WHEEL_SMALL, 12, 3, 6, SIDE_Z)));
         WHEELS.put(CarPart.LOCO_FRONT, List.of(new Wheel(WHEEL_LARGE, 7.5f, 7, 14, 1.0f)));
         WHEELS.put(CarPart.LOCO_CAB, List.of(new Wheel(WHEEL_SMALL, 12, 4, 8, SIDE_Z)));
@@ -69,7 +82,10 @@ public class TrainCarRenderer extends EntityRenderer<TrainCar> {
 
     public static void registerModels(ModelEvent.RegisterAdditional event) {
         for (ModelResourceLocation m : MODELS.values()) event.register(m);
-        for (ModelResourceLocation m : List.of(CHASSIS, COUPLER, WHEEL_LARGE, WHEEL_SMALL, ROD, CYLINDER, FIRE_GLOW)) event.register(m);
+        for (ModelResourceLocation m : List.of(CHASSIS, COUPLER, WHEEL_LARGE, WHEEL_SMALL, ROD, CYLINDER, FIRE_GLOW, BENCHES, CUSHIONS)) event.register(m);
+        for (ModelResourceLocation m : LOCO_FRONTS) event.register(m);
+        for (ModelResourceLocation m : LOCO_CABS) event.register(m);
+        for (ModelResourceLocation m : COACHES) event.register(m);
     }
 
     public TrainCarRenderer(EntityRendererProvider.Context ctx) {
@@ -110,7 +126,17 @@ public class TrainCarRenderer extends EntityRenderer<TrainCar> {
             pose.translate(0, 1, 0);
             block(car.upper(), pose, buffers, light);
         } else {
-            draw(MODELS.get(part), pose, buffers, light);
+            int style = car.style();
+            switch (part) {
+                case LOCO_FRONT -> draw(LOCO_FRONTS[StockStyle.copper(style)], pose, buffers, light);
+                case LOCO_CAB -> draw(LOCO_CABS[StockStyle.copper(style)], pose, buffers, light);
+                case COACH -> {
+                    draw(COACHES[Math.min(COACHES.length - 1, StockStyle.wood(style))], pose, buffers, light);
+                    draw(BENCHES, pose, buffers, light);
+                    if (StockStyle.cushion(style) != StockStyle.NO_CUSHIONS) draw(CUSHIONS, pose, buffers, light, StockStyle.cushionColor(style));
+                }
+                default -> draw(MODELS.get(part), pose, buffers, light);
+            }
             if (part == CarPart.LOCO_FRONT) valveGear(rolled, pose, buffers, light);
             if (part == CarPart.LOCO_CAB && car.lit()) draw(FIRE_GLOW, pose, buffers, LightTexture.FULL_BRIGHT);
         }
@@ -177,9 +203,14 @@ public class TrainCarRenderer extends EntityRenderer<TrainCar> {
     }
 
     private static void draw(ModelResourceLocation id, PoseStack pose, MultiBufferSource buffers, int light) {
+        draw(id, pose, buffers, light, 0xFFFFFF);
+    }
+
+    /** Draws a model; faces with a tint index take {@code rgb}. */
+    private static void draw(ModelResourceLocation id, PoseStack pose, MultiBufferSource buffers, int light, int rgb) {
         BakedModel model = Minecraft.getInstance().getModelManager().getModel(id);
         Minecraft.getInstance().getBlockRenderer().getModelRenderer().renderModel(pose.last(), buffers.getBuffer(Sheets.cutoutBlockSheet()),
-            null, model, 1f, 1f, 1f, light, OverlayTexture.NO_OVERLAY, ModelData.EMPTY, null);
+            null, model, ((rgb >> 16) & 255) / 255f, ((rgb >> 8) & 255) / 255f, (rgb & 255) / 255f, light, OverlayTexture.NO_OVERLAY, ModelData.EMPTY, null);
     }
 
     private static void block(BlockState state, PoseStack pose, MultiBufferSource buffers, int light) {

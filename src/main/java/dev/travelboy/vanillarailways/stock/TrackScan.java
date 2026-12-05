@@ -121,7 +121,16 @@ public final class TrackScan {
                 && level.getBlockEntity(pos) instanceof SignalBlockEntity sig && sig.wouldHold(level, travel, trainId)) {
                 return new Stop(centre, true);
             }
-            if (s.getBlock() instanceof JunctionRailBlock) return null; // which way it goes is decided when the train gets there
+            if (s.getBlock() instanceof JunctionRailBlock) {
+                // which way it goes is decided when the train gets there; until then, look along the likely way
+                Direction exit = dev.travelboy.vanillarailways.rail.JunctionRouting.predictExit(level, pos, s, leader, trainId,
+                    step.enteredFrom(), entry);
+                if (exit == null) return new Stop(centre, false);
+                dist += exit.getAxis() != step.enteredFrom().getAxis() ? 0.71 : 1.0;
+                side = exit;
+                up = false;
+                continue;
+            }
             RailShape shape = RailGeometry.shapeAt(level, pos);
             if (shape == null) return new Stop(centre - 1.1, false);
             RailGeometry.Exit out = null;
