@@ -1,0 +1,20 @@
+{
+ "name": "book.vanillarailways.railway_handbook.entry.stations.board",
+ "icon": "vanillarailways:station_board",
+ "category": "vanillarailways:stations",
+ "sortnum": 4,
+ "pages": [
+  {
+   "type": "patchouli:text",
+   "text": "book.vanillarailways.railway_handbook.entry.stations.board.p1"
+  },
+  {
+   "type": "patchouli:text",
+   "text": "book.vanillarailways.railway_handbook.entry.stations.board.p2"
+  },
+  {
+   "type": "patchouli:crafting",
+   "recipe": "vanillarailways:station_board"
+  }
+ ]
+}

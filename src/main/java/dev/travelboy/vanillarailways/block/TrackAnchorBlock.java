@@ -126,4 +126,15 @@ public class TrackAnchorBlock extends BaseRailBlock implements EntityBlock {
     public RailShape getRailDirection(BlockState state, BlockGetter level, BlockPos pos, @Nullable AbstractMinecart cart) {
         return state.getValue(SHAPE);
     }
+
+    /** Middle-click on the end of a curve picks the rail it is made of. */
+    @Override
+    public net.minecraft.world.item.ItemStack getCloneItemStack(net.minecraft.world.level.LevelReader level, BlockPos pos, BlockState state) {
+        if (level.getBlockEntity(pos) instanceof TrackAnchorBlockEntity be) {
+            var conns = be.connections();
+            var type = conns.isEmpty() ? be.baseType() : conns.get(0).type();
+            return new net.minecraft.world.item.ItemStack(type.item());
+        }
+        return new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.RAIL);
+    }
 }

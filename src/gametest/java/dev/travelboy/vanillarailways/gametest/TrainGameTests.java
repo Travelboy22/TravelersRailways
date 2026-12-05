@@ -588,4 +588,45 @@ public class TrainGameTests {
             h.succeed();
         });
     }
+
+    /** A named train keeps its name when another vehicle is coupled on, and a Station Board lists it by name. */
+    @GameTest(template = "empty24", timeoutTicks = 200)
+    public static void namedTrainOnStationBoard(GameTestHelper h) {
+        floor(h);
+        lineX(h, 1, 22, 10);
+        BlockState st = ModBlocks.STATION_RAIL.get().defaultBlockState().setValue(StationRailBlock.SHAPE, RailShape.EAST_WEST).setValue(StationRailBlock.SIGN, Direction.SOUTH);
+        h.setBlock(new BlockPos(16, 1, 10), st);
+        ((StationBlockEntity) h.getBlockEntity(new BlockPos(16, 1, 10))).setStationName("Alpha");
+        RailNetwork.get(h.getLevel()).invalidate();
+        List<TrainCar> loco = stock(h, StockKind.STEAM_LOCOMOTIVE, 6, 10, Direction.EAST);
+        Train t = train(loco.get(0));
+        t.setName("Flying Scotsman");
+        stock(h, StockKind.CARGO_WAGON, 4, 10, Direction.EAST);
+        Train merged = train(loco.get(0));
+        h.assertTrue(merged.cars().size() == 3 && merged.name().equals("Flying Scotsman"), "coupling should keep the name, got '" + merged.name() + "'");
+        TrainState.apply(merged.resolve(h.getLevel()).get(0), new Schedule(List.of(new ScheduleEntry("Alpha", List.of(WaitCondition.time(400)))), true));
+        h.setBlock(new BlockPos(16, 1, 13), Blocks.STONE);
+        h.setBlock(new BlockPos(16, 2, 13), dev.travelboy.vanillarailways.board.BoardRegistry.BOARD.get().defaultBlockState()
+            .setValue(dev.travelboy.vanillarailways.board.StationBoardBlock.FACING, Direction.NORTH));
+        h.runAfterDelay(100, () -> {
+            var board = (dev.travelboy.vanillarailways.board.StationBoardBlockEntity) h.getBlockEntity(new BlockPos(16, 2, 13));
+            List<String> lines = board.lines();
+            h.assertTrue(!lines.isEmpty() && lines.get(0).equals("#Alpha"), "the board should show the nearest station, got " + lines);
+            h.assertTrue(lines.stream().anyMatch(l -> l.contains("Flying Scotsman")), "the board should list the named train, got " + lines);
+            h.succeed();
+        });
+    }
+
+    /** Middle-click on the end of a curve picks the rail it is made of. */
+    @GameTest(template = "empty24", timeoutTicks = 20)
+    public static void pickCurveEnd(GameTestHelper h) {
+        floor(h);
+        lineX(h, 2, 6, 10);
+        BlockPos a = h.absolutePos(new BlockPos(6, 1, 10)), b = h.absolutePos(new BlockPos(18, 1, 10));
+        h.assertTrue(Curves.create(h.getLevel(), a, EndDir.E, b, EndDir.W, dev.travelboy.vanillarailways.api.RailTypes.RAIL) != null, "curve failed");
+        BlockState end = h.getLevel().getBlockState(b);
+        ItemStack picked = end.getBlock().getCloneItemStack(h.getLevel(), b, end);
+        h.assertTrue(picked.is(Items.RAIL), "picking a curve end should give a rail, got " + picked);
+        h.succeed();
+    }
 }

@@ -10,6 +10,7 @@ public final class ClientSetup {
     public static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
         event.registerBlockEntityRenderer(ModBlockEntities.STATION.get(), StationSignRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.TRACK_ANCHOR.get(), CurveRenderer::new);
+        event.registerBlockEntityRenderer(dev.travelboy.vanillarailways.board.BoardRegistry.BOARD_BE.get(), StationBoardRenderer::new);
         event.registerEntityRenderer(dev.travelboy.vanillarailways.stock.StockRegistry.TRAIN_CAR.get(), TrainCarRenderer::new);
     }
 
@@ -30,5 +31,12 @@ public final class ClientSetup {
         int c = wood.color, out = 0xFF000000;
         for (int shift = 0; shift <= 16; shift += 8) out |= Math.min(255, ((c >> shift) & 0xFF) * 6 / 5) << shift;
         return out;
+    }
+
+    /** The Steam Locomotive item shows the copper of its boiler (item model overrides on this property). */
+    public static void registerItemProperties() {
+        net.minecraft.client.renderer.item.ItemProperties.register(dev.travelboy.vanillarailways.stock.StockRegistry.STEAM_LOCOMOTIVE.get(),
+            net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("vanillarailways", "copper"),
+            (stack, level, entity, seed) -> dev.travelboy.vanillarailways.stock.StockStyle.copper(dev.travelboy.vanillarailways.stock.StockStyle.get(stack)) / 4f);
     }
 }

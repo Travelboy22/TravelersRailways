@@ -336,5 +336,21 @@
   "book.vanillarailways.railway_handbook.entry.trains.styles.p1": "Ready-made vehicles can be given a different look in the crafting grid, one change at a time.$(br2)Craft a $(l)Steam Locomotive$() with a copper block to give it a boiler of that copper: plain, exposed, weathered or oxidized copper all work, waxed or not.",
   "book.vanillarailways.railway_handbook.entry.trains.styles.p2": "Craft a $(l)Passenger Coach$() with:$(br2)$(li)a dye, for wool cushions of that colour;$(li)planks, for panels, roof and posts of that wood;$(li)shears, to take the cushions off and leave bare wooden benches. The shears stay in the grid.$(br2)A vehicle keeps its look when you pick it up again.",
   "book.vanillarailways.railway_handbook.entry.trains.building.p5": "The side blocks start two blocks above the rail, so they pass over signal posts and station signs. They do not stop at walls, so leave room beside the track for wide cars. Each chest or barrel on a car keeps its own items: right-click it to open it.",
-  "book.vanillarailways.railway_handbook.entry.trains.building.p6": "Work blocks work on a train: crafting tables, anvils, smithing tables, grindstones, stonecutters, looms and cartography tables open as usual, furnaces keep cooking while the train runs, and cauldrons and composters take buckets, bottles and compost."
+  "book.vanillarailways.railway_handbook.entry.trains.building.p6": "Work blocks work on a train: crafting tables, anvils, smithing tables, grindstones, stonecutters, looms and cartography tables open as usual, furnaces keep cooking while the train runs, and cauldrons and composters take buckets, bottles and compost.",
+  "block.vanillarailways.station_board": "Station Board",
+  "vanillarailways.board.no_station": "No station nearby",
+  "vanillarailways.board.place_near": "Put the board within ten blocks of a named station.",
+  "vanillarailways.board.trains": "Trains",
+  "vanillarailways.board.stations": "Stations on this line",
+  "vanillarailways.board.no_trains": "No trains on the way",
+  "vanillarailways.board.steam_train": "Steam train",
+  "vanillarailways.board.train": "Train",
+  "vanillarailways.board.to": "to %s",
+  "vanillarailways.board.at_platform": "at the platform",
+  "vanillarailways.board.blocks_away": "%s blocks away",
+  "book.vanillarailways.railway_handbook.entry.stations.board": "Station Boards",
+  "book.vanillarailways.railway_handbook.entry.stations.board.p1": "A $(l)Station Board$() shows the name of the nearest station (within ten blocks), the trains on its line with where each is heading, and every station on the line. Trains coming to this station are listed first, in green, with how far away they are.",
+  "book.vanillarailways.railway_handbook.entry.stations.board.p2": "Boards placed next to each other and on top of each other, all facing the same way, join into one bigger board, up to three by three. A bigger board has room for more trains and stations.",
+  "vanillarailways.train.named": "The train is now called %s",
+  "book.vanillarailways.railway_handbook.entry.trains.driving.p4": "To name a train, rename a $(l)name tag$() in an anvil and use it on any car of the train. The name shows while you drive it and on $(l)Station Boards$(). Coupled trains keep the first name; a train split in two keeps its name on both parts."
 }

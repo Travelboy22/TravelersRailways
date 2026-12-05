@@ -26,6 +26,9 @@ spruce, and so do signs from versions before 1.2.
 - **Station Sign:** goes on a straight rail. Right-click the station rail to name it; the name shows on the plaque.
   A train whose next stop has this name stops on it, waits for the stop's conditions and leaves. A comparator reads
   0 with no train and 1-15 (cargo fill) while a train waits.
+- **Station Board:** a framed chalkboard that shows the nearest station (within ten blocks), the trains on its line
+  with where each is heading (trains coming to this station first, with their distance), and every station on the line.
+  Boards side by side and stacked, facing the same way, join into one board up to three by three.
 - **Junction Sign:** goes on the rail where three or four rails meet (T-junctions and crossings). For every passing
   train the rail sets itself towards the shortest route to that train's next station. Carts without a schedule go
   straight on, or turn when the junction is powered. The cars behind a locomotive always follow the way the first
@@ -85,6 +88,8 @@ apart, bunch up or derail on corners.
   makes two coupled cars. Chests, barrels and other storage keep their items (reachable on the train and by hoppers);
   stairs and slabs are seats. A built car stands on a wooden underframe with four spoked wheels. Built trains need no fuel. Sneak-use a built train with an empty hand to take it apart:
   it stops centred on its rails and turns back into blocks.
+
+**Naming.** Use a renamed name tag on any car to name the train; the name shows while driving and on Station Boards.
 
 **Driving.** Right-click the locomotive cab or the Train Controls. W drives forwards and S backwards (pressing
 against the way the train moves brakes it, then it sets off the other way); no key keeps the speed. A and D choose left or right at the next junction. Speed, fuel and the next junction are

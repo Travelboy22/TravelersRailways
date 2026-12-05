@@ -27,6 +27,7 @@ public class VanillaRailways {
     public static final Logger LOGGER = LogUtils.getLogger();
 
     public VanillaRailways(IEventBus modBus, ModContainer container) {
+        dev.travelboy.vanillarailways.board.BoardRegistry.init();
         ModBlocks.BLOCKS.register(modBus);
         ModItems.ITEMS.register(modBus);
         ModBlockEntities.BLOCK_ENTITIES.register(modBus);
@@ -43,6 +44,7 @@ public class VanillaRailways {
             modBus.addListener(dev.travelboy.vanillarailways.client.TrainCarRenderer::registerModels);
             modBus.addListener(dev.travelboy.vanillarailways.client.ClientSetup::registerItemColors);
             modBus.addListener(dev.travelboy.vanillarailways.client.ClientSetup::registerBlockColors);
+            modBus.addListener((net.neoforged.fml.event.lifecycle.FMLClientSetupEvent e) -> e.enqueueWork(dev.travelboy.vanillarailways.client.ClientSetup::registerItemProperties));
             NeoForge.EVENT_BUS.addListener(dev.travelboy.vanillarailways.client.CurvePreview::onClientTick);
             NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.client.event.ClientTickEvent.Post e) ->
                 dev.travelboy.vanillarailways.client.LittleLogisticsCurveVisuals.onClientTick());
