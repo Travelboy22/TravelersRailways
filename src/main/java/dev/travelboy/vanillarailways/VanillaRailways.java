@@ -42,10 +42,15 @@ public class VanillaRailways {
             modBus.addListener(dev.travelboy.vanillarailways.client.ClientSetup::registerRenderers);
             modBus.addListener(dev.travelboy.vanillarailways.client.TrainCarRenderer::registerModels);
             modBus.addListener(dev.travelboy.vanillarailways.client.ClientSetup::registerItemColors);
+            modBus.addListener(dev.travelboy.vanillarailways.client.ClientSetup::registerBlockColors);
             NeoForge.EVENT_BUS.addListener(dev.travelboy.vanillarailways.client.CurvePreview::onClientTick);
             NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.client.event.ClientTickEvent.Post e) ->
                 dev.travelboy.vanillarailways.client.LittleLogisticsCurveVisuals.onClientTick());
             NeoForge.EVENT_BUS.addListener(dev.travelboy.vanillarailways.client.CurvePreview::onRenderLevel);
+            NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.entity.player.ItemTooltipEvent e) -> {
+                dev.travelboy.vanillarailways.api.RailType type = dev.travelboy.vanillarailways.api.RailTypes.byItem(e.getItemStack());
+                if (type != null) e.getToolTip().addAll(Math.min(1, e.getToolTip().size()), dev.travelboy.vanillarailways.rail.RailTypeInfo.tooltip(type));
+            });
         }
 
         NeoForge.EVENT_BUS.addListener((BlockEvent.NeighborNotifyEvent e) -> {

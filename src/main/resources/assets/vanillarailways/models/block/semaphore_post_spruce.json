@@ -3,7 +3,7 @@
  "textures": {
   "post": "minecraft:block/stripped_spruce_log",
   "board": "minecraft:block/spruce_planks",
-  "iron": "vanillarailways:block/train/iron",
+  "iron": "minecraft:block/iron_block",
   "particle": "minecraft:block/stripped_spruce_log"
  },
  "elements": [

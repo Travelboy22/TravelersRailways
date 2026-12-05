@@ -3,7 +3,7 @@
  "textures": {
   "post": "minecraft:block/stripped_cherry_log",
   "board": "minecraft:block/cherry_planks",
-  "iron": "vanillarailways:block/train/iron",
+  "iron": "minecraft:block/iron_block",
   "particle": "minecraft:block/stripped_cherry_log"
  },
  "elements": [

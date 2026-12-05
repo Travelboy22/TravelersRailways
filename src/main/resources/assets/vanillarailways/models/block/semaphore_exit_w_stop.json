@@ -1,9 +1,10 @@
 {
  "render_type": "minecraft:cutout",
  "textures": {
-  "arm": "vanillarailways:block/semaphore_arm_exit",
-  "post": "vanillarailways:block/train/iron",
-  "particle": "vanillarailways:block/train/iron"
+  "arm": "vanillarailways:block/semaphore_arm_wood",
+  "mark": "vanillarailways:block/semaphore_arm_exit",
+  "post": "minecraft:block/iron_block",
+  "particle": "minecraft:block/iron_block"
  },
  "elements": [
   {
@@ -25,7 +26,8 @@
       3,
       16,
       9
-     ]
+     ],
+     "tintindex": 0
     },
     "east": {
      "texture": "#arm",
@@ -34,7 +36,8 @@
       3,
       0,
       9
-     ]
+     ],
+     "tintindex": 0
     },
     "north": {
      "texture": "#arm",
@@ -43,7 +46,8 @@
       3,
       1,
       9
-     ]
+     ],
+     "tintindex": 0
     },
     "south": {
      "texture": "#arm",
@@ -52,7 +56,8 @@
       3,
       16,
       9
-     ]
+     ],
+     "tintindex": 0
     },
     "up": {
      "texture": "#arm",
@@ -61,10 +66,80 @@
       1,
       16,
       2
-     ]
+     ],
+     "tintindex": 0
     },
     "down": {
      "texture": "#arm",
+     "uv": [
+      0,
+      1,
+      16,
+      2
+     ],
+     "tintindex": 0
+    }
+   }
+  },
+  {
+   "from": [
+    6.98,
+    10.48,
+    -5.02
+   ],
+   "to": [
+    7.52,
+    12.52,
+    1.02
+   ],
+   "faces": {
+    "west": {
+     "texture": "#mark",
+     "uv": [
+      0,
+      3,
+      16,
+      9
+     ]
+    },
+    "east": {
+     "texture": "#mark",
+     "uv": [
+      16,
+      3,
+      0,
+      9
+     ]
+    },
+    "north": {
+     "texture": "#mark",
+     "uv": [
+      0,
+      3,
+      1,
+      9
+     ]
+    },
+    "south": {
+     "texture": "#mark",
+     "uv": [
+      15,
+      3,
+      16,
+      9
+     ]
+    },
+    "up": {
+     "texture": "#mark",
+     "uv": [
+      0,
+      1,
+      16,
+      2
+     ]
+    },
+    "down": {
+     "texture": "#mark",
      "uv": [
       0,
       1,

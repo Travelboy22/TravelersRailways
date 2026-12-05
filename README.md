@@ -29,25 +29,27 @@ spruce, and so do signs from versions before 1.2.
 - **Junction Sign:** goes on the rail where three or four rails meet (T-junctions and crossings). For every passing
   train the rail sets itself towards the shortest route to that train's next station. Carts without a schedule go
   straight on, or turn when the junction is powered. The cars behind a locomotive always follow the way the first
-  car took.
+  car took. The plate on the sign shows which way the junction is set, drawn as seen from where you stand, so it
+  reads correctly from both sides.
 - **Signals** go on a straight rail and look like old semaphore signals: a post at the rail's edge with an arm
   facing the trains it stops. Arm level = stop, arm lowered = clear. Look along the track in the direction of the
   trains it should stop when you place it; right-click a one-way signal to turn it around. A section is every rail up
   to the next signals, including branches through junctions. Comparator: 15 while the signal shows stop. The six
-  types follow OpenTTD's signals (the stripe on the arm tells them apart):
-  - **Block Signal** (white stripe): a train may enter the section ahead only when no other train is in it. Add a
+  types follow OpenTTD's signals. Post and arm are the signal's wood with iron fittings; an inlaid strip of another
+  wood near the tip of the arm tells the types apart:
+  - **Block Signal** (birch strip): a train may enter the section ahead only when no other train is in it. Add a
     second one to the same rail to guard both directions.
-  - **Entry Pre-Signal** (yellow): as a block signal, and also stop while every exit signal at the far end of its
+  - **Entry Pre-Signal** (bamboo strip): as a block signal, and also stop while every exit signal at the far end of its
     section shows stop. Put it in front of a station throat so trains wait outside while all platforms are full.
-  - **Exit Pre-Signal** (green): a block signal that entry and combo signals behind it look at. Put one at the end of
+  - **Exit Pre-Signal** (cherry strip): a block signal that entry and combo signals behind it look at. Put one at the end of
     each platform.
-  - **Combo Pre-Signal** (yellow + green): an entry and an exit signal in one, for chains of pre-signals.
-  - **Path Signal** (blue): a train reserves only the path it will take, up to the next signal facing it (or a dead
+  - **Combo Pre-Signal** (bamboo + cherry strips): an entry and an exit signal in one, for chains of pre-signals.
+  - **Path Signal** (warped strip): a train reserves only the path it will take, up to the next signal facing it (or a dead
     end), so several trains can use one junction area at once as long as their paths do not cross. Reserved rails are
     given back as soon as the train has passed them. Trains may pass a path signal from behind.
-  - **One-Way Path Signal** (blue + white): a path signal that can never be passed from behind.
+  - **One-Way Path Signal** (warped strip + birch arrow): a path signal that can never be passed from behind.
 
-  Crafting: Signal (Block Signal) + yellow dye = Entry, + green dye = Exit, + both = Combo; Signal + redstone + lapis
+  Crafting: Signal (Block Signal) + yellow dye = Entry, + pink dye = Exit, + both = Combo; Signal + redstone + lapis
   = Path Signal, + an arrow = One-Way Path Signal. Using a different signal on an existing signal rail swaps its type.
   Trains are never routed backwards through a one-way signal, and with schedules they prefer a free platform when
   the nearest one is taken (within 48 rails of extra travel).
@@ -64,7 +66,8 @@ travels, and the locomotive's connecting rods move with its driving wheels. The 
 and curve works with it; every car behind it is placed exactly on the path the leader travelled. Cars cannot drift
 apart, bunch up or derail on corners.
 
-- **Steam Locomotive** (two cars: boiler and cab). Burns any furnace fuel from its firebox (sneak-use the cab) and from
+- **Steam Locomotive** (two cars: boiler and cab), with a copper boiler framed with iron. Recipe: a blast furnace
+  between two copper blocks, iron bars for the chimney, iron ingots and a minecart. Burns any furnace fuel from its firebox (sneak-use the cab) and from
   **Coal Tenders** in the train, which hoppers can fill. Without fuel it coasts to a stop.
   Extra locomotive fuels (for example from mods whose fuel doesn't burn in a vanilla furnace) come from data files
   `data/<namespace>/locomotive_fuels/*.json` (`{"values": [{"item": "...", "burn_time": 1200}, {"tag": "...", "burn_time": 1600}]}`)
@@ -100,6 +103,10 @@ station, give a train a schedule, see a junction route a train, and so on) whose
 (criterion `vanillarailways:railway`). Each task unlocks the next one in the book, and finishing a task gives a small
 reward (an advancement reward loot table under `vanillarailways:tutorials/`). The pre-signal and path signal pages
 unlock once you have built a block signal.
+
+The Kinds of Rail entry lists every rail type in the game, including types added by a modpack, with its smallest
+curve radius, steepest climb, longest piece and top speed. The same numbers show in the tooltip of every rail item.
+Trains That Run Themselves explains schedules that wait for full or empty cargo.
 
 The recipe (`vanillarailways:railway_handbook`, type `vanillarailways:crafting_shapeless_keep_catalyst`, with
 `"book"` naming the Patchouli book) and the catalyst tag `vanillarailways:guide_catalysts` are data files that

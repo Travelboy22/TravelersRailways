@@ -19,4 +19,16 @@ public final class ClientSetup {
             dev.travelboy.vanillarailways.init.ModItems.ITEMS.getEntries().stream().map(h -> h.get())
                 .filter(i -> i instanceof dev.travelboy.vanillarailways.item.RailSignItem).toArray(net.minecraft.world.level.ItemLike[]::new));
     }
+
+    /** Signal arms (tint 0) are boards of the signal's wood. The arm texture is a little darker than planks, so lighten. */
+    public static void registerBlockColors(net.neoforged.neoforge.client.event.RegisterColorHandlersEvent.Block event) {
+        event.register((state, level, pos, tint) -> tint == 0 ? armColor(state.getValue(dev.travelboy.vanillarailways.block.RailSigns.WOOD)) : -1,
+            dev.travelboy.vanillarailways.init.ModBlocks.SIGNAL_RAIL.get());
+    }
+
+    static int armColor(dev.travelboy.vanillarailways.block.SignWood wood) {
+        int c = wood.color, out = 0xFF000000;
+        for (int shift = 0; shift <= 16; shift += 8) out |= Math.min(255, ((c >> shift) & 0xFF) * 6 / 5) << shift;
+        return out;
+    }
 }

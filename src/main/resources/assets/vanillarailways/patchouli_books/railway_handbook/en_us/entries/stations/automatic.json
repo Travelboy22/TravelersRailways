@@ -1,0 +1,32 @@
+{
+  "name": "book.vanillarailways.railway_handbook.entry.stations.automatic",
+  "icon": "vanillarailways:cargo_wagon",
+  "category": "vanillarailways:stations",
+  "sortnum": 2,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "book.vanillarailways.railway_handbook.entry.stations.automatic.p1"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "book.vanillarailways.railway_handbook.entry.stations.automatic.p2"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "book.vanillarailways.railway_handbook.entry.stations.automatic.p3"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "book.vanillarailways.railway_handbook.entry.stations.automatic.p4"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "book.vanillarailways.railway_handbook.entry.stations.automatic.p5"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "vanillarailways:schedule"
+    }
+  ]
+}

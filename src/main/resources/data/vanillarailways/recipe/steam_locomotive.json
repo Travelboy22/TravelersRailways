@@ -2,16 +2,19 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "pattern": [
-    "  B",
-    "IFI",
-    "MIM"
+    "IBI",
+    "CFC",
+    "IMI"
   ],
   "key": {
+    "I": {
+      "item": "minecraft:iron_ingot"
+    },
     "B": {
       "item": "minecraft:iron_bars"
     },
-    "I": {
-      "item": "minecraft:iron_ingot"
+    "C": {
+      "item": "minecraft:copper_block"
     },
     "F": {
       "item": "minecraft:blast_furnace"
