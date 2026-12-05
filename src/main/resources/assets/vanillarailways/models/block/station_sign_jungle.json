@@ -3,7 +3,7 @@
  "textures": {
   "post": "minecraft:block/stripped_jungle_log",
   "board": "minecraft:block/jungle_planks",
-  "iron": "vanillarailways:block/train/iron",
+  "iron": "minecraft:block/iron_block",
   "plaque": "vanillarailways:block/station_plaque",
   "particle": "minecraft:block/stripped_jungle_log"
  },

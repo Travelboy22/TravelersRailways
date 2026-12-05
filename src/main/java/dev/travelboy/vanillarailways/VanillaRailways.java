@@ -60,11 +60,16 @@ public class VanillaRailways {
             modBus.addListener(dev.travelboy.vanillarailways.client.ClientSetup::registerRenderers);
             modBus.addListener(dev.travelboy.vanillarailways.client.TrainCarRenderer::registerModels);
             modBus.addListener(dev.travelboy.vanillarailways.client.ClientSetup::registerItemColors);
+            modBus.addListener(dev.travelboy.vanillarailways.client.ClientSetup::registerBlockColors);
             MinecraftForge.EVENT_BUS.addListener(dev.travelboy.vanillarailways.client.CurvePreview::onClientTick);
             MinecraftForge.EVENT_BUS.addListener((net.minecraftforge.event.TickEvent.ClientTickEvent e) -> {
                 if (e.phase == net.minecraftforge.event.TickEvent.Phase.END) dev.travelboy.vanillarailways.client.LittleLogisticsCurveVisuals.onClientTick();
             });
             MinecraftForge.EVENT_BUS.addListener(dev.travelboy.vanillarailways.client.CurvePreview::onRenderLevel);
+            MinecraftForge.EVENT_BUS.addListener((net.minecraftforge.event.entity.player.ItemTooltipEvent e) -> {
+                dev.travelboy.vanillarailways.api.RailType type = dev.travelboy.vanillarailways.api.RailTypes.byItem(e.getItemStack());
+                if (type != null) e.getToolTip().addAll(Math.min(1, e.getToolTip().size()), dev.travelboy.vanillarailways.rail.RailTypeInfo.tooltip(type));
+            });
         }
         MinecraftForge.EVENT_BUS.addListener((ServerStoppedEvent e) -> {
             RailNetwork.clearAll();

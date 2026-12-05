@@ -3,7 +3,7 @@
  "textures": {
   "post": "minecraft:block/stripped_crimson_stem",
   "board": "minecraft:block/crimson_planks",
-  "iron": "vanillarailways:block/train/iron",
+  "iron": "minecraft:block/iron_block",
   "particle": "minecraft:block/stripped_crimson_stem"
  },
  "elements": [

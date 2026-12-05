@@ -1,0 +1,24 @@
+{
+  "name": "book.vanillarailways.railway_handbook.entry.stations.woods",
+  "icon": "vanillarailways:station_sign",
+  "category": "vanillarailways:stations",
+  "sortnum": 3,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "book.vanillarailways.railway_handbook.entry.stations.woods.p1"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "book.vanillarailways.railway_handbook.entry.stations.woods.p2"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "vanillarailways:station_sign"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "vanillarailways:signal_sign"
+    }
+  ]
+}

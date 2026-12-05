@@ -480,6 +480,240 @@
     "model": "vanillarailways:block/junction_sign_warped",
     "y": 270
    }
+  },
+  {
+   "when": {
+    "sign": "north",
+    "shape": "north_south"
+   },
+   "apply": {
+    "model": "vanillarailways:block/junction_face_north_south"
+   }
+  },
+  {
+   "when": {
+    "sign": "north",
+    "shape": "east_west"
+   },
+   "apply": {
+    "model": "vanillarailways:block/junction_face_east_west"
+   }
+  },
+  {
+   "when": {
+    "sign": "north",
+    "shape": "north_east"
+   },
+   "apply": {
+    "model": "vanillarailways:block/junction_face_north_east"
+   }
+  },
+  {
+   "when": {
+    "sign": "north",
+    "shape": "north_west"
+   },
+   "apply": {
+    "model": "vanillarailways:block/junction_face_north_west"
+   }
+  },
+  {
+   "when": {
+    "sign": "north",
+    "shape": "south_east"
+   },
+   "apply": {
+    "model": "vanillarailways:block/junction_face_south_east"
+   }
+  },
+  {
+   "when": {
+    "sign": "north",
+    "shape": "south_west"
+   },
+   "apply": {
+    "model": "vanillarailways:block/junction_face_south_west"
+   }
+  },
+  {
+   "when": {
+    "sign": "east",
+    "shape": "north_south"
+   },
+   "apply": {
+    "model": "vanillarailways:block/junction_face_east_west",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "sign": "east",
+    "shape": "east_west"
+   },
+   "apply": {
+    "model": "vanillarailways:block/junction_face_north_south",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "sign": "east",
+    "shape": "north_east"
+   },
+   "apply": {
+    "model": "vanillarailways:block/junction_face_north_west",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "sign": "east",
+    "shape": "north_west"
+   },
+   "apply": {
+    "model": "vanillarailways:block/junction_face_south_west",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "sign": "east",
+    "shape": "south_east"
+   },
+   "apply": {
+    "model": "vanillarailways:block/junction_face_north_east",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "sign": "east",
+    "shape": "south_west"
+   },
+   "apply": {
+    "model": "vanillarailways:block/junction_face_south_east",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "sign": "south",
+    "shape": "north_south"
+   },
+   "apply": {
+    "model": "vanillarailways:block/junction_face_north_south",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "sign": "south",
+    "shape": "east_west"
+   },
+   "apply": {
+    "model": "vanillarailways:block/junction_face_east_west",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "sign": "south",
+    "shape": "north_east"
+   },
+   "apply": {
+    "model": "vanillarailways:block/junction_face_south_west",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "sign": "south",
+    "shape": "north_west"
+   },
+   "apply": {
+    "model": "vanillarailways:block/junction_face_south_east",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "sign": "south",
+    "shape": "south_east"
+   },
+   "apply": {
+    "model": "vanillarailways:block/junction_face_north_west",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "sign": "south",
+    "shape": "south_west"
+   },
+   "apply": {
+    "model": "vanillarailways:block/junction_face_north_east",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "sign": "west",
+    "shape": "north_south"
+   },
+   "apply": {
+    "model": "vanillarailways:block/junction_face_east_west",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "sign": "west",
+    "shape": "east_west"
+   },
+   "apply": {
+    "model": "vanillarailways:block/junction_face_north_south",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "sign": "west",
+    "shape": "north_east"
+   },
+   "apply": {
+    "model": "vanillarailways:block/junction_face_south_east",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "sign": "west",
+    "shape": "north_west"
+   },
+   "apply": {
+    "model": "vanillarailways:block/junction_face_north_east",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "sign": "west",
+    "shape": "south_east"
+   },
+   "apply": {
+    "model": "vanillarailways:block/junction_face_south_west",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "sign": "west",
+    "shape": "south_west"
+   },
+   "apply": {
+    "model": "vanillarailways:block/junction_face_north_west",
+    "y": 270
+   }
   }
  ]
 }

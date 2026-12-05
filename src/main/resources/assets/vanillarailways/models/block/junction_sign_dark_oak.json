@@ -3,8 +3,7 @@
  "textures": {
   "post": "minecraft:block/stripped_dark_oak_log",
   "board": "minecraft:block/dark_oak_planks",
-  "iron": "vanillarailways:block/train/iron",
-  "plate": "vanillarailways:block/junction_plate",
+  "iron": "minecraft:block/iron_block",
   "particle": "minecraft:block/stripped_dark_oak_log"
  },
  "elements": [
@@ -157,21 +156,21 @@
    ],
    "faces": {
     "north": {
-     "texture": "#plate",
+     "texture": "#iron",
      "uv": [
-      0,
-      0,
-      16,
-      16
+      5.5,
+      6,
+      10.5,
+      10
      ]
     },
     "south": {
-     "texture": "#plate",
+     "texture": "#iron",
      "uv": [
-      0,
-      0,
-      16,
-      16
+      5.5,
+      6,
+      10.5,
+      10
      ]
     },
     "east": {
