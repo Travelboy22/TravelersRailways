@@ -1,6 +1,7 @@
 package dev.travelboy.vanillarailways.stock;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.NonNullList;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.Registries;
@@ -38,17 +39,25 @@ import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.List;
 import java.util.UUID;
 
 /**
- * One car of a Vanilla Railways train: one block of train length, one block wide and up to two blocks high.
+ * One car of a Vanilla Railways train: one block of train length. A ready-made car is one block wide and up to two
+ * high; a built car carries up to seven blocks in a T: one on the frame, then two rows of three above it.
  * The leading car of a train moves with ordinary minecart rail physics (so every station, signal, junction and curve
  * of the mod works with it); the other cars are placed on the leader's path by {@link Train}.
  */
 public class TrainCar extends AbstractMinecart implements Container {
     private static final EntityDataAccessor<Integer> DATA_PART = SynchedEntityData.defineId(TrainCar.class, EntityDataSerializers.INT);
-    private static final EntityDataAccessor<BlockState> DATA_LOWER = SynchedEntityData.defineId(TrainCar.class, EntityDataSerializers.BLOCK_STATE);
-    private static final EntityDataAccessor<BlockState> DATA_UPPER = SynchedEntityData.defineId(TrainCar.class, EntityDataSerializers.BLOCK_STATE);
+    /** The blocks of a built car, see {@link #SLOT_LATERAL} and {@link #SLOT_HEIGHT}. */
+    @SuppressWarnings("unchecked")
+    private static final EntityDataAccessor<BlockState>[] DATA_BLOCKS = new EntityDataAccessor[7];
+    static {
+        for (int i = 0; i < 7; i++) DATA_BLOCKS[i] = SynchedEntityData.defineId(TrainCar.class, EntityDataSerializers.BLOCK_STATE);
+    }
+    /** The right-hand side of a built car when it was assembled (2D direction index); its side blocks sit along it. */
+    private static final EntityDataAccessor<Integer> DATA_SIDE = SynchedEntityData.defineId(TrainCar.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Float> DATA_YAW = SynchedEntityData.defineId(TrainCar.class, EntityDataSerializers.FLOAT);
     private static final EntityDataAccessor<Float> DATA_PITCH = SynchedEntityData.defineId(TrainCar.class, EntityDataSerializers.FLOAT);
     private static final EntityDataAccessor<Float> DATA_BASE_YAW = SynchedEntityData.defineId(TrainCar.class, EntityDataSerializers.FLOAT);
@@ -59,10 +68,18 @@ public class TrainCar extends AbstractMinecart implements Container {
     @Nullable UUID trainId;
     UUID vehicleId = UUID.randomUUID();
     private NonNullList<ItemStack> items = NonNullList.withSize(0, ItemStack.EMPTY);
-    /** Block entity data of the lower and upper block of a built car (restored when the train is taken apart). */
-    @Nullable CompoundTag lowerData, upperData;
-    /** Which of the built car's blocks had an inventory (their items are in this car's slots while assembled). */
-    int lowerSlots, upperSlots;
+    /**
+     * Where each of a built car's seven blocks sits: 0 on the frame; 1-3 the row above it (left, middle, right);
+     * 4-6 the row above that. Lateral is in blocks to the right of the way the train faced when it was built.
+     */
+    public static final int SLOTS = 7;
+    public static final int[] SLOT_LATERAL = {0, -1, 0, 1, -1, 0, 1};
+    public static final int[] SLOT_HEIGHT = {1, 2, 2, 2, 3, 3, 3};
+    /** Block entity data of each block of a built car (restored when the train is taken apart). */
+    final CompoundTag[] blockData = new CompoundTag[SLOTS];
+    /** How many inventory slots each block had; their items are in this car's slots while assembled, each block's
+     * share rounded up to whole rows of nine. */
+    final int[] blockSlots = new int[SLOTS];
     int burn, burnMax;
     /** Faces the back of its train (a vehicle that was coupled the other way round). */
     boolean flipped;
@@ -91,8 +108,8 @@ public class TrainCar extends AbstractMinecart implements Container {
     protected void defineSynchedData() {
         super.defineSynchedData();
         entityData.define(DATA_PART, 0);
-        entityData.define(DATA_LOWER, Blocks.AIR.defaultBlockState());
-        entityData.define(DATA_UPPER, Blocks.AIR.defaultBlockState());
+        for (EntityDataAccessor<BlockState> d : DATA_BLOCKS) entityData.define(d, Blocks.AIR.defaultBlockState());
+        entityData.define(DATA_SIDE, Direction.SOUTH.get2DDataValue());
         entityData.define(DATA_YAW, 0f);
         entityData.define(DATA_PITCH, 0f);
         entityData.define(DATA_BASE_YAW, 0f);
@@ -127,26 +144,61 @@ public class TrainCar extends AbstractMinecart implements Container {
         if (part != CarPart.FRAME) items = NonNullList.withSize(part.slots, ItemStack.EMPTY);
     }
 
+    public BlockState block(int slot) {
+        return entityData.get(DATA_BLOCKS[slot]);
+    }
+
+    /** The block on the frame. */
     public BlockState lower() {
-        return entityData.get(DATA_LOWER);
+        return block(0);
     }
 
+    /** The middle block of the row above the frame. */
     public BlockState upper() {
-        return entityData.get(DATA_UPPER);
+        return block(2);
     }
 
-    void setBlocks(BlockState lower, BlockState upper) {
-        entityData.set(DATA_LOWER, lower);
-        entityData.set(DATA_UPPER, upper);
+    void setBlock(int slot, BlockState state) {
+        entityData.set(DATA_BLOCKS[slot], state);
     }
 
-    void setCargoSlots(int lowerSlots, int upperSlots, NonNullList<ItemStack> contents) {
-        this.lowerSlots = lowerSlots;
-        this.upperSlots = upperSlots;
-        int size = lowerSlots + upperSlots;
-        int rounded = size == 0 ? 0 : Math.min(54, ((size + 8) / 9) * 9);
-        items = NonNullList.withSize(rounded, ItemStack.EMPTY);
-        for (int i = 0; i < contents.size() && i < rounded; i++) items.set(i, contents.get(i));
+    /** The side the side blocks of a built car stand on (to the right, as it faced when built). */
+    public Direction side() {
+        return Direction.from2DDataValue(entityData.get(DATA_SIDE));
+    }
+
+    void setSide(Direction side) {
+        entityData.set(DATA_SIDE, side.get2DDataValue());
+    }
+
+    /** True if this built car has blocks beside or above its middle column (it is wider or taller than one block). */
+    public boolean wide() {
+        for (int i = 1; i < SLOTS; i++) if (i != 2 && !block(i).isAir()) return true;
+        return false;
+    }
+
+    static int rows(int slots) {
+        return (slots + 8) / 9 * 9;
+    }
+
+    /** First of this car's slots holding the items of block {@code slot}. */
+    public int regionStart(int slot) {
+        int start = 0;
+        for (int i = 0; i < slot; i++) start += rows(blockSlots[i]);
+        return start;
+    }
+
+    /** Sets which blocks carry inventories and their contents (one list per block, in block order). */
+    void setCargo(int[] slotsPerBlock, List<List<ItemStack>> contents) {
+        System.arraycopy(slotsPerBlock, 0, blockSlots, 0, SLOTS);
+        int size = 0;
+        for (int n : slotsPerBlock) size += rows(n);
+        items = NonNullList.withSize(size, ItemStack.EMPTY);
+        for (int b = 0; b < SLOTS; b++) {
+            int start = regionStart(b);
+            List<ItemStack> list = b < contents.size() ? contents.get(b) : List.of();
+            for (int i = 0; i < list.size() && i < blockSlots[b]; i++) items.set(start + i, list.get(i));
+        }
     }
 
     NonNullList<ItemStack> items() {
@@ -214,7 +266,9 @@ public class TrainCar extends AbstractMinecart implements Container {
     public boolean hasControls() {
         CarPart p = part();
         if (p == CarPart.LOCO_CAB) return true;
-        return p == CarPart.FRAME && (lower().getBlock() instanceof TrainControlsBlock || upper().getBlock() instanceof TrainControlsBlock);
+        if (p != CarPart.FRAME) return false;
+        for (int i = 0; i < SLOTS; i++) if (block(i).getBlock() instanceof TrainControlsBlock) return true;
+        return false;
     }
 
     /** True if this car's storage is cargo (counted by station conditions and comparators); fuel stores are not. */
@@ -394,18 +448,11 @@ public class TrainCar extends AbstractMinecart implements Container {
         if (part() != CarPart.FRAME) return InteractionResult.PASS;
         if (player.getItemInHand(hand).getItem() instanceof CouplerItem || player.isSecondaryUseActive()) return InteractionResult.PASS;
         if (level().isClientSide) return InteractionResult.SUCCESS;
-        // which of the two blocks was clicked
-        boolean upperClicked = hit.y > 1.0625 + FRAME_RAISE;
-        BlockState clicked = upperClicked ? upper() : lower();
-        int slots = upperClicked ? upperSlots : lowerSlots;
-        if (clicked.isAir()) { // clicked empty space: use the block that is there
-            upperClicked = !upperClicked;
-            clicked = upperClicked ? upper() : lower();
-            slots = upperClicked ? upperSlots : lowerSlots;
-        }
+        int slot = clickedSlot(hit);
+        BlockState clicked = block(slot);
         // only a block that is itself a storage opens one (a lantern on a barrel is not the barrel)
-        if (slots > 0 && !(clicked.getBlock() instanceof TrainControlsBlock) && seatTop(clicked) == 0) {
-            openInventory(player, clicked.getBlock().getName());
+        if (blockSlots[slot] > 0 && !(clicked.getBlock() instanceof TrainControlsBlock) && seatTop(clicked) == 0) {
+            openBlockInventory(player, slot);
             return InteractionResult.CONSUME;
         }
         ride(player);
@@ -441,8 +488,10 @@ public class TrainCar extends AbstractMinecart implements Container {
             return InteractionResult.CONSUME;
         }
         if (part == CarPart.FRAME && !items.isEmpty() && seatHeight() == 0) {
-            openInventory(player, getDisplayName());
-            return InteractionResult.CONSUME;
+            for (int i = 0; i < SLOTS; i++) if (blockSlots[i] > 0) {
+                openBlockInventory(player, i);
+                return InteractionResult.CONSUME;
+            }
         }
         return ride(player);
     }
@@ -452,6 +501,60 @@ public class TrainCar extends AbstractMinecart implements Container {
         if (isVehicle()) return InteractionResult.PASS;
         if (player.isPassenger()) return InteractionResult.PASS;
         return player.startRiding(this) ? InteractionResult.CONSUME : InteractionResult.PASS;
+    }
+
+    /**
+     * Which block of a built car a click at {@code hit} (relative to the car) is on. A click on empty space picks the
+     * nearest block that is there.
+     */
+    public int clickedSlot(Vec3 hit) {
+        double a = Math.toRadians(baseYaw() - yaw());
+        // undo the car's turn since it was built: the blocks keep the layout they were built with
+        double lx = hit.x * Math.cos(a) - hit.z * Math.sin(a);
+        double lz = hit.x * Math.sin(a) + hit.z * Math.cos(a);
+        Direction side = side();
+        double lateral = lx * side.getStepX() + lz * side.getStepZ();
+        double up = hit.y - 0.0625 - FRAME_RAISE;
+        int best = 0;
+        double bestDist = Double.MAX_VALUE;
+        for (int i = 0; i < SLOTS; i++) {
+            if (block(i).isAir()) continue;
+            double dl = lateral - SLOT_LATERAL[i], dh = up - (SLOT_HEIGHT[i] - 0.5);
+            double d = dl * dl + dh * dh;
+            if (d < bestDist) {
+                bestDist = d;
+                best = i;
+            }
+        }
+        return best;
+    }
+
+    /** Opens the inventory of one block on a built car (a chest, a barrel, a hopper...). */
+    private void openBlockInventory(Player player, int slot) {
+        int size = rows(blockSlots[slot]);
+        if (size == 0) return;
+        int rowCount = Math.min(6, size / 9);
+        MenuType<ChestMenu> type = switch (rowCount) {
+            case 1 -> MenuType.GENERIC_9x1;
+            case 2 -> MenuType.GENERIC_9x2;
+            case 3 -> MenuType.GENERIC_9x3;
+            case 4 -> MenuType.GENERIC_9x4;
+            case 5 -> MenuType.GENERIC_9x5;
+            default -> MenuType.GENERIC_9x6;
+        };
+        Container view = new CarStorageView(this, regionStart(slot), rowCount * 9);
+        player.openMenu(new SimpleMenuProvider((id, inv, p) -> new ChestMenu(type, id, inv, view, rowCount), block(slot).getBlock().getName()));
+    }
+
+    /** Wide and tall built cars can be clicked anywhere on their blocks, not only on the middle column. */
+    @Override
+    public float getPickRadius() {
+        return part() == CarPart.FRAME && wide() ? 1.4f : 0f;
+    }
+
+    @Override
+    public net.minecraft.world.phys.AABB getBoundingBoxForCulling() {
+        return part() == CarPart.FRAME && wide() ? super.getBoundingBoxForCulling().inflate(1.5) : super.getBoundingBoxForCulling();
     }
 
     private void openInventory(Player player, Component title) {
@@ -553,12 +656,16 @@ public class TrainCar extends AbstractMinecart implements Container {
         tag.putFloat("TrainYaw", yaw());
         tag.putFloat("TrainPitch", pitch());
         tag.putFloat("BaseYaw", baseYaw());
-        tag.put("Lower", NbtUtils.writeBlockState(lower()));
-        tag.put("Upper", NbtUtils.writeBlockState(upper()));
-        if (lowerData != null) tag.put("LowerData", lowerData);
-        if (upperData != null) tag.put("UpperData", upperData);
-        tag.putInt("LowerSlots", lowerSlots);
-        tag.putInt("UpperSlots", upperSlots);
+        net.minecraft.nbt.ListTag blockList = new net.minecraft.nbt.ListTag();
+        for (int i = 0; i < SLOTS; i++) {
+            CompoundTag b = new CompoundTag();
+            b.put("State", NbtUtils.writeBlockState(block(i)));
+            if (blockData[i] != null) b.put("Data", blockData[i]);
+            if (blockSlots[i] > 0) b.putInt("Slots", blockSlots[i]);
+            blockList.add(b);
+        }
+        tag.put("Blocks", blockList);
+        tag.putInt("Side", entityData.get(DATA_SIDE));
         tag.putInt("Size", items.size());
         ContainerHelper.saveAllItems(tag, items);
         tag.putInt("Burn", burn);
@@ -577,14 +684,40 @@ public class TrainCar extends AbstractMinecart implements Container {
         entityData.set(DATA_PITCH, tag.getFloat("TrainPitch"));
         entityData.set(DATA_BASE_YAW, tag.getFloat("BaseYaw"));
         var blocks = level().holderLookup(Registries.BLOCK);
-        entityData.set(DATA_LOWER, NbtUtils.readBlockState(blocks, tag.getCompound("Lower")));
-        entityData.set(DATA_UPPER, NbtUtils.readBlockState(blocks, tag.getCompound("Upper")));
-        lowerData = tag.contains("LowerData") ? tag.getCompound("LowerData") : null;
-        upperData = tag.contains("UpperData") ? tag.getCompound("UpperData") : null;
-        lowerSlots = tag.getInt("LowerSlots");
-        upperSlots = tag.getInt("UpperSlots");
-        items = NonNullList.withSize(Math.max(0, Math.min(54, tag.getInt("Size"))), ItemStack.EMPTY);
-        ContainerHelper.loadAllItems(tag, items);
+        java.util.Arrays.fill(blockData, null);
+        java.util.Arrays.fill(blockSlots, 0);
+        int size = Math.max(0, Math.min(SLOTS * 54, tag.getInt("Size")));
+        if (tag.contains("Blocks")) {
+            net.minecraft.nbt.ListTag list = tag.getList("Blocks", net.minecraft.nbt.Tag.TAG_COMPOUND);
+            for (int k = 0; k < SLOTS && k < list.size(); k++) {
+                CompoundTag b = list.getCompound(k);
+                entityData.set(DATA_BLOCKS[k], NbtUtils.readBlockState(blocks, b.getCompound("State")));
+                blockData[k] = b.contains("Data") ? b.getCompound("Data") : null;
+                blockSlots[k] = b.getInt("Slots");
+            }
+            if (tag.contains("Side")) entityData.set(DATA_SIDE, tag.getInt("Side"));
+            items = NonNullList.withSize(size, ItemStack.EMPTY);
+            ContainerHelper.loadAllItems(tag, items);
+        } else {
+            // a built car saved before cars had seven blocks: its two blocks are the frame block and the one above
+            entityData.set(DATA_BLOCKS[0], NbtUtils.readBlockState(blocks, tag.getCompound("Lower")));
+            entityData.set(DATA_BLOCKS[2], NbtUtils.readBlockState(blocks, tag.getCompound("Upper")));
+            blockData[0] = tag.contains("LowerData") ? tag.getCompound("LowerData") : null;
+            blockData[2] = tag.contains("UpperData") ? tag.getCompound("UpperData") : null;
+            NonNullList<ItemStack> old = NonNullList.withSize(size, ItemStack.EMPTY);
+            ContainerHelper.loadAllItems(tag, old);
+            if (part() == CarPart.FRAME) {
+                int lowerSlots = tag.getInt("LowerSlots"), upperSlots = tag.getInt("UpperSlots");
+                int[] counts = new int[SLOTS];
+                counts[0] = lowerSlots;
+                counts[2] = upperSlots;
+                List<List<ItemStack>> contents = new java.util.ArrayList<>();
+                for (int k = 0; k < SLOTS; k++) contents.add(new java.util.ArrayList<>());
+                for (int k = 0; k < lowerSlots && k < old.size(); k++) contents.get(0).add(old.get(k));
+                for (int k = 0; k < upperSlots && lowerSlots + k < old.size(); k++) contents.get(2).add(old.get(lowerSlots + k));
+                setCargo(counts, contents);
+            } else items = old;
+        }
         burn = tag.getInt("Burn");
         burnMax = tag.getInt("BurnMax");
         flipped = tag.getBoolean("Flipped");

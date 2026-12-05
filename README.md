@@ -58,8 +58,8 @@ spruce, and so do signs from versions before 1.2.
 
 ## Trains
 
-Vanilla Railways trains are made of cars one block long, one block wide and at most two blocks high, so they fit any
-track a minecart fits. The ready-made stock is modelled on the first steam railways of 1825-1830 (Locomotion No. 1,
+Vanilla Railways trains are made of cars one block long. Ready-made cars are one block wide and at most two blocks
+high, so they fit any track a minecart fits; built cars can be up to three wide and three high (see below). The ready-made stock is modelled on the first steam railways of 1825-1830 (Locomotion No. 1,
 Rocket and the Liverpool and Manchester Railway): wooden frames and wagons, iron-tyred spoked wheels, and a
 locomotive whose inclined cylinders drive its large front wheels. Every wheel turns with the distance the train
 travels, and the locomotive's connecting rods move with its driving wheels. The leading car moves with ordinary minecart rail physics, so every station, signal, junction
@@ -79,7 +79,8 @@ apart, bunch up or derail on corners.
 - **Passenger Coach**: one seat.
 - **Coupler**: use on a car, then on a car of another train, to couple them (ends at most two rails apart). Sneak-use to
   uncouple. Stock placed right next to the end of another train couples by itself.
-- **Train Frame** and **Train Controls**: put frames on plain straight rails, build up to two blocks high on each, put
+- **Train Frame** and **Train Controls**: put frames on plain straight rails and build on each frame in a T: one block
+  on the frame, then up to two rows of three blocks above it (left, middle and right of the track). Put
   the controls on one of them facing the way to drive, and right-click the controls. A single plain rail between frames
   makes two coupled cars. Chests, barrels and other storage keep their items (reachable on the train and by hoppers);
   stairs and slabs are seats. A built car stands on a wooden underframe with four spoked wheels. Built trains need no fuel. Sneak-use a built train with an empty hand to take it apart:

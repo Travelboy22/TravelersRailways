@@ -121,9 +121,17 @@ public class TrainCarRenderer extends EntityRenderer<TrainCar> {
         if (part == CarPart.FRAME) {
             draw(CHASSIS, pose, buffers, light);
             pose.translate(0, 1 / 16f + TrainCar.FRAME_RAISE, 0);
-            block(car.lower(), pose, buffers, light);
-            pose.translate(0, 1, 0);
-            block(car.upper(), pose, buffers, light);
+            // the car's blocks keep the layout they were built in: side blocks lie along the side it had then
+            net.minecraft.core.Direction side = car.side();
+            for (int slot = 0; slot < TrainCar.SLOTS; slot++) {
+                BlockState state = car.block(slot);
+                if (state.isAir()) continue;
+                int lat = TrainCar.SLOT_LATERAL[slot];
+                pose.pushPose();
+                pose.translate(lat * side.getStepX(), TrainCar.SLOT_HEIGHT[slot] - 1, lat * side.getStepZ());
+                block(state, pose, buffers, light);
+                pose.popPose();
+            }
         } else {
             int style = car.style();
             switch (part) {

@@ -34,8 +34,8 @@ import java.util.UUID;
 /**
  * Turns Train Frames and the blocks built on them into a train, and a train back into blocks.
  * <p>
- * A built train is a straight row of framed rails, each carrying up to two blocks (the block on the frame and the one
- * above it). A single plain rail between two frames is allowed: the cars on either side are then coupled with a gap.
+ * A built train is a straight row of framed rails. Each carries up to seven blocks in a T: one on the frame, then two
+ * rows of three above it (left, middle and right of the track). A single plain rail between two frames is allowed: the cars on either side are then coupled with a gap.
  * Chests, barrels and other storage blocks keep their items, which can be reached from the train and by hoppers.
  */
 public final class TrainAssembly {
@@ -68,6 +68,11 @@ public final class TrainAssembly {
         return !s.is(NOT_MOVABLE);
     }
 
+    /** Where block {@code slot} of a car on frame {@code f} stands, with {@code right} the car's right-hand side. */
+    static BlockPos slotPos(BlockPos f, int slot, Direction right) {
+        return f.above(TrainCar.SLOT_HEIGHT[slot]).relative(right, TrainCar.SLOT_LATERAL[slot]);
+    }
+
     // ------------------------------------------------------------------ assembling
 
     public static boolean assemble(ServerLevel level, BlockPos controls, @Nullable Player player) {
@@ -90,10 +95,11 @@ public final class TrainAssembly {
         int max = RailSettings.trainMaxLength();
         if (frames.size() > max) return fail(player, Component.translatable("vanillarailways.train.too_long", frames.size(), max));
 
+        Direction right = facing.getClockWise();
         for (BlockPos f : frames) {
             if (level.getBlockState(f).getValue(FramedRailBlock.SHAPE) != startShape) return fail(player, "vanillarailways.train.frames_line");
-            for (int h = 1; h <= 2; h++) {
-                BlockPos p = f.above(h);
+            for (int slot = 0; slot < TrainCar.SLOTS; slot++) {
+                BlockPos p = slotPos(f, slot, right);
                 BlockState s = level.getBlockState(p);
                 if (!empty(s) && !carryable(level, p, s))
                     return fail(player, Component.translatable("vanillarailways.train.cannot_carry", s.getBlock().getName(), p.getX(), p.getY(), p.getZ()));
@@ -111,15 +117,21 @@ public final class TrainAssembly {
             Vec3 at = new Vec3(f.getX() + 0.5, f.getY() + 0.0625, f.getZ() + 0.5);
             TrainCar car = TrainCar.create(level, CarPart.FRAME, at);
             car.vehicleId = vehicle;
-            BlockState lower = level.getBlockState(f.above()), upper = level.getBlockState(f.above(2));
-            if (empty(lower)) lower = Blocks.AIR.defaultBlockState();
-            if (empty(upper)) upper = Blocks.AIR.defaultBlockState();
-            NonNullList<ItemStack> cargo = NonNullList.create();
-            int[] lowerSlots = {0}, upperSlots = {0};
-            car.lowerData = lower.isAir() ? null : capture(level, f.above(), cargo, lowerSlots);
-            car.upperData = upper.isAir() ? null : capture(level, f.above(2), cargo, upperSlots);
-            car.setBlocks(lower, upper);
-            car.setCargoSlots(lowerSlots[0], upperSlots[0], cargo);
+            int[] slots = new int[TrainCar.SLOTS];
+            List<List<ItemStack>> cargo = new ArrayList<>();
+            for (int slot = 0; slot < TrainCar.SLOTS; slot++) {
+                BlockPos p = slotPos(f, slot, right);
+                BlockState s = level.getBlockState(p);
+                if (empty(s)) s = Blocks.AIR.defaultBlockState();
+                NonNullList<ItemStack> items = NonNullList.create();
+                int[] n = {0};
+                car.blockData[slot] = s.isAir() ? null : capture(level, p, items, n);
+                slots[slot] = n[0];
+                cargo.add(items);
+                car.setBlock(slot, s);
+            }
+            car.setSide(right);
+            car.setCargo(slots, cargo);
             car.setBaseYaw(yaw);
             car.setOrientation(yaw, 0);
             cars.add(car);
@@ -127,15 +139,18 @@ public final class TrainAssembly {
         }
         // take the blocks away (top first) and the frames off the rails
         for (BlockPos f : frames) {
-            for (int h = 2; h >= 1; h--) {
-                BlockPos p = f.above(h);
+            for (int slot = TrainCar.SLOTS - 1; slot >= 0; slot--) {
+                BlockPos p = slotPos(f, slot, right);
                 if (!empty(level.getBlockState(p))) level.setBlock(p, Blocks.AIR.defaultBlockState(), FLAGS_REMOVE);
             }
             BlockState fs = level.getBlockState(f);
             level.setBlock(f, Blocks.RAIL.defaultBlockState().setValue(RailBlock.SHAPE, fs.getValue(FramedRailBlock.SHAPE))
                 .setValue(RailBlock.WATERLOGGED, fs.getValue(FramedRailBlock.WATERLOGGED)), FLAGS_PLACE);
         }
-        for (BlockPos f : frames) for (int h = 0; h <= 2; h++) level.updateNeighborsAt(f.above(h), Blocks.AIR);
+        for (BlockPos f : frames) {
+            level.updateNeighborsAt(f, Blocks.AIR);
+            for (int slot = 0; slot < TrainCar.SLOTS; slot++) level.updateNeighborsAt(slotPos(f, slot, right), Blocks.AIR);
+        }
 
         TrainRegistry.get(level).create(cars, TrainRegistry.offsetsAlong(positions), Trail.through(positions),
             new Vec3(facing.getStepX(), 0, facing.getStepZ()));
@@ -211,12 +226,13 @@ public final class TrainAssembly {
                 case 3 -> Rotation.COUNTERCLOCKWISE_90;
                 default -> Rotation.NONE;
             };
-            for (int h = 1; h <= 2; h++) {
-                BlockState carried = h == 1 ? c.lower() : c.upper();
-                if (carried.isAir()) continue;
-                BlockState there = level.getBlockState(rail.above(h));
+            Direction right = rot.rotate(c.side());
+            for (int slot = 0; slot < TrainCar.SLOTS; slot++) {
+                if (c.block(slot).isAir()) continue;
+                BlockPos at = slotPos(rail, slot, right);
+                BlockState there = level.getBlockState(at);
                 if (!there.isAir() && !there.canBeReplaced())
-                    return fail(player, Component.translatable("vanillarailways.train.blocked", rail.above(h).getX(), rail.above(h).getY(), rail.above(h).getZ()));
+                    return fail(player, Component.translatable("vanillarailways.train.blocked", at.getX(), at.getY(), at.getZ()));
             }
             rails.add(rail);
             rotations.add(rot);
@@ -230,11 +246,14 @@ public final class TrainAssembly {
             level.setBlock(rail, StockRegistry.FRAMED_RAIL.get().defaultBlockState().setValue(FramedRailBlock.SHAPE, rs.getValue(RailBlock.SHAPE))
                 .setValue(FramedRailBlock.WATERLOGGED, rs.getValue(RailBlock.WATERLOGGED)), Block.UPDATE_ALL);
             NonNullList<ItemStack> items = c.items();
-            int next = 0;
-            next = restore(level, rail.above(), c.lower().rotate(rotations.get(i)), c.lowerData, items, next, c.lowerSlots);
-            restore(level, rail.above(2), c.upper().rotate(rotations.get(i)), c.upperData, items, next, c.upperSlots);
+            Direction right = rotations.get(i).rotate(c.side());
+            for (int slot = 0; slot < TrainCar.SLOTS; slot++)
+                restore(level, slotPos(rail, slot, right), c.block(slot).rotate(rotations.get(i)), c.blockData[slot], items, c.regionStart(slot), c.blockSlots[slot]);
+            for (int slot = 0; slot < TrainCar.SLOTS; slot++) {
+                BlockPos at = slotPos(rail, slot, right);
+                level.updateNeighborsAt(at, level.getBlockState(at).getBlock());
+            }
         }
-        for (BlockPos r : rails) for (int h = 1; h <= 2; h++) level.updateNeighborsAt(r.above(h), level.getBlockState(r.above(h)).getBlock());
         reg.dissolve(train, cars);
         if (player != null) player.displayClientMessage(Component.translatable("vanillarailways.train.taken_apart"), true);
         level.playSound(null, rails.get(0), SoundEvents.IRON_DOOR_OPEN, SoundSource.BLOCKS, 1f, 0.8f);
