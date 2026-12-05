@@ -6,7 +6,7 @@
   "leather": "vanillarailways:block/train/leather",
   "iron": "vanillarailways:block/train/iron",
   "post": "minecraft:block/stripped_dark_oak_log",
-  "roof": "vanillarailways:block/train/roof",
+  "roof": "minecraft:block/dark_oak_planks",
   "brass": "vanillarailways:block/train/brass",
   "particle": "vanillarailways:block/train/coach_side"
  },

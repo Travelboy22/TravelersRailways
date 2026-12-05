@@ -46,7 +46,8 @@ public class TrainCarRenderer extends EntityRenderer<TrainCar> {
     private static final ModelResourceLocation CYLINDER = model("cylinder");
     private static final ModelResourceLocation FIRE_GLOW = model("fire_glow");
     private static final ModelResourceLocation BENCHES = model("coach_benches");
-    private static final ModelResourceLocation CUSHIONS = model("coach_cushions");
+    /** Coach cushions of wool, by dye colour. */
+    private static final ModelResourceLocation[] CUSHIONS = new ModelResourceLocation[16];
     /** Locomotive halves by copper stage, and coach bodies by panel wood (index 0: the standard look). */
     private static final ModelResourceLocation[] LOCO_FRONTS = new ModelResourceLocation[4], LOCO_CABS = new ModelResourceLocation[4];
     private static final ModelResourceLocation[] COACHES = new ModelResourceLocation[dev.travelboy.vanillarailways.block.SignWood.values().length + 1];
@@ -65,6 +66,7 @@ public class TrainCarRenderer extends EntityRenderer<TrainCar> {
             LOCO_CABS[i] = model(CarPart.LOCO_CAB.model + st);
         }
         COACHES[0] = model(CarPart.COACH.model);
+        for (net.minecraft.world.item.DyeColor dye : net.minecraft.world.item.DyeColor.values()) CUSHIONS[dye.getId()] = model("coach_cushions_" + dye.getName());
         for (var w : dev.travelboy.vanillarailways.block.SignWood.values()) COACHES[w.ordinal() + 1] = model(CarPart.COACH.model + "_" + w.getSerializedName());
         // built cars: the wheels run just outside the frame, so the blocks on it never cut into them
         WHEELS.put(CarPart.FRAME, List.of(new Wheel(WHEEL_SMALL, 4, 3, 6, -1.0f), new Wheel(WHEEL_SMALL, 12, 3, 6, -1.0f)));
@@ -87,7 +89,8 @@ public class TrainCarRenderer extends EntityRenderer<TrainCar> {
 
     public static void registerModels(ModelEvent.RegisterAdditional event) {
         for (ModelResourceLocation m : MODELS.values()) event.register(m);
-        for (ModelResourceLocation m : List.of(CHASSIS, COUPLER, WHEEL_LARGE, WHEEL_SMALL, WHEEL_LARGE_FAR, WHEEL_SMALL_FAR, ROD, CYLINDER, FIRE_GLOW, BENCHES, CUSHIONS)) event.register(m);
+        for (ModelResourceLocation m : List.of(CHASSIS, COUPLER, WHEEL_LARGE, WHEEL_SMALL, WHEEL_LARGE_FAR, WHEEL_SMALL_FAR, ROD, CYLINDER, FIRE_GLOW, BENCHES)) event.register(m);
+        for (ModelResourceLocation m : CUSHIONS) event.register(m);
         for (ModelResourceLocation m : LOCO_FRONTS) event.register(m);
         for (ModelResourceLocation m : LOCO_CABS) event.register(m);
         for (ModelResourceLocation m : COACHES) event.register(m);
@@ -150,7 +153,9 @@ public class TrainCarRenderer extends EntityRenderer<TrainCar> {
                 case COACH -> {
                     draw(COACHES[Math.min(COACHES.length - 1, StockStyle.wood(style))], pose, buffers, light);
                     draw(BENCHES, pose, buffers, light);
-                    if (StockStyle.cushion(style) != StockStyle.NO_CUSHIONS) draw(CUSHIONS, pose, buffers, light, StockStyle.cushionColor(style));
+                    int cushion = StockStyle.cushion(style);
+                    if (cushion != StockStyle.NO_CUSHIONS)
+                        draw(CUSHIONS[cushion >= 1 && cushion <= 16 ? cushion - 1 : net.minecraft.world.item.DyeColor.RED.getId()], pose, buffers, light);
                 }
                 default -> draw(MODELS.get(part), pose, buffers, light);
             }
