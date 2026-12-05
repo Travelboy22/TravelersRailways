@@ -1,8 +1,8 @@
 {
   "name": "book.vanillarailways.railway_handbook.entry.stations.woods",
-  "icon": "vanillarailways:station_sign",
+  "icon": "minecraft:oak_planks",
   "category": "vanillarailways:stations",
-  "sortnum": 3,
+  "sortnum": 5,
   "pages": [
     {
       "type": "patchouli:text",
@@ -11,14 +11,6 @@
     {
       "type": "patchouli:text",
       "text": "book.vanillarailways.railway_handbook.entry.stations.woods.p2"
-    },
-    {
-      "type": "patchouli:crafting",
-      "recipe": "vanillarailways:station_sign"
-    },
-    {
-      "type": "patchouli:crafting",
-      "recipe": "vanillarailways:signal_sign"
     }
   ]
 }

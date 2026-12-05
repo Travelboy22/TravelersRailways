@@ -2,14 +2,18 @@
   "name": "book.vanillarailways.railway_handbook.entry.trains.building",
   "icon": "vanillarailways:train_controls",
   "category": "vanillarailways:trains",
-  "sortnum": 4,
+  "sortnum": 6,
   "pages": [
     {
-      "type": "patchouli:text",
+      "type": "patchouli:spotlight",
+      "item": "vanillarailways:train_frame",
+      "link_recipe": true,
       "text": "book.vanillarailways.railway_handbook.entry.trains.building.p1"
     },
     {
-      "type": "patchouli:text",
+      "type": "patchouli:spotlight",
+      "item": "vanillarailways:train_controls",
+      "link_recipe": true,
       "text": "book.vanillarailways.railway_handbook.entry.trains.building.p2"
     },
     {
@@ -19,14 +23,6 @@
     {
       "type": "patchouli:text",
       "text": "book.vanillarailways.railway_handbook.entry.trains.building.p4"
-    },
-    {
-      "type": "patchouli:text",
-      "text": "book.vanillarailways.railway_handbook.entry.trains.building.p5"
-    },
-    {
-      "type": "patchouli:text",
-      "text": "book.vanillarailways.railway_handbook.entry.trains.building.p6"
     },
     {
       "type": "patchouli:crafting",

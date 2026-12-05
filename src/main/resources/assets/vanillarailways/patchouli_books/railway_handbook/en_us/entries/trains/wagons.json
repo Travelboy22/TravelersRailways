@@ -5,16 +5,16 @@
   "sortnum": 2,
   "pages": [
     {
-      "type": "patchouli:text",
+      "type": "patchouli:spotlight",
+      "item": "vanillarailways:cargo_wagon",
+      "link_recipe": true,
       "text": "book.vanillarailways.railway_handbook.entry.trains.wagons.p1"
     },
     {
-      "type": "patchouli:text",
+      "type": "patchouli:spotlight",
+      "item": "vanillarailways:passenger_coach",
+      "link_recipe": true,
       "text": "book.vanillarailways.railway_handbook.entry.trains.wagons.p2"
-    },
-    {
-      "type": "patchouli:text",
-      "text": "book.vanillarailways.railway_handbook.entry.trains.wagons.p3"
     },
     {
       "type": "patchouli:crafting",
@@ -23,10 +23,6 @@
     {
       "type": "patchouli:crafting",
       "recipe": "vanillarailways:passenger_coach"
-    },
-    {
-      "type": "patchouli:crafting",
-      "recipe": "vanillarailways:coupler"
     }
   ]
 }

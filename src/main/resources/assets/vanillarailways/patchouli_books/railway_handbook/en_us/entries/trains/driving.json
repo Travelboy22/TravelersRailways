@@ -2,7 +2,7 @@
   "name": "book.vanillarailways.railway_handbook.entry.trains.driving",
   "icon": "minecraft:lever",
   "category": "vanillarailways:trains",
-  "sortnum": 3,
+  "sortnum": 4,
   "pages": [
     {
       "type": "patchouli:text",
@@ -15,10 +15,6 @@
     {
       "type": "patchouli:text",
       "text": "book.vanillarailways.railway_handbook.entry.trains.driving.p3"
-    },
-    {
-      "type": "patchouli:text",
-      "text": "book.vanillarailways.railway_handbook.entry.trains.driving.p4"
     }
   ]
 }

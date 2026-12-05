@@ -5,7 +5,9 @@
   "sortnum": 1,
   "pages": [
     {
-      "type": "patchouli:text",
+      "type": "patchouli:spotlight",
+      "item": "vanillarailways:schedule",
+      "link_recipe": true,
       "text": "book.vanillarailways.railway_handbook.entry.stations.schedules.p1"
     },
     {
@@ -19,6 +21,10 @@
     {
       "type": "patchouli:text",
       "text": "book.vanillarailways.railway_handbook.entry.stations.schedules.p4"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "book.vanillarailways.railway_handbook.entry.stations.schedules.p5"
     },
     {
       "type": "patchouli:crafting",
