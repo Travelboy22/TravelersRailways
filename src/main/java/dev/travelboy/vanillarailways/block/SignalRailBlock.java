@@ -52,7 +52,8 @@ public class SignalRailBlock extends BaseRailBlock implements EntityBlock {
     public SignalRailBlock(Properties props) {
         super(true, props);
         registerDefaultState(stateDefinition.any().setValue(SHAPE, RailShape.NORTH_SOUTH).setValue(FACING, Direction.NORTH)
-            .setValue(RED, true).setValue(BOTH, false).setValue(TYPE, SignalType.BLOCK).setValue(SIGN, Direction.EAST).setValue(WATERLOGGED, false));
+            .setValue(RED, true).setValue(BOTH, false).setValue(TYPE, SignalType.BLOCK).setValue(SIGN, Direction.EAST).setValue(WATERLOGGED, false)
+            .setValue(RailSigns.WOOD, SignWood.DEFAULT));
     }
 
     @Override
@@ -62,7 +63,7 @@ public class SignalRailBlock extends BaseRailBlock implements EntityBlock {
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(SHAPE, FACING, RED, BOTH, TYPE, SIGN, WATERLOGGED);
+        builder.add(SHAPE, FACING, RED, BOTH, TYPE, SIGN, WATERLOGGED, RailSigns.WOOD);
     }
 
     @Override
@@ -105,7 +106,7 @@ public class SignalRailBlock extends BaseRailBlock implements EntityBlock {
 
     @Override
     public ItemStack getCloneItemStack(LevelReader level, BlockPos pos, BlockState state) {
-        return new ItemStack(itemFor(state.getValue(TYPE)));
+        return RailSigns.signItem(state, itemFor(state.getValue(TYPE)), 1);
     }
 
     /** True if carts travelling in {@code dir} are guarded by this signal. */
@@ -159,7 +160,7 @@ public class SignalRailBlock extends BaseRailBlock implements EntityBlock {
         if (player.isSecondaryUseActive()) {
             if (!level.isClientSide) {
                 int count = state.getValue(BOTH) ? 2 : 1;
-                RailSigns.removeSign(level, pos, shapeFor(state.getValue(FACING)), new ItemStack(itemFor(state.getValue(TYPE)), count), player);
+                RailSigns.removeSign(level, pos, shapeFor(state.getValue(FACING)), RailSigns.signItem(state, itemFor(state.getValue(TYPE)), count), player);
             }
             return InteractionResult.sidedSuccess(level.isClientSide);
         }

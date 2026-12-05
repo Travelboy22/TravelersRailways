@@ -286,5 +286,17 @@
   "book.vanillarailways.railway_handbook.entry.trains.tips.p1": "Trains with a schedule only drive forwards. Build a loop, or a turning loop at each end of a line.",
   "book.vanillarailways.railway_handbook.entry.trains.tips.p2": "Give each station a clear name, and use wildcards for groups of platforms. Every section needs a signal at each way in.",
   "book.vanillarailways.railway_handbook.entry.trains.tips.p3": "If a train seems stuck at a signal, look along the section ahead: something is still in it.",
-  "book.vanillarailways.railway_handbook.entry.trains.tips": "Tips"
+  "book.vanillarailways.railway_handbook.entry.trains.tips": "Tips",
+  "item.vanillarailways.wooden_sign": "%s %s",
+  "vanillarailways.wood.oak": "Oak",
+  "vanillarailways.wood.spruce": "Spruce",
+  "vanillarailways.wood.birch": "Birch",
+  "vanillarailways.wood.jungle": "Jungle",
+  "vanillarailways.wood.acacia": "Acacia",
+  "vanillarailways.wood.dark_oak": "Dark Oak",
+  "vanillarailways.wood.mangrove": "Mangrove",
+  "vanillarailways.wood.cherry": "Cherry",
+  "vanillarailways.wood.bamboo": "Bamboo",
+  "vanillarailways.wood.crimson": "Crimson",
+  "vanillarailways.wood.warped": "Warped"
 }

@@ -1,19 +1,19 @@
 {
-  "type": "minecraft:crafting_shapeless",
-  "category": "misc",
-  "ingredients": [
-    {
-      "item": "vanillarailways:signal_sign"
-    },
-    {
-      "item": "minecraft:redstone"
-    },
-    {
-      "item": "minecraft:lapis_lazuli"
-    }
-  ],
-  "result": {
-    "count": 1,
-    "id": "vanillarailways:path_signal"
+ "type": "vanillarailways:crafting_wood_sign",
+ "category": "misc",
+ "ingredients": [
+  {
+   "item": "vanillarailways:signal_sign"
+  },
+  {
+   "item": "minecraft:redstone"
+  },
+  {
+   "item": "minecraft:lapis_lazuli"
   }
+ ],
+ "result": {
+  "count": 1,
+  "id": "vanillarailways:path_signal"
+ }
 }

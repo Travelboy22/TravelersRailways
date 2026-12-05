@@ -16,6 +16,11 @@ public final class ModDataComponents {
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<CompoundTag>> SCHEDULE = COMPONENTS.registerComponentType("schedule",
         b -> b.persistent(CompoundTag.CODEC).networkSynchronized(ByteBufCodecs.COMPOUND_TAG));
 
+    /** The wood a station sign, signal or junction sign is made of (absent: the default, spruce). */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<dev.travelboy.vanillarailways.block.SignWood>> SIGN_WOOD =
+        COMPONENTS.registerComponentType("sign_wood", b -> b.persistent(dev.travelboy.vanillarailways.block.SignWood.CODEC)
+            .networkSynchronized(dev.travelboy.vanillarailways.block.SignWood.STREAM_CODEC));
+
     /** Start of a curve being placed with rails in hand: {pos, dir}. Removed once the curve is built or cancelled. */
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<CompoundTag>> CURVE_START = COMPONENTS.registerComponentType("curve_start",
         b -> b.persistent(CompoundTag.CODEC).networkSynchronized(ByteBufCodecs.COMPOUND_TAG));

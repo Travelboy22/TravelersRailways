@@ -1,16 +1,16 @@
 {
-  "type": "minecraft:crafting_shapeless",
-  "category": "misc",
-  "ingredients": [
-    {
-      "item": "vanillarailways:signal_sign"
-    },
-    {
-      "item": "minecraft:green_dye"
-    }
-  ],
-  "result": {
-    "count": 1,
-    "id": "vanillarailways:exit_signal"
+ "type": "vanillarailways:crafting_wood_sign",
+ "category": "misc",
+ "ingredients": [
+  {
+   "item": "vanillarailways:signal_sign"
+  },
+  {
+   "item": "minecraft:green_dye"
   }
+ ],
+ "result": {
+  "count": 1,
+  "id": "vanillarailways:exit_signal"
+ }
 }

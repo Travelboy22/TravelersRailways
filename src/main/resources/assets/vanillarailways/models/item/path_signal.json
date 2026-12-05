@@ -1,6 +1,7 @@
 {
-  "parent": "minecraft:item/generated",
-  "textures": {
-    "layer0": "vanillarailways:item/path_signal"
-  }
+ "parent": "minecraft:item/generated",
+ "textures": {
+  "layer0": "vanillarailways:item/path_signal",
+  "layer1": "vanillarailways:item/path_signal_wood"
+ }
 }

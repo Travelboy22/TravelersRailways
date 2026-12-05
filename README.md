@@ -16,6 +16,13 @@ Stations, signals and junctions are ordinary-looking vanilla rails with a small 
 the sign and right-click a plain rail to make one: the sign goes on the edge nearest to where you clicked. Sneak +
 right-click with an empty hand takes the sign off again and leaves a plain rail.
 
+Every sign is built of wood: its post, frame and hood are made of the wood it was crafted from, in any of the eleven
+vanilla woods (oak, spruce, birch, jungle, acacia, dark oak, mangrove, cherry, bamboo, crimson, warped). A Station Sign
+takes the wood of the wooden sign it is crafted from; Signals and Junction Signs take the wood of their planks
+(redstone torch + iron ingot + planks; compass + iron ingot + planks), and the other signal types keep the wood of the
+signal they are made from. Craft any sign together with one plank to change its wood. Planks of other mods give
+spruce, and so do signs from versions before 1.2.
+
 - **Station Sign:** goes on a straight rail. Right-click the station rail to name it; the name shows on the plaque.
   A train whose next stop has this name stops on it, waits for the stop's conditions and leaves. A comparator reads
   0 with no train and 1-15 (cargo fill) while a train waits.
@@ -50,7 +57,10 @@ right-click with an empty hand takes the sign off again and leaves a plain rail.
 ## Trains
 
 Vanilla Railways trains are made of cars one block long, one block wide and at most two blocks high, so they fit any
-track a minecart fits. The leading car moves with ordinary minecart rail physics, so every station, signal, junction
+track a minecart fits. The ready-made stock is modelled on the first steam railways of 1825-1830 (Locomotion No. 1,
+Rocket and the Liverpool and Manchester Railway): wooden frames and wagons, iron-tyred spoked wheels, and a
+locomotive whose inclined cylinders drive its large front wheels. Every wheel turns with the distance the train
+travels, and the locomotive's connecting rods move with its driving wheels. The leading car moves with ordinary minecart rail physics, so every station, signal, junction
 and curve works with it; every car behind it is placed exactly on the path the leader travelled. Cars cannot drift
 apart, bunch up or derail on corners.
 
@@ -66,7 +76,7 @@ apart, bunch up or derail on corners.
 - **Train Frame** and **Train Controls**: put frames on plain straight rails, build up to two blocks high on each, put
   the controls on one of them facing the way to drive, and right-click the controls. A single plain rail between frames
   makes two coupled cars. Chests, barrels and other storage keep their items (reachable on the train and by hoppers);
-  stairs and slabs are seats. Built trains need no fuel. Sneak-use a built train with an empty hand to take it apart:
+  stairs and slabs are seats. A built car stands on a wooden underframe with four spoked wheels. Built trains need no fuel. Sneak-use a built train with an empty hand to take it apart:
   it stops centred on its rails and turns back into blocks.
 
 **Driving.** Right-click the locomotive cab or the Train Controls. W speeds up, S brakes, no key keeps the speed; hold S

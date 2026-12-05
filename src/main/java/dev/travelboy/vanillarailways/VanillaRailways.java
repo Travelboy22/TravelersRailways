@@ -31,6 +31,7 @@ public class VanillaRailways {
         ModItems.ITEMS.register(modBus);
         ModBlockEntities.BLOCK_ENTITIES.register(modBus);
         ModDataComponents.COMPONENTS.register(modBus);
+        dev.travelboy.vanillarailways.init.ModRecipes.SERIALIZERS.register(modBus);
         ModTabs.TABS.register(modBus);
         dev.travelboy.vanillarailways.book.BookRegistry.register(modBus);
         dev.travelboy.vanillarailways.stock.StockRegistry.register(modBus);
@@ -40,6 +41,7 @@ public class VanillaRailways {
         if (net.neoforged.fml.loading.FMLEnvironment.dist.isClient()) {
             modBus.addListener(dev.travelboy.vanillarailways.client.ClientSetup::registerRenderers);
             modBus.addListener(dev.travelboy.vanillarailways.client.TrainCarRenderer::registerModels);
+            modBus.addListener(dev.travelboy.vanillarailways.client.ClientSetup::registerItemColors);
             NeoForge.EVENT_BUS.addListener(dev.travelboy.vanillarailways.client.CurvePreview::onClientTick);
             NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.client.event.ClientTickEvent.Post e) ->
                 dev.travelboy.vanillarailways.client.LittleLogisticsCurveVisuals.onClientTick());

@@ -1,6 +1,7 @@
 {
-  "parent": "minecraft:item/generated",
-  "textures": {
-    "layer0": "vanillarailways:item/combo_signal"
-  }
+ "parent": "minecraft:item/generated",
+ "textures": {
+  "layer0": "vanillarailways:item/combo_signal",
+  "layer1": "vanillarailways:item/combo_signal_wood"
+ }
 }

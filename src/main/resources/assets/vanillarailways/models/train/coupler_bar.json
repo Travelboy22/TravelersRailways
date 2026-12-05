@@ -1,76 +1,76 @@
 {
-  "textures": {
-    "iron": "minecraft:block/polished_deepslate",
-    "particle": "minecraft:block/polished_deepslate"
-  },
-  "elements": [
-    {
-      "from": [
-        0,
-        2.5,
-        7
-      ],
-      "to": [
-        16,
-        4,
-        9
-      ],
-      "faces": {
-        "north": {
-          "texture": "#iron",
-          "uv": [
-            0,
-            12,
-            16,
-            13.5
-          ]
-        },
-        "south": {
-          "texture": "#iron",
-          "uv": [
-            0,
-            12,
-            16,
-            13.5
-          ]
-        },
-        "east": {
-          "texture": "#iron",
-          "uv": [
-            7,
-            12,
-            9,
-            13.5
-          ]
-        },
-        "west": {
-          "texture": "#iron",
-          "uv": [
-            7,
-            12,
-            9,
-            13.5
-          ]
-        },
-        "up": {
-          "texture": "#iron",
-          "uv": [
-            0,
-            7,
-            16,
-            9
-          ]
-        },
-        "down": {
-          "texture": "#iron",
-          "uv": [
-            0,
-            7,
-            16,
-            9
-          ]
-        }
-      }
+ "textures": {
+  "iron": "vanillarailways:block/train/iron",
+  "particle": "vanillarailways:block/train/iron"
+ },
+ "elements": [
+  {
+   "from": [
+    0,
+    4.6,
+    7.4
+   ],
+   "to": [
+    16,
+    5.4,
+    8.6
+   ],
+   "faces": {
+    "north": {
+     "texture": "#iron",
+     "uv": [
+      0,
+      10.6,
+      16,
+      11.4
+     ]
+    },
+    "south": {
+     "texture": "#iron",
+     "uv": [
+      0,
+      10.6,
+      16,
+      11.4
+     ]
+    },
+    "east": {
+     "texture": "#iron",
+     "uv": [
+      7.4,
+      10.6,
+      8.6,
+      11.4
+     ]
+    },
+    "west": {
+     "texture": "#iron",
+     "uv": [
+      7.4,
+      10.6,
+      8.6,
+      11.4
+     ]
+    },
+    "up": {
+     "texture": "#iron",
+     "uv": [
+      0,
+      7.4,
+      16,
+      8.6
+     ]
+    },
+    "down": {
+     "texture": "#iron",
+     "uv": [
+      0,
+      7.4,
+      16,
+      8.6
+     ]
     }
-  ]
+   }
+  }
+ ]
 }

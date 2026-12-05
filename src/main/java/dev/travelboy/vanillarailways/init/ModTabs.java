@@ -18,14 +18,15 @@ public final class ModTabs {
         .withTabsBefore(CreativeModeTabs.SPAWN_EGGS)
         .icon(() -> ModItems.STATION_SIGN.get().getDefaultInstance())
         .displayItems((params, out) -> {
-            out.accept(ModItems.STATION_SIGN.get());
-            out.accept(ModItems.SIGNAL_SIGN.get());
-            out.accept(ModItems.PATH_SIGNAL.get());
-            out.accept(ModItems.ONEWAY_PATH_SIGNAL.get());
-            out.accept(ModItems.ENTRY_SIGNAL.get());
-            out.accept(ModItems.EXIT_SIGNAL.get());
-            out.accept(ModItems.COMBO_SIGNAL.get());
-            out.accept(ModItems.JUNCTION_SIGN.get());
+            // every sign in every wood, the default wood first
+            for (var item : java.util.List.of(ModItems.STATION_SIGN, ModItems.SIGNAL_SIGN, ModItems.PATH_SIGNAL, ModItems.ONEWAY_PATH_SIGNAL,
+                    ModItems.ENTRY_SIGNAL, ModItems.EXIT_SIGNAL, ModItems.COMBO_SIGNAL, ModItems.JUNCTION_SIGN)) {
+                out.accept(item.get());
+                for (var wood : dev.travelboy.vanillarailways.block.SignWood.values()) {
+                    if (wood != dev.travelboy.vanillarailways.block.SignWood.DEFAULT)
+                        out.accept(dev.travelboy.vanillarailways.item.RailSignItem.withWood(new net.minecraft.world.item.ItemStack(item.get()), wood));
+                }
+            }
             out.accept(ModItems.SCHEDULE.get());
             out.accept(dev.travelboy.vanillarailways.stock.StockRegistry.STEAM_LOCOMOTIVE.get());
             out.accept(dev.travelboy.vanillarailways.stock.StockRegistry.COAL_TENDER.get());

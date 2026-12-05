@@ -1,3944 +1,4338 @@
 {
-  "multipart": [
-    {
-      "when": {
-        "facing": "north|south"
-      },
-      "apply": {
-        "model": "vanillarailways:block/rail_straight"
-      }
-    },
-    {
-      "when": {
-        "facing": "east|west"
-      },
-      "apply": {
-        "model": "vanillarailways:block/rail_straight",
-        "y": 90
-      }
-    },
-    {
-      "when": {
-        "sign": "north"
-      },
-      "apply": {
-        "model": "vanillarailways:block/semaphore_post"
-      }
-    },
-    {
-      "when": {
-        "sign": "east"
-      },
-      "apply": {
-        "model": "vanillarailways:block/semaphore_post",
-        "y": 90
-      }
-    },
-    {
-      "when": {
-        "sign": "south"
-      },
-      "apply": {
-        "model": "vanillarailways:block/semaphore_post",
-        "y": 180
-      }
-    },
-    {
-      "when": {
-        "sign": "west"
-      },
-      "apply": {
-        "model": "vanillarailways:block/semaphore_post",
-        "y": 270
-      }
-    },
-    {
-      "when": {
-        "type": "block",
-        "facing": "north",
-        "sign": "north",
-        "red": "true"
-      },
-      "apply": {
-        "model": "vanillarailways:block/semaphore_block_e_stop"
-      }
-    },
-    {
-      "when": {
-        "type": "block",
-        "facing": "north",
-        "sign": "north",
-        "red": "true",
-        "both": "true"
-      },
-      "apply": {
-        "model": "vanillarailways:block/semaphore_block_w_stop"
-      }
-    },
-    {
-      "when": {
-        "type": "block",
-        "facing": "north",
-        "sign": "north",
-        "red": "false"
-      },
-      "apply": {
-        "model": "vanillarailways:block/semaphore_block_e_go"
-      }
-    },
-    {
-      "when": {
-        "type": "block",
-        "facing": "north",
-        "sign": "north",
-        "red": "false",
-        "both": "true"
-      },
-      "apply": {
-        "model": "vanillarailways:block/semaphore_block_w_go"
-      }
-    },
-    {
-      "when": {
-        "type": "block",
-        "facing": "north",
-        "sign": "east",
-        "red": "true"
-      },
-      "apply": {
-        "model": "vanillarailways:block/semaphore_block_e_stop",
-        "y": 90
-      }
-    },
-    {
-      "when": {
-        "type": "block",
-        "facing": "north",
-        "sign": "east",
-        "red": "true",
-        "both": "true"
-      },
-      "apply": {
-        "model": "vanillarailways:block/semaphore_block_w_stop",
-        "y": 90
-      }
-    },
-    {
-      "when": {
-        "type": "block",
-        "facing": "north",
-        "sign": "east",
-        "red": "false"
-      },
-      "apply": {
-        "model": "vanillarailways:block/semaphore_block_e_go",
-        "y": 90
-      }
-    },
-    {
-      "when": {
-        "type": "block",
-        "facing": "north",
-        "sign": "east",
-        "red": "false",
-        "both": "true"
-      },
-      "apply": {
-        "model": "vanillarailways:block/semaphore_block_w_go",
-        "y": 90
-      }
-    },
-    {
-      "when": {
-        "type": "block",
-        "facing": "north",
-        "sign": "south",
-        "red": "true"
-      },
-      "apply": {
-        "model": "vanillarailways:block/semaphore_block_e_stop",
-        "y": 180
-      }
-    },
-    {
-      "when": {
-        "type": "block",
-        "facing": "north",
-        "sign": "south",
-        "red": "true",
-        "both": "true"
-      },
-      "apply": {
-        "model": "vanillarailways:block/semaphore_block_w_stop",
-        "y": 180
-      }
-    },
-    {
-      "when": {
-        "type": "block",
-        "facing": "north",
-        "sign": "south",
-        "red": "false"
-      },
-      "apply": {
-        "model": "vanillarailways:block/semaphore_block_e_go",
-        "y": 180
-      }
-    },
-    {
-      "when": {
-        "type": "block",
-        "facing": "north",
-        "sign": "south",
-        "red": "false",
-        "both": "true"
-      },
-      "apply": {
-        "model": "vanillarailways:block/semaphore_block_w_go",
-        "y": 180
-      }
-    },
-    {
-      "when": {
-        "type": "block",
-        "facing": "north",
-        "sign": "west",
-        "red": "true"
-      },
-      "apply": {
-        "model": "vanillarailways:block/semaphore_block_w_stop",
-        "y": 270
-      }
-    },
-    {
-      "when": {
-        "type": "block",
-        "facing": "north",
-        "sign": "west",
-        "red": "true",
-        "both": "true"
-      },
-      "apply": {
-        "model": "vanillarailways:block/semaphore_block_e_stop",
-        "y": 270
-      }
-    },
-    {
-      "when": {
-        "type": "block",
-        "facing": "north",
-        "sign": "west",
-        "red": "false"
-      },
-      "apply": {
-        "model": "vanillarailways:block/semaphore_block_w_go",
-        "y": 270
-      }
-    },
-    {
-      "when": {
-        "type": "block",
-        "facing": "north",
-        "sign": "west",
-        "red": "false",
-        "both": "true"
-      },
-      "apply": {
-        "model": "vanillarailways:block/semaphore_block_e_go",
-        "y": 270
-      }
-    },
-    {
-      "when": {
-        "type": "block",
-        "facing": "east",
-        "sign": "north",
-        "red": "true"
-      },
-      "apply": {
-        "model": "vanillarailways:block/semaphore_block_w_stop"
-      }
-    },
-    {
-      "when": {
-        "type": "block",
-        "facing": "east",
-        "sign": "north",
-        "red": "true",
-        "both": "true"
-      },
-      "apply": {
-        "model": "vanillarailways:block/semaphore_block_e_stop"
-      }
-    },
-    {
-      "when": {
-        "type": "block",
-        "facing": "east",
-        "sign": "north",
-        "red": "false"
-      },
-      "apply": {
-        "model": "vanillarailways:block/semaphore_block_w_go"
-      }
-    },
-    {
-      "when": {
-        "type": "block",
-        "facing": "east",
-        "sign": "north",
-        "red": "false",
-        "both": "true"
-      },
-      "apply": {
-        "model": "vanillarailways:block/semaphore_block_e_go"
-      }
-    },
-    {
-      "when": {
-        "type": "block",
-        "facing": "east",
-        "sign": "east",
-        "red": "true"
-      },
-      "apply": {
-        "model": "vanillarailways:block/semaphore_block_e_stop",
-        "y": 90
-      }
-    },
-    {
-      "when": {
-        "type": "block",
-        "facing": "east",
-        "sign": "east",
-        "red": "true",
-        "both": "true"
-      },
-      "apply": {
-        "model": "vanillarailways:block/semaphore_block_w_stop",
-        "y": 90
-      }
-    },
-    {
-      "when": {
-        "type": "block",
-        "facing": "east",
-        "sign": "east",
-        "red": "false"
-      },
-      "apply": {
-        "model": "vanillarailways:block/semaphore_block_e_go",
-        "y": 90
-      }
-    },
-    {
-      "when": {
-        "type": "block",
-        "facing": "east",
-        "sign": "east",
-        "red": "false",
-        "both": "true"
-      },
-      "apply": {
-        "model": "vanillarailways:block/semaphore_block_w_go",
-        "y": 90
-      }
-    },
-    {
-      "when": {
-        "type": "block",
-        "facing": "east",
-        "sign": "south",
-        "red": "true"
-      },
-      "apply": {
-        "model": "vanillarailways:block/semaphore_block_e_stop",
-        "y": 180
-      }
-    },
-    {
-      "when": {
-        "type": "block",
-        "facing": "east",
-        "sign": "south",
-        "red": "true",
-        "both": "true"
-      },
-      "apply": {
-        "model": "vanillarailways:block/semaphore_block_w_stop",
-        "y": 180
-      }
-    },
-    {
-      "when": {
-        "type": "block",
-        "facing": "east",
-        "sign": "south",
-        "red": "false"
-      },
-      "apply": {
-        "model": "vanillarailways:block/semaphore_block_e_go",
-        "y": 180
-      }
-    },
-    {
-      "when": {
-        "type": "block",
-        "facing": "east",
-        "sign": "south",
-        "red": "false",
-        "both": "true"
-      },
-      "apply": {
-        "model": "vanillarailways:block/semaphore_block_w_go",
-        "y": 180
-      }
-    },
-    {
-      "when": {
-        "type": "block",
-        "facing": "east",
-        "sign": "west",
-        "red": "true"
-      },
-      "apply": {
-        "model": "vanillarailways:block/semaphore_block_e_stop",
-        "y": 270
-      }
-    },
-    {
-      "when": {
-        "type": "block",
-        "facing": "east",
-        "sign": "west",
-        "red": "true",
-        "both": "true"
-      },
-      "apply": {
-        "model": "vanillarailways:block/semaphore_block_w_stop",
-        "y": 270
-      }
-    },
-    {
-      "when": {
-        "type": "block",
-        "facing": "east",
-        "sign": "west",
-        "red": "false"
-      },
-      "apply": {
-        "model": "vanillarailways:block/semaphore_block_e_go",
-        "y": 270
-      }
-    },
-    {
-      "when": {
-        "type": "block",
-        "facing": "east",
-        "sign": "west",
-        "red": "false",
-        "both": "true"
-      },
-      "apply": {
-        "model": "vanillarailways:block/semaphore_block_w_go",
-        "y": 270
-      }
-    },
-    {
-      "when": {
-        "type": "block",
-        "facing": "south",
-        "sign": "north",
-        "red": "true"
-      },
-      "apply": {
-        "model": "vanillarailways:block/semaphore_block_e_stop"
-      }
-    },
-    {
-      "when": {
-        "type": "block",
-        "facing": "south",
-        "sign": "north",
-        "red": "true",
-        "both": "true"
-      },
-      "apply": {
-        "model": "vanillarailways:block/semaphore_block_w_stop"
-      }
-    },
-    {
-      "when": {
-        "type": "block",
-        "facing": "south",
-        "sign": "north",
-        "red": "false"
-      },
-      "apply": {
-        "model": "vanillarailways:block/semaphore_block_e_go"
-      }
-    },
-    {
-      "when": {
-        "type": "block",
-        "facing": "south",
-        "sign": "north",
-        "red": "false",
-        "both": "true"
-      },
-      "apply": {
-        "model": "vanillarailways:block/semaphore_block_w_go"
-      }
-    },
-    {
-      "when": {
-        "type": "block",
-        "facing": "south",
-        "sign": "east",
-        "red": "true"
-      },
-      "apply": {
-        "model": "vanillarailways:block/semaphore_block_w_stop",
-        "y": 90
-      }
-    },
-    {
-      "when": {
-        "type": "block",
-        "facing": "south",
-        "sign": "east",
-        "red": "true",
-        "both": "true"
-      },
-      "apply": {
-        "model": "vanillarailways:block/semaphore_block_e_stop",
-        "y": 90
-      }
-    },
-    {
-      "when": {
-        "type": "block",
-        "facing": "south",
-        "sign": "east",
-        "red": "false"
-      },
-      "apply": {
-        "model": "vanillarailways:block/semaphore_block_w_go",
-        "y": 90
-      }
-    },
-    {
-      "when": {
-        "type": "block",
-        "facing": "south",
-        "sign": "east",
-        "red": "false",
-        "both": "true"
-      },
-      "apply": {
-        "model": "vanillarailways:block/semaphore_block_e_go",
-        "y": 90
-      }
-    },
-    {
-      "when": {
-        "type": "block",
-        "facing": "south",
-        "sign": "south",
-        "red": "true"
-      },
-      "apply": {
-        "model": "vanillarailways:block/semaphore_block_e_stop",
-        "y": 180
-      }
-    },
-    {
-      "when": {
-        "type": "block",
-        "facing": "south",
-        "sign": "south",
-        "red": "true",
-        "both": "true"
-      },
-      "apply": {
-        "model": "vanillarailways:block/semaphore_block_w_stop",
-        "y": 180
-      }
-    },
-    {
-      "when": {
-        "type": "block",
-        "facing": "south",
-        "sign": "south",
-        "red": "false"
-      },
-      "apply": {
-        "model": "vanillarailways:block/semaphore_block_e_go",
-        "y": 180
-      }
-    },
-    {
-      "when": {
-        "type": "block",
-        "facing": "south",
-        "sign": "south",
-        "red": "false",
-        "both": "true"
-      },
-      "apply": {
-        "model": "vanillarailways:block/semaphore_block_w_go",
-        "y": 180
-      }
-    },
-    {
-      "when": {
-        "type": "block",
-        "facing": "south",
-        "sign": "west",
-        "red": "true"
-      },
-      "apply": {
-        "model": "vanillarailways:block/semaphore_block_e_stop",
-        "y": 270
-      }
-    },
-    {
-      "when": {
-        "type": "block",
-        "facing": "south",
-        "sign": "west",
-        "red": "true",
-        "both": "true"
-      },
-      "apply": {
-        "model": "vanillarailways:block/semaphore_block_w_stop",
-        "y": 270
-      }
-    },
-    {
-      "when": {
-        "type": "block",
-        "facing": "south",
-        "sign": "west",
-        "red": "false"
-      },
-      "apply": {
-        "model": "vanillarailways:block/semaphore_block_e_go",
-        "y": 270
-      }
-    },
-    {
-      "when": {
-        "type": "block",
-        "facing": "south",
-        "sign": "west",
-        "red": "false",
-        "both": "true"
-      },
-      "apply": {
-        "model": "vanillarailways:block/semaphore_block_w_go",
-        "y": 270
-      }
-    },
-    {
-      "when": {
-        "type": "block",
-        "facing": "west",
-        "sign": "north",
-        "red": "true"
-      },
-      "apply": {
-        "model": "vanillarailways:block/semaphore_block_e_stop"
-      }
-    },
-    {
-      "when": {
-        "type": "block",
-        "facing": "west",
-        "sign": "north",
-        "red": "true",
-        "both": "true"
-      },
-      "apply": {
-        "model": "vanillarailways:block/semaphore_block_w_stop"
-      }
-    },
-    {
-      "when": {
-        "type": "block",
-        "facing": "west",
-        "sign": "north",
-        "red": "false"
-      },
-      "apply": {
-        "model": "vanillarailways:block/semaphore_block_e_go"
-      }
-    },
-    {
-      "when": {
-        "type": "block",
-        "facing": "west",
-        "sign": "north",
-        "red": "false",
-        "both": "true"
-      },
-      "apply": {
-        "model": "vanillarailways:block/semaphore_block_w_go"
-      }
-    },
-    {
-      "when": {
-        "type": "block",
-        "facing": "west",
-        "sign": "east",
-        "red": "true"
-      },
-      "apply": {
-        "model": "vanillarailways:block/semaphore_block_e_stop",
-        "y": 90
-      }
-    },
-    {
-      "when": {
-        "type": "block",
-        "facing": "west",
-        "sign": "east",
-        "red": "true",
-        "both": "true"
-      },
-      "apply": {
-        "model": "vanillarailways:block/semaphore_block_w_stop",
-        "y": 90
-      }
-    },
-    {
-      "when": {
-        "type": "block",
-        "facing": "west",
-        "sign": "east",
-        "red": "false"
-      },
-      "apply": {
-        "model": "vanillarailways:block/semaphore_block_e_go",
-        "y": 90
-      }
-    },
-    {
-      "when": {
-        "type": "block",
-        "facing": "west",
-        "sign": "east",
-        "red": "false",
-        "both": "true"
-      },
-      "apply": {
-        "model": "vanillarailways:block/semaphore_block_w_go",
-        "y": 90
-      }
-    },
-    {
-      "when": {
-        "type": "block",
-        "facing": "west",
-        "sign": "south",
-        "red": "true"
-      },
-      "apply": {
-        "model": "vanillarailways:block/semaphore_block_w_stop",
-        "y": 180
-      }
-    },
-    {
-      "when": {
-        "type": "block",
-        "facing": "west",
-        "sign": "south",
-        "red": "true",
-        "both": "true"
-      },
-      "apply": {
-        "model": "vanillarailways:block/semaphore_block_e_stop",
-        "y": 180
-      }
-    },
-    {
-      "when": {
-        "type": "block",
-        "facing": "west",
-        "sign": "south",
-        "red": "false"
-      },
-      "apply": {
-        "model": "vanillarailways:block/semaphore_block_w_go",
-        "y": 180
-      }
-    },
-    {
-      "when": {
-        "type": "block",
-        "facing": "west",
-        "sign": "south",
-        "red": "false",
-        "both": "true"
-      },
-      "apply": {
-        "model": "vanillarailways:block/semaphore_block_e_go",
-        "y": 180
-      }
-    },
-    {
-      "when": {
-        "type": "block",
-        "facing": "west",
-        "sign": "west",
-        "red": "true"
-      },
-      "apply": {
-        "model": "vanillarailways:block/semaphore_block_e_stop",
-        "y": 270
-      }
-    },
-    {
-      "when": {
-        "type": "block",
-        "facing": "west",
-        "sign": "west",
-        "red": "true",
-        "both": "true"
-      },
-      "apply": {
-        "model": "vanillarailways:block/semaphore_block_w_stop",
-        "y": 270
-      }
-    },
-    {
-      "when": {
-        "type": "block",
-        "facing": "west",
-        "sign": "west",
-        "red": "false"
-      },
-      "apply": {
-        "model": "vanillarailways:block/semaphore_block_e_go",
-        "y": 270
-      }
-    },
-    {
-      "when": {
-        "type": "block",
-        "facing": "west",
-        "sign": "west",
-        "red": "false",
-        "both": "true"
-      },
-      "apply": {
-        "model": "vanillarailways:block/semaphore_block_w_go",
-        "y": 270
-      }
-    },
-    {
-      "when": {
-        "type": "path",
-        "facing": "north",
-        "sign": "north",
-        "red": "true"
-      },
-      "apply": {
-        "model": "vanillarailways:block/semaphore_path_e_stop"
-      }
-    },
-    {
-      "when": {
-        "type": "path",
-        "facing": "north",
-        "sign": "north",
-        "red": "false"
-      },
-      "apply": {
-        "model": "vanillarailways:block/semaphore_path_e_go"
-      }
-    },
-    {
-      "when": {
-        "type": "path",
-        "facing": "north",
-        "sign": "east",
-        "red": "true"
-      },
-      "apply": {
-        "model": "vanillarailways:block/semaphore_path_e_stop",
-        "y": 90
-      }
-    },
-    {
-      "when": {
-        "type": "path",
-        "facing": "north",
-        "sign": "east",
-        "red": "false"
-      },
-      "apply": {
-        "model": "vanillarailways:block/semaphore_path_e_go",
-        "y": 90
-      }
-    },
-    {
-      "when": {
-        "type": "path",
-        "facing": "north",
-        "sign": "south",
-        "red": "true"
-      },
-      "apply": {
-        "model": "vanillarailways:block/semaphore_path_e_stop",
-        "y": 180
-      }
-    },
-    {
-      "when": {
-        "type": "path",
-        "facing": "north",
-        "sign": "south",
-        "red": "false"
-      },
-      "apply": {
-        "model": "vanillarailways:block/semaphore_path_e_go",
-        "y": 180
-      }
-    },
-    {
-      "when": {
-        "type": "path",
-        "facing": "north",
-        "sign": "west",
-        "red": "true"
-      },
-      "apply": {
-        "model": "vanillarailways:block/semaphore_path_w_stop",
-        "y": 270
-      }
-    },
-    {
-      "when": {
-        "type": "path",
-        "facing": "north",
-        "sign": "west",
-        "red": "false"
-      },
-      "apply": {
-        "model": "vanillarailways:block/semaphore_path_w_go",
-        "y": 270
-      }
-    },
-    {
-      "when": {
-        "type": "path",
-        "facing": "east",
-        "sign": "north",
-        "red": "true"
-      },
-      "apply": {
-        "model": "vanillarailways:block/semaphore_path_w_stop"
-      }
-    },
-    {
-      "when": {
-        "type": "path",
-        "facing": "east",
-        "sign": "north",
-        "red": "false"
-      },
-      "apply": {
-        "model": "vanillarailways:block/semaphore_path_w_go"
-      }
-    },
-    {
-      "when": {
-        "type": "path",
-        "facing": "east",
-        "sign": "east",
-        "red": "true"
-      },
-      "apply": {
-        "model": "vanillarailways:block/semaphore_path_e_stop",
-        "y": 90
-      }
-    },
-    {
-      "when": {
-        "type": "path",
-        "facing": "east",
-        "sign": "east",
-        "red": "false"
-      },
-      "apply": {
-        "model": "vanillarailways:block/semaphore_path_e_go",
-        "y": 90
-      }
-    },
-    {
-      "when": {
-        "type": "path",
-        "facing": "east",
-        "sign": "south",
-        "red": "true"
-      },
-      "apply": {
-        "model": "vanillarailways:block/semaphore_path_e_stop",
-        "y": 180
-      }
-    },
-    {
-      "when": {
-        "type": "path",
-        "facing": "east",
-        "sign": "south",
-        "red": "false"
-      },
-      "apply": {
-        "model": "vanillarailways:block/semaphore_path_e_go",
-        "y": 180
-      }
-    },
-    {
-      "when": {
-        "type": "path",
-        "facing": "east",
-        "sign": "west",
-        "red": "true"
-      },
-      "apply": {
-        "model": "vanillarailways:block/semaphore_path_e_stop",
-        "y": 270
-      }
-    },
-    {
-      "when": {
-        "type": "path",
-        "facing": "east",
-        "sign": "west",
-        "red": "false"
-      },
-      "apply": {
-        "model": "vanillarailways:block/semaphore_path_e_go",
-        "y": 270
-      }
-    },
-    {
-      "when": {
-        "type": "path",
-        "facing": "south",
-        "sign": "north",
-        "red": "true"
-      },
-      "apply": {
-        "model": "vanillarailways:block/semaphore_path_e_stop"
-      }
-    },
-    {
-      "when": {
-        "type": "path",
-        "facing": "south",
-        "sign": "north",
-        "red": "false"
-      },
-      "apply": {
-        "model": "vanillarailways:block/semaphore_path_e_go"
-      }
-    },
-    {
-      "when": {
-        "type": "path",
-        "facing": "south",
-        "sign": "east",
-        "red": "true"
-      },
-      "apply": {
-        "model": "vanillarailways:block/semaphore_path_w_stop",
-        "y": 90
-      }
-    },
-    {
-      "when": {
-        "type": "path",
-        "facing": "south",
-        "sign": "east",
-        "red": "false"
-      },
-      "apply": {
-        "model": "vanillarailways:block/semaphore_path_w_go",
-        "y": 90
-      }
-    },
-    {
-      "when": {
-        "type": "path",
-        "facing": "south",
-        "sign": "south",
-        "red": "true"
-      },
-      "apply": {
-        "model": "vanillarailways:block/semaphore_path_e_stop",
-        "y": 180
-      }
-    },
-    {
-      "when": {
-        "type": "path",
-        "facing": "south",
-        "sign": "south",
-        "red": "false"
-      },
-      "apply": {
-        "model": "vanillarailways:block/semaphore_path_e_go",
-        "y": 180
-      }
-    },
-    {
-      "when": {
-        "type": "path",
-        "facing": "south",
-        "sign": "west",
-        "red": "true"
-      },
-      "apply": {
-        "model": "vanillarailways:block/semaphore_path_e_stop",
-        "y": 270
-      }
-    },
-    {
-      "when": {
-        "type": "path",
-        "facing": "south",
-        "sign": "west",
-        "red": "false"
-      },
-      "apply": {
-        "model": "vanillarailways:block/semaphore_path_e_go",
-        "y": 270
-      }
-    },
-    {
-      "when": {
-        "type": "path",
-        "facing": "west",
-        "sign": "north",
-        "red": "true"
-      },
-      "apply": {
-        "model": "vanillarailways:block/semaphore_path_e_stop"
-      }
-    },
-    {
-      "when": {
-        "type": "path",
-        "facing": "west",
-        "sign": "north",
-        "red": "false"
-      },
-      "apply": {
-        "model": "vanillarailways:block/semaphore_path_e_go"
-      }
-    },
-    {
-      "when": {
-        "type": "path",
-        "facing": "west",
-        "sign": "east",
-        "red": "true"
-      },
-      "apply": {
-        "model": "vanillarailways:block/semaphore_path_e_stop",
-        "y": 90
-      }
-    },
-    {
-      "when": {
-        "type": "path",
-        "facing": "west",
-        "sign": "east",
-        "red": "false"
-      },
-      "apply": {
-        "model": "vanillarailways:block/semaphore_path_e_go",
-        "y": 90
-      }
-    },
-    {
-      "when": {
-        "type": "path",
-        "facing": "west",
-        "sign": "south",
-        "red": "true"
-      },
-      "apply": {
-        "model": "vanillarailways:block/semaphore_path_w_stop",
-        "y": 180
-      }
-    },
-    {
-      "when": {
-        "type": "path",
-        "facing": "west",
-        "sign": "south",
-        "red": "false"
-      },
-      "apply": {
-        "model": "vanillarailways:block/semaphore_path_w_go",
-        "y": 180
-      }
-    },
-    {
-      "when": {
-        "type": "path",
-        "facing": "west",
-        "sign": "west",
-        "red": "true"
-      },
-      "apply": {
-        "model": "vanillarailways:block/semaphore_path_e_stop",
-        "y": 270
-      }
-    },
-    {
-      "when": {
-        "type": "path",
-        "facing": "west",
-        "sign": "west",
-        "red": "false"
-      },
-      "apply": {
-        "model": "vanillarailways:block/semaphore_path_e_go",
-        "y": 270
-      }
-    },
-    {
-      "when": {
-        "type": "path_oneway",
-        "facing": "north",
-        "sign": "north",
-        "red": "true"
-      },
-      "apply": {
-        "model": "vanillarailways:block/semaphore_path_oneway_e_stop"
-      }
-    },
-    {
-      "when": {
-        "type": "path_oneway",
-        "facing": "north",
-        "sign": "north",
-        "red": "false"
-      },
-      "apply": {
-        "model": "vanillarailways:block/semaphore_path_oneway_e_go"
-      }
-    },
-    {
-      "when": {
-        "type": "path_oneway",
-        "facing": "north",
-        "sign": "east",
-        "red": "true"
-      },
-      "apply": {
-        "model": "vanillarailways:block/semaphore_path_oneway_e_stop",
-        "y": 90
-      }
-    },
-    {
-      "when": {
-        "type": "path_oneway",
-        "facing": "north",
-        "sign": "east",
-        "red": "false"
-      },
-      "apply": {
-        "model": "vanillarailways:block/semaphore_path_oneway_e_go",
-        "y": 90
-      }
-    },
-    {
-      "when": {
-        "type": "path_oneway",
-        "facing": "north",
-        "sign": "south",
-        "red": "true"
-      },
-      "apply": {
-        "model": "vanillarailways:block/semaphore_path_oneway_e_stop",
-        "y": 180
-      }
-    },
-    {
-      "when": {
-        "type": "path_oneway",
-        "facing": "north",
-        "sign": "south",
-        "red": "false"
-      },
-      "apply": {
-        "model": "vanillarailways:block/semaphore_path_oneway_e_go",
-        "y": 180
-      }
-    },
-    {
-      "when": {
-        "type": "path_oneway",
-        "facing": "north",
-        "sign": "west",
-        "red": "true"
-      },
-      "apply": {
-        "model": "vanillarailways:block/semaphore_path_oneway_w_stop",
-        "y": 270
-      }
-    },
-    {
-      "when": {
-        "type": "path_oneway",
-        "facing": "north",
-        "sign": "west",
-        "red": "false"
-      },
-      "apply": {
-        "model": "vanillarailways:block/semaphore_path_oneway_w_go",
-        "y": 270
-      }
-    },
-    {
-      "when": {
-        "type": "path_oneway",
-        "facing": "east",
-        "sign": "north",
-        "red": "true"
-      },
-      "apply": {
-        "model": "vanillarailways:block/semaphore_path_oneway_w_stop"
-      }
-    },
-    {
-      "when": {
-        "type": "path_oneway",
-        "facing": "east",
-        "sign": "north",
-        "red": "false"
-      },
-      "apply": {
-        "model": "vanillarailways:block/semaphore_path_oneway_w_go"
-      }
-    },
-    {
-      "when": {
-        "type": "path_oneway",
-        "facing": "east",
-        "sign": "east",
-        "red": "true"
-      },
-      "apply": {
-        "model": "vanillarailways:block/semaphore_path_oneway_e_stop",
-        "y": 90
-      }
-    },
-    {
-      "when": {
-        "type": "path_oneway",
-        "facing": "east",
-        "sign": "east",
-        "red": "false"
-      },
-      "apply": {
-        "model": "vanillarailways:block/semaphore_path_oneway_e_go",
-        "y": 90
-      }
-    },
-    {
-      "when": {
-        "type": "path_oneway",
-        "facing": "east",
-        "sign": "south",
-        "red": "true"
-      },
-      "apply": {
-        "model": "vanillarailways:block/semaphore_path_oneway_e_stop",
-        "y": 180
-      }
-    },
-    {
-      "when": {
-        "type": "path_oneway",
-        "facing": "east",
-        "sign": "south",
-        "red": "false"
-      },
-      "apply": {
-        "model": "vanillarailways:block/semaphore_path_oneway_e_go",
-        "y": 180
-      }
-    },
-    {
-      "when": {
-        "type": "path_oneway",
-        "facing": "east",
-        "sign": "west",
-        "red": "true"
-      },
-      "apply": {
-        "model": "vanillarailways:block/semaphore_path_oneway_e_stop",
-        "y": 270
-      }
-    },
-    {
-      "when": {
-        "type": "path_oneway",
-        "facing": "east",
-        "sign": "west",
-        "red": "false"
-      },
-      "apply": {
-        "model": "vanillarailways:block/semaphore_path_oneway_e_go",
-        "y": 270
-      }
-    },
-    {
-      "when": {
-        "type": "path_oneway",
-        "facing": "south",
-        "sign": "north",
-        "red": "true"
-      },
-      "apply": {
-        "model": "vanillarailways:block/semaphore_path_oneway_e_stop"
-      }
-    },
-    {
-      "when": {
-        "type": "path_oneway",
-        "facing": "south",
-        "sign": "north",
-        "red": "false"
-      },
-      "apply": {
-        "model": "vanillarailways:block/semaphore_path_oneway_e_go"
-      }
-    },
-    {
-      "when": {
-        "type": "path_oneway",
-        "facing": "south",
-        "sign": "east",
-        "red": "true"
-      },
-      "apply": {
-        "model": "vanillarailways:block/semaphore_path_oneway_w_stop",
-        "y": 90
-      }
-    },
-    {
-      "when": {
-        "type": "path_oneway",
-        "facing": "south",
-        "sign": "east",
-        "red": "false"
-      },
-      "apply": {
-        "model": "vanillarailways:block/semaphore_path_oneway_w_go",
-        "y": 90
-      }
-    },
-    {
-      "when": {
-        "type": "path_oneway",
-        "facing": "south",
-        "sign": "south",
-        "red": "true"
-      },
-      "apply": {
-        "model": "vanillarailways:block/semaphore_path_oneway_e_stop",
-        "y": 180
-      }
-    },
-    {
-      "when": {
-        "type": "path_oneway",
-        "facing": "south",
-        "sign": "south",
-        "red": "false"
-      },
-      "apply": {
-        "model": "vanillarailways:block/semaphore_path_oneway_e_go",
-        "y": 180
-      }
-    },
-    {
-      "when": {
-        "type": "path_oneway",
-        "facing": "south",
-        "sign": "west",
-        "red": "true"
-      },
-      "apply": {
-        "model": "vanillarailways:block/semaphore_path_oneway_e_stop",
-        "y": 270
-      }
-    },
-    {
-      "when": {
-        "type": "path_oneway",
-        "facing": "south",
-        "sign": "west",
-        "red": "false"
-      },
-      "apply": {
-        "model": "vanillarailways:block/semaphore_path_oneway_e_go",
-        "y": 270
-      }
-    },
-    {
-      "when": {
-        "type": "path_oneway",
-        "facing": "west",
-        "sign": "north",
-        "red": "true"
-      },
-      "apply": {
-        "model": "vanillarailways:block/semaphore_path_oneway_e_stop"
-      }
-    },
-    {
-      "when": {
-        "type": "path_oneway",
-        "facing": "west",
-        "sign": "north",
-        "red": "false"
-      },
-      "apply": {
-        "model": "vanillarailways:block/semaphore_path_oneway_e_go"
-      }
-    },
-    {
-      "when": {
-        "type": "path_oneway",
-        "facing": "west",
-        "sign": "east",
-        "red": "true"
-      },
-      "apply": {
-        "model": "vanillarailways:block/semaphore_path_oneway_e_stop",
-        "y": 90
-      }
-    },
-    {
-      "when": {
-        "type": "path_oneway",
-        "facing": "west",
-        "sign": "east",
-        "red": "false"
-      },
-      "apply": {
-        "model": "vanillarailways:block/semaphore_path_oneway_e_go",
-        "y": 90
-      }
-    },
-    {
-      "when": {
-        "type": "path_oneway",
-        "facing": "west",
-        "sign": "south",
-        "red": "true"
-      },
-      "apply": {
-        "model": "vanillarailways:block/semaphore_path_oneway_w_stop",
-        "y": 180
-      }
-    },
-    {
-      "when": {
-        "type": "path_oneway",
-        "facing": "west",
-        "sign": "south",
-        "red": "false"
-      },
-      "apply": {
-        "model": "vanillarailways:block/semaphore_path_oneway_w_go",
-        "y": 180
-      }
-    },
-    {
-      "when": {
-        "type": "path_oneway",
-        "facing": "west",
-        "sign": "west",
-        "red": "true"
-      },
-      "apply": {
-        "model": "vanillarailways:block/semaphore_path_oneway_e_stop",
-        "y": 270
-      }
-    },
-    {
-      "when": {
-        "type": "path_oneway",
-        "facing": "west",
-        "sign": "west",
-        "red": "false"
-      },
-      "apply": {
-        "model": "vanillarailways:block/semaphore_path_oneway_e_go",
-        "y": 270
-      }
-    },
-    {
-      "when": {
-        "type": "entry",
-        "facing": "north",
-        "sign": "north",
-        "red": "true"
-      },
-      "apply": {
-        "model": "vanillarailways:block/semaphore_entry_e_stop"
-      }
-    },
-    {
-      "when": {
-        "type": "entry",
-        "facing": "north",
-        "sign": "north",
-        "red": "true",
-        "both": "true"
-      },
-      "apply": {
-        "model": "vanillarailways:block/semaphore_entry_w_stop"
-      }
-    },
-    {
-      "when": {
-        "type": "entry",
-        "facing": "north",
-        "sign": "north",
-        "red": "false"
-      },
-      "apply": {
-        "model": "vanillarailways:block/semaphore_entry_e_go"
-      }
-    },
-    {
-      "when": {
-        "type": "entry",
-        "facing": "north",
-        "sign": "north",
-        "red": "false",
-        "both": "true"
-      },
-      "apply": {
-        "model": "vanillarailways:block/semaphore_entry_w_go"
-      }
-    },
-    {
-      "when": {
-        "type": "entry",
-        "facing": "north",
-        "sign": "east",
-        "red": "true"
-      },
-      "apply": {
-        "model": "vanillarailways:block/semaphore_entry_e_stop",
-        "y": 90
-      }
-    },
-    {
-      "when": {
-        "type": "entry",
-        "facing": "north",
-        "sign": "east",
-        "red": "true",
-        "both": "true"
-      },
-      "apply": {
-        "model": "vanillarailways:block/semaphore_entry_w_stop",
-        "y": 90
-      }
-    },
-    {
-      "when": {
-        "type": "entry",
-        "facing": "north",
-        "sign": "east",
-        "red": "false"
-      },
-      "apply": {
-        "model": "vanillarailways:block/semaphore_entry_e_go",
-        "y": 90
-      }
-    },
-    {
-      "when": {
-        "type": "entry",
-        "facing": "north",
-        "sign": "east",
-        "red": "false",
-        "both": "true"
-      },
-      "apply": {
-        "model": "vanillarailways:block/semaphore_entry_w_go",
-        "y": 90
-      }
-    },
-    {
-      "when": {
-        "type": "entry",
-        "facing": "north",
-        "sign": "south",
-        "red": "true"
-      },
-      "apply": {
-        "model": "vanillarailways:block/semaphore_entry_e_stop",
-        "y": 180
-      }
-    },
-    {
-      "when": {
-        "type": "entry",
-        "facing": "north",
-        "sign": "south",
-        "red": "true",
-        "both": "true"
-      },
-      "apply": {
-        "model": "vanillarailways:block/semaphore_entry_w_stop",
-        "y": 180
-      }
-    },
-    {
-      "when": {
-        "type": "entry",
-        "facing": "north",
-        "sign": "south",
-        "red": "false"
-      },
-      "apply": {
-        "model": "vanillarailways:block/semaphore_entry_e_go",
-        "y": 180
-      }
-    },
-    {
-      "when": {
-        "type": "entry",
-        "facing": "north",
-        "sign": "south",
-        "red": "false",
-        "both": "true"
-      },
-      "apply": {
-        "model": "vanillarailways:block/semaphore_entry_w_go",
-        "y": 180
-      }
-    },
-    {
-      "when": {
-        "type": "entry",
-        "facing": "north",
-        "sign": "west",
-        "red": "true"
-      },
-      "apply": {
-        "model": "vanillarailways:block/semaphore_entry_w_stop",
-        "y": 270
-      }
-    },
-    {
-      "when": {
-        "type": "entry",
-        "facing": "north",
-        "sign": "west",
-        "red": "true",
-        "both": "true"
-      },
-      "apply": {
-        "model": "vanillarailways:block/semaphore_entry_e_stop",
-        "y": 270
-      }
-    },
-    {
-      "when": {
-        "type": "entry",
-        "facing": "north",
-        "sign": "west",
-        "red": "false"
-      },
-      "apply": {
-        "model": "vanillarailways:block/semaphore_entry_w_go",
-        "y": 270
-      }
-    },
-    {
-      "when": {
-        "type": "entry",
-        "facing": "north",
-        "sign": "west",
-        "red": "false",
-        "both": "true"
-      },
-      "apply": {
-        "model": "vanillarailways:block/semaphore_entry_e_go",
-        "y": 270
-      }
-    },
-    {
-      "when": {
-        "type": "entry",
-        "facing": "east",
-        "sign": "north",
-        "red": "true"
-      },
-      "apply": {
-        "model": "vanillarailways:block/semaphore_entry_w_stop"
-      }
-    },
-    {
-      "when": {
-        "type": "entry",
-        "facing": "east",
-        "sign": "north",
-        "red": "true",
-        "both": "true"
-      },
-      "apply": {
-        "model": "vanillarailways:block/semaphore_entry_e_stop"
-      }
-    },
-    {
-      "when": {
-        "type": "entry",
-        "facing": "east",
-        "sign": "north",
-        "red": "false"
-      },
-      "apply": {
-        "model": "vanillarailways:block/semaphore_entry_w_go"
-      }
-    },
-    {
-      "when": {
-        "type": "entry",
-        "facing": "east",
-        "sign": "north",
-        "red": "false",
-        "both": "true"
-      },
-      "apply": {
-        "model": "vanillarailways:block/semaphore_entry_e_go"
-      }
-    },
-    {
-      "when": {
-        "type": "entry",
-        "facing": "east",
-        "sign": "east",
-        "red": "true"
-      },
-      "apply": {
-        "model": "vanillarailways:block/semaphore_entry_e_stop",
-        "y": 90
-      }
-    },
-    {
-      "when": {
-        "type": "entry",
-        "facing": "east",
-        "sign": "east",
-        "red": "true",
-        "both": "true"
-      },
-      "apply": {
-        "model": "vanillarailways:block/semaphore_entry_w_stop",
-        "y": 90
-      }
-    },
-    {
-      "when": {
-        "type": "entry",
-        "facing": "east",
-        "sign": "east",
-        "red": "false"
-      },
-      "apply": {
-        "model": "vanillarailways:block/semaphore_entry_e_go",
-        "y": 90
-      }
-    },
-    {
-      "when": {
-        "type": "entry",
-        "facing": "east",
-        "sign": "east",
-        "red": "false",
-        "both": "true"
-      },
-      "apply": {
-        "model": "vanillarailways:block/semaphore_entry_w_go",
-        "y": 90
-      }
-    },
-    {
-      "when": {
-        "type": "entry",
-        "facing": "east",
-        "sign": "south",
-        "red": "true"
-      },
-      "apply": {
-        "model": "vanillarailways:block/semaphore_entry_e_stop",
-        "y": 180
-      }
-    },
-    {
-      "when": {
-        "type": "entry",
-        "facing": "east",
-        "sign": "south",
-        "red": "true",
-        "both": "true"
-      },
-      "apply": {
-        "model": "vanillarailways:block/semaphore_entry_w_stop",
-        "y": 180
-      }
-    },
-    {
-      "when": {
-        "type": "entry",
-        "facing": "east",
-        "sign": "south",
-        "red": "false"
-      },
-      "apply": {
-        "model": "vanillarailways:block/semaphore_entry_e_go",
-        "y": 180
-      }
-    },
-    {
-      "when": {
-        "type": "entry",
-        "facing": "east",
-        "sign": "south",
-        "red": "false",
-        "both": "true"
-      },
-      "apply": {
-        "model": "vanillarailways:block/semaphore_entry_w_go",
-        "y": 180
-      }
-    },
-    {
-      "when": {
-        "type": "entry",
-        "facing": "east",
-        "sign": "west",
-        "red": "true"
-      },
-      "apply": {
-        "model": "vanillarailways:block/semaphore_entry_e_stop",
-        "y": 270
-      }
-    },
-    {
-      "when": {
-        "type": "entry",
-        "facing": "east",
-        "sign": "west",
-        "red": "true",
-        "both": "true"
-      },
-      "apply": {
-        "model": "vanillarailways:block/semaphore_entry_w_stop",
-        "y": 270
-      }
-    },
-    {
-      "when": {
-        "type": "entry",
-        "facing": "east",
-        "sign": "west",
-        "red": "false"
-      },
-      "apply": {
-        "model": "vanillarailways:block/semaphore_entry_e_go",
-        "y": 270
-      }
-    },
-    {
-      "when": {
-        "type": "entry",
-        "facing": "east",
-        "sign": "west",
-        "red": "false",
-        "both": "true"
-      },
-      "apply": {
-        "model": "vanillarailways:block/semaphore_entry_w_go",
-        "y": 270
-      }
-    },
-    {
-      "when": {
-        "type": "entry",
-        "facing": "south",
-        "sign": "north",
-        "red": "true"
-      },
-      "apply": {
-        "model": "vanillarailways:block/semaphore_entry_e_stop"
-      }
-    },
-    {
-      "when": {
-        "type": "entry",
-        "facing": "south",
-        "sign": "north",
-        "red": "true",
-        "both": "true"
-      },
-      "apply": {
-        "model": "vanillarailways:block/semaphore_entry_w_stop"
-      }
-    },
-    {
-      "when": {
-        "type": "entry",
-        "facing": "south",
-        "sign": "north",
-        "red": "false"
-      },
-      "apply": {
-        "model": "vanillarailways:block/semaphore_entry_e_go"
-      }
-    },
-    {
-      "when": {
-        "type": "entry",
-        "facing": "south",
-        "sign": "north",
-        "red": "false",
-        "both": "true"
-      },
-      "apply": {
-        "model": "vanillarailways:block/semaphore_entry_w_go"
-      }
-    },
-    {
-      "when": {
-        "type": "entry",
-        "facing": "south",
-        "sign": "east",
-        "red": "true"
-      },
-      "apply": {
-        "model": "vanillarailways:block/semaphore_entry_w_stop",
-        "y": 90
-      }
-    },
-    {
-      "when": {
-        "type": "entry",
-        "facing": "south",
-        "sign": "east",
-        "red": "true",
-        "both": "true"
-      },
-      "apply": {
-        "model": "vanillarailways:block/semaphore_entry_e_stop",
-        "y": 90
-      }
-    },
-    {
-      "when": {
-        "type": "entry",
-        "facing": "south",
-        "sign": "east",
-        "red": "false"
-      },
-      "apply": {
-        "model": "vanillarailways:block/semaphore_entry_w_go",
-        "y": 90
-      }
-    },
-    {
-      "when": {
-        "type": "entry",
-        "facing": "south",
-        "sign": "east",
-        "red": "false",
-        "both": "true"
-      },
-      "apply": {
-        "model": "vanillarailways:block/semaphore_entry_e_go",
-        "y": 90
-      }
-    },
-    {
-      "when": {
-        "type": "entry",
-        "facing": "south",
-        "sign": "south",
-        "red": "true"
-      },
-      "apply": {
-        "model": "vanillarailways:block/semaphore_entry_e_stop",
-        "y": 180
-      }
-    },
-    {
-      "when": {
-        "type": "entry",
-        "facing": "south",
-        "sign": "south",
-        "red": "true",
-        "both": "true"
-      },
-      "apply": {
-        "model": "vanillarailways:block/semaphore_entry_w_stop",
-        "y": 180
-      }
-    },
-    {
-      "when": {
-        "type": "entry",
-        "facing": "south",
-        "sign": "south",
-        "red": "false"
-      },
-      "apply": {
-        "model": "vanillarailways:block/semaphore_entry_e_go",
-        "y": 180
-      }
-    },
-    {
-      "when": {
-        "type": "entry",
-        "facing": "south",
-        "sign": "south",
-        "red": "false",
-        "both": "true"
-      },
-      "apply": {
-        "model": "vanillarailways:block/semaphore_entry_w_go",
-        "y": 180
-      }
-    },
-    {
-      "when": {
-        "type": "entry",
-        "facing": "south",
-        "sign": "west",
-        "red": "true"
-      },
-      "apply": {
-        "model": "vanillarailways:block/semaphore_entry_e_stop",
-        "y": 270
-      }
-    },
-    {
-      "when": {
-        "type": "entry",
-        "facing": "south",
-        "sign": "west",
-        "red": "true",
-        "both": "true"
-      },
-      "apply": {
-        "model": "vanillarailways:block/semaphore_entry_w_stop",
-        "y": 270
-      }
-    },
-    {
-      "when": {
-        "type": "entry",
-        "facing": "south",
-        "sign": "west",
-        "red": "false"
-      },
-      "apply": {
-        "model": "vanillarailways:block/semaphore_entry_e_go",
-        "y": 270
-      }
-    },
-    {
-      "when": {
-        "type": "entry",
-        "facing": "south",
-        "sign": "west",
-        "red": "false",
-        "both": "true"
-      },
-      "apply": {
-        "model": "vanillarailways:block/semaphore_entry_w_go",
-        "y": 270
-      }
-    },
-    {
-      "when": {
-        "type": "entry",
-        "facing": "west",
-        "sign": "north",
-        "red": "true"
-      },
-      "apply": {
-        "model": "vanillarailways:block/semaphore_entry_e_stop"
-      }
-    },
-    {
-      "when": {
-        "type": "entry",
-        "facing": "west",
-        "sign": "north",
-        "red": "true",
-        "both": "true"
-      },
-      "apply": {
-        "model": "vanillarailways:block/semaphore_entry_w_stop"
-      }
-    },
-    {
-      "when": {
-        "type": "entry",
-        "facing": "west",
-        "sign": "north",
-        "red": "false"
-      },
-      "apply": {
-        "model": "vanillarailways:block/semaphore_entry_e_go"
-      }
-    },
-    {
-      "when": {
-        "type": "entry",
-        "facing": "west",
-        "sign": "north",
-        "red": "false",
-        "both": "true"
-      },
-      "apply": {
-        "model": "vanillarailways:block/semaphore_entry_w_go"
-      }
-    },
-    {
-      "when": {
-        "type": "entry",
-        "facing": "west",
-        "sign": "east",
-        "red": "true"
-      },
-      "apply": {
-        "model": "vanillarailways:block/semaphore_entry_e_stop",
-        "y": 90
-      }
-    },
-    {
-      "when": {
-        "type": "entry",
-        "facing": "west",
-        "sign": "east",
-        "red": "true",
-        "both": "true"
-      },
-      "apply": {
-        "model": "vanillarailways:block/semaphore_entry_w_stop",
-        "y": 90
-      }
-    },
-    {
-      "when": {
-        "type": "entry",
-        "facing": "west",
-        "sign": "east",
-        "red": "false"
-      },
-      "apply": {
-        "model": "vanillarailways:block/semaphore_entry_e_go",
-        "y": 90
-      }
-    },
-    {
-      "when": {
-        "type": "entry",
-        "facing": "west",
-        "sign": "east",
-        "red": "false",
-        "both": "true"
-      },
-      "apply": {
-        "model": "vanillarailways:block/semaphore_entry_w_go",
-        "y": 90
-      }
-    },
-    {
-      "when": {
-        "type": "entry",
-        "facing": "west",
-        "sign": "south",
-        "red": "true"
-      },
-      "apply": {
-        "model": "vanillarailways:block/semaphore_entry_w_stop",
-        "y": 180
-      }
-    },
-    {
-      "when": {
-        "type": "entry",
-        "facing": "west",
-        "sign": "south",
-        "red": "true",
-        "both": "true"
-      },
-      "apply": {
-        "model": "vanillarailways:block/semaphore_entry_e_stop",
-        "y": 180
-      }
-    },
-    {
-      "when": {
-        "type": "entry",
-        "facing": "west",
-        "sign": "south",
-        "red": "false"
-      },
-      "apply": {
-        "model": "vanillarailways:block/semaphore_entry_w_go",
-        "y": 180
-      }
-    },
-    {
-      "when": {
-        "type": "entry",
-        "facing": "west",
-        "sign": "south",
-        "red": "false",
-        "both": "true"
-      },
-      "apply": {
-        "model": "vanillarailways:block/semaphore_entry_e_go",
-        "y": 180
-      }
-    },
-    {
-      "when": {
-        "type": "entry",
-        "facing": "west",
-        "sign": "west",
-        "red": "true"
-      },
-      "apply": {
-        "model": "vanillarailways:block/semaphore_entry_e_stop",
-        "y": 270
-      }
-    },
-    {
-      "when": {
-        "type": "entry",
-        "facing": "west",
-        "sign": "west",
-        "red": "true",
-        "both": "true"
-      },
-      "apply": {
-        "model": "vanillarailways:block/semaphore_entry_w_stop",
-        "y": 270
-      }
-    },
-    {
-      "when": {
-        "type": "entry",
-        "facing": "west",
-        "sign": "west",
-        "red": "false"
-      },
-      "apply": {
-        "model": "vanillarailways:block/semaphore_entry_e_go",
-        "y": 270
-      }
-    },
-    {
-      "when": {
-        "type": "entry",
-        "facing": "west",
-        "sign": "west",
-        "red": "false",
-        "both": "true"
-      },
-      "apply": {
-        "model": "vanillarailways:block/semaphore_entry_w_go",
-        "y": 270
-      }
-    },
-    {
-      "when": {
-        "type": "exit",
-        "facing": "north",
-        "sign": "north",
-        "red": "true"
-      },
-      "apply": {
-        "model": "vanillarailways:block/semaphore_exit_e_stop"
-      }
-    },
-    {
-      "when": {
-        "type": "exit",
-        "facing": "north",
-        "sign": "north",
-        "red": "true",
-        "both": "true"
-      },
-      "apply": {
-        "model": "vanillarailways:block/semaphore_exit_w_stop"
-      }
-    },
-    {
-      "when": {
-        "type": "exit",
-        "facing": "north",
-        "sign": "north",
-        "red": "false"
-      },
-      "apply": {
-        "model": "vanillarailways:block/semaphore_exit_e_go"
-      }
-    },
-    {
-      "when": {
-        "type": "exit",
-        "facing": "north",
-        "sign": "north",
-        "red": "false",
-        "both": "true"
-      },
-      "apply": {
-        "model": "vanillarailways:block/semaphore_exit_w_go"
-      }
-    },
-    {
-      "when": {
-        "type": "exit",
-        "facing": "north",
-        "sign": "east",
-        "red": "true"
-      },
-      "apply": {
-        "model": "vanillarailways:block/semaphore_exit_e_stop",
-        "y": 90
-      }
-    },
-    {
-      "when": {
-        "type": "exit",
-        "facing": "north",
-        "sign": "east",
-        "red": "true",
-        "both": "true"
-      },
-      "apply": {
-        "model": "vanillarailways:block/semaphore_exit_w_stop",
-        "y": 90
-      }
-    },
-    {
-      "when": {
-        "type": "exit",
-        "facing": "north",
-        "sign": "east",
-        "red": "false"
-      },
-      "apply": {
-        "model": "vanillarailways:block/semaphore_exit_e_go",
-        "y": 90
-      }
-    },
-    {
-      "when": {
-        "type": "exit",
-        "facing": "north",
-        "sign": "east",
-        "red": "false",
-        "both": "true"
-      },
-      "apply": {
-        "model": "vanillarailways:block/semaphore_exit_w_go",
-        "y": 90
-      }
-    },
-    {
-      "when": {
-        "type": "exit",
-        "facing": "north",
-        "sign": "south",
-        "red": "true"
-      },
-      "apply": {
-        "model": "vanillarailways:block/semaphore_exit_e_stop",
-        "y": 180
-      }
-    },
-    {
-      "when": {
-        "type": "exit",
-        "facing": "north",
-        "sign": "south",
-        "red": "true",
-        "both": "true"
-      },
-      "apply": {
-        "model": "vanillarailways:block/semaphore_exit_w_stop",
-        "y": 180
-      }
-    },
-    {
-      "when": {
-        "type": "exit",
-        "facing": "north",
-        "sign": "south",
-        "red": "false"
-      },
-      "apply": {
-        "model": "vanillarailways:block/semaphore_exit_e_go",
-        "y": 180
-      }
-    },
-    {
-      "when": {
-        "type": "exit",
-        "facing": "north",
-        "sign": "south",
-        "red": "false",
-        "both": "true"
-      },
-      "apply": {
-        "model": "vanillarailways:block/semaphore_exit_w_go",
-        "y": 180
-      }
-    },
-    {
-      "when": {
-        "type": "exit",
-        "facing": "north",
-        "sign": "west",
-        "red": "true"
-      },
-      "apply": {
-        "model": "vanillarailways:block/semaphore_exit_w_stop",
-        "y": 270
-      }
-    },
-    {
-      "when": {
-        "type": "exit",
-        "facing": "north",
-        "sign": "west",
-        "red": "true",
-        "both": "true"
-      },
-      "apply": {
-        "model": "vanillarailways:block/semaphore_exit_e_stop",
-        "y": 270
-      }
-    },
-    {
-      "when": {
-        "type": "exit",
-        "facing": "north",
-        "sign": "west",
-        "red": "false"
-      },
-      "apply": {
-        "model": "vanillarailways:block/semaphore_exit_w_go",
-        "y": 270
-      }
-    },
-    {
-      "when": {
-        "type": "exit",
-        "facing": "north",
-        "sign": "west",
-        "red": "false",
-        "both": "true"
-      },
-      "apply": {
-        "model": "vanillarailways:block/semaphore_exit_e_go",
-        "y": 270
-      }
-    },
-    {
-      "when": {
-        "type": "exit",
-        "facing": "east",
-        "sign": "north",
-        "red": "true"
-      },
-      "apply": {
-        "model": "vanillarailways:block/semaphore_exit_w_stop"
-      }
-    },
-    {
-      "when": {
-        "type": "exit",
-        "facing": "east",
-        "sign": "north",
-        "red": "true",
-        "both": "true"
-      },
-      "apply": {
-        "model": "vanillarailways:block/semaphore_exit_e_stop"
-      }
-    },
-    {
-      "when": {
-        "type": "exit",
-        "facing": "east",
-        "sign": "north",
-        "red": "false"
-      },
-      "apply": {
-        "model": "vanillarailways:block/semaphore_exit_w_go"
-      }
-    },
-    {
-      "when": {
-        "type": "exit",
-        "facing": "east",
-        "sign": "north",
-        "red": "false",
-        "both": "true"
-      },
-      "apply": {
-        "model": "vanillarailways:block/semaphore_exit_e_go"
-      }
-    },
-    {
-      "when": {
-        "type": "exit",
-        "facing": "east",
-        "sign": "east",
-        "red": "true"
-      },
-      "apply": {
-        "model": "vanillarailways:block/semaphore_exit_e_stop",
-        "y": 90
-      }
-    },
-    {
-      "when": {
-        "type": "exit",
-        "facing": "east",
-        "sign": "east",
-        "red": "true",
-        "both": "true"
-      },
-      "apply": {
-        "model": "vanillarailways:block/semaphore_exit_w_stop",
-        "y": 90
-      }
-    },
-    {
-      "when": {
-        "type": "exit",
-        "facing": "east",
-        "sign": "east",
-        "red": "false"
-      },
-      "apply": {
-        "model": "vanillarailways:block/semaphore_exit_e_go",
-        "y": 90
-      }
-    },
-    {
-      "when": {
-        "type": "exit",
-        "facing": "east",
-        "sign": "east",
-        "red": "false",
-        "both": "true"
-      },
-      "apply": {
-        "model": "vanillarailways:block/semaphore_exit_w_go",
-        "y": 90
-      }
-    },
-    {
-      "when": {
-        "type": "exit",
-        "facing": "east",
-        "sign": "south",
-        "red": "true"
-      },
-      "apply": {
-        "model": "vanillarailways:block/semaphore_exit_e_stop",
-        "y": 180
-      }
-    },
-    {
-      "when": {
-        "type": "exit",
-        "facing": "east",
-        "sign": "south",
-        "red": "true",
-        "both": "true"
-      },
-      "apply": {
-        "model": "vanillarailways:block/semaphore_exit_w_stop",
-        "y": 180
-      }
-    },
-    {
-      "when": {
-        "type": "exit",
-        "facing": "east",
-        "sign": "south",
-        "red": "false"
-      },
-      "apply": {
-        "model": "vanillarailways:block/semaphore_exit_e_go",
-        "y": 180
-      }
-    },
-    {
-      "when": {
-        "type": "exit",
-        "facing": "east",
-        "sign": "south",
-        "red": "false",
-        "both": "true"
-      },
-      "apply": {
-        "model": "vanillarailways:block/semaphore_exit_w_go",
-        "y": 180
-      }
-    },
-    {
-      "when": {
-        "type": "exit",
-        "facing": "east",
-        "sign": "west",
-        "red": "true"
-      },
-      "apply": {
-        "model": "vanillarailways:block/semaphore_exit_e_stop",
-        "y": 270
-      }
-    },
-    {
-      "when": {
-        "type": "exit",
-        "facing": "east",
-        "sign": "west",
-        "red": "true",
-        "both": "true"
-      },
-      "apply": {
-        "model": "vanillarailways:block/semaphore_exit_w_stop",
-        "y": 270
-      }
-    },
-    {
-      "when": {
-        "type": "exit",
-        "facing": "east",
-        "sign": "west",
-        "red": "false"
-      },
-      "apply": {
-        "model": "vanillarailways:block/semaphore_exit_e_go",
-        "y": 270
-      }
-    },
-    {
-      "when": {
-        "type": "exit",
-        "facing": "east",
-        "sign": "west",
-        "red": "false",
-        "both": "true"
-      },
-      "apply": {
-        "model": "vanillarailways:block/semaphore_exit_w_go",
-        "y": 270
-      }
-    },
-    {
-      "when": {
-        "type": "exit",
-        "facing": "south",
-        "sign": "north",
-        "red": "true"
-      },
-      "apply": {
-        "model": "vanillarailways:block/semaphore_exit_e_stop"
-      }
-    },
-    {
-      "when": {
-        "type": "exit",
-        "facing": "south",
-        "sign": "north",
-        "red": "true",
-        "both": "true"
-      },
-      "apply": {
-        "model": "vanillarailways:block/semaphore_exit_w_stop"
-      }
-    },
-    {
-      "when": {
-        "type": "exit",
-        "facing": "south",
-        "sign": "north",
-        "red": "false"
-      },
-      "apply": {
-        "model": "vanillarailways:block/semaphore_exit_e_go"
-      }
-    },
-    {
-      "when": {
-        "type": "exit",
-        "facing": "south",
-        "sign": "north",
-        "red": "false",
-        "both": "true"
-      },
-      "apply": {
-        "model": "vanillarailways:block/semaphore_exit_w_go"
-      }
-    },
-    {
-      "when": {
-        "type": "exit",
-        "facing": "south",
-        "sign": "east",
-        "red": "true"
-      },
-      "apply": {
-        "model": "vanillarailways:block/semaphore_exit_w_stop",
-        "y": 90
-      }
-    },
-    {
-      "when": {
-        "type": "exit",
-        "facing": "south",
-        "sign": "east",
-        "red": "true",
-        "both": "true"
-      },
-      "apply": {
-        "model": "vanillarailways:block/semaphore_exit_e_stop",
-        "y": 90
-      }
-    },
-    {
-      "when": {
-        "type": "exit",
-        "facing": "south",
-        "sign": "east",
-        "red": "false"
-      },
-      "apply": {
-        "model": "vanillarailways:block/semaphore_exit_w_go",
-        "y": 90
-      }
-    },
-    {
-      "when": {
-        "type": "exit",
-        "facing": "south",
-        "sign": "east",
-        "red": "false",
-        "both": "true"
-      },
-      "apply": {
-        "model": "vanillarailways:block/semaphore_exit_e_go",
-        "y": 90
-      }
-    },
-    {
-      "when": {
-        "type": "exit",
-        "facing": "south",
-        "sign": "south",
-        "red": "true"
-      },
-      "apply": {
-        "model": "vanillarailways:block/semaphore_exit_e_stop",
-        "y": 180
-      }
-    },
-    {
-      "when": {
-        "type": "exit",
-        "facing": "south",
-        "sign": "south",
-        "red": "true",
-        "both": "true"
-      },
-      "apply": {
-        "model": "vanillarailways:block/semaphore_exit_w_stop",
-        "y": 180
-      }
-    },
-    {
-      "when": {
-        "type": "exit",
-        "facing": "south",
-        "sign": "south",
-        "red": "false"
-      },
-      "apply": {
-        "model": "vanillarailways:block/semaphore_exit_e_go",
-        "y": 180
-      }
-    },
-    {
-      "when": {
-        "type": "exit",
-        "facing": "south",
-        "sign": "south",
-        "red": "false",
-        "both": "true"
-      },
-      "apply": {
-        "model": "vanillarailways:block/semaphore_exit_w_go",
-        "y": 180
-      }
-    },
-    {
-      "when": {
-        "type": "exit",
-        "facing": "south",
-        "sign": "west",
-        "red": "true"
-      },
-      "apply": {
-        "model": "vanillarailways:block/semaphore_exit_e_stop",
-        "y": 270
-      }
-    },
-    {
-      "when": {
-        "type": "exit",
-        "facing": "south",
-        "sign": "west",
-        "red": "true",
-        "both": "true"
-      },
-      "apply": {
-        "model": "vanillarailways:block/semaphore_exit_w_stop",
-        "y": 270
-      }
-    },
-    {
-      "when": {
-        "type": "exit",
-        "facing": "south",
-        "sign": "west",
-        "red": "false"
-      },
-      "apply": {
-        "model": "vanillarailways:block/semaphore_exit_e_go",
-        "y": 270
-      }
-    },
-    {
-      "when": {
-        "type": "exit",
-        "facing": "south",
-        "sign": "west",
-        "red": "false",
-        "both": "true"
-      },
-      "apply": {
-        "model": "vanillarailways:block/semaphore_exit_w_go",
-        "y": 270
-      }
-    },
-    {
-      "when": {
-        "type": "exit",
-        "facing": "west",
-        "sign": "north",
-        "red": "true"
-      },
-      "apply": {
-        "model": "vanillarailways:block/semaphore_exit_e_stop"
-      }
-    },
-    {
-      "when": {
-        "type": "exit",
-        "facing": "west",
-        "sign": "north",
-        "red": "true",
-        "both": "true"
-      },
-      "apply": {
-        "model": "vanillarailways:block/semaphore_exit_w_stop"
-      }
-    },
-    {
-      "when": {
-        "type": "exit",
-        "facing": "west",
-        "sign": "north",
-        "red": "false"
-      },
-      "apply": {
-        "model": "vanillarailways:block/semaphore_exit_e_go"
-      }
-    },
-    {
-      "when": {
-        "type": "exit",
-        "facing": "west",
-        "sign": "north",
-        "red": "false",
-        "both": "true"
-      },
-      "apply": {
-        "model": "vanillarailways:block/semaphore_exit_w_go"
-      }
-    },
-    {
-      "when": {
-        "type": "exit",
-        "facing": "west",
-        "sign": "east",
-        "red": "true"
-      },
-      "apply": {
-        "model": "vanillarailways:block/semaphore_exit_e_stop",
-        "y": 90
-      }
-    },
-    {
-      "when": {
-        "type": "exit",
-        "facing": "west",
-        "sign": "east",
-        "red": "true",
-        "both": "true"
-      },
-      "apply": {
-        "model": "vanillarailways:block/semaphore_exit_w_stop",
-        "y": 90
-      }
-    },
-    {
-      "when": {
-        "type": "exit",
-        "facing": "west",
-        "sign": "east",
-        "red": "false"
-      },
-      "apply": {
-        "model": "vanillarailways:block/semaphore_exit_e_go",
-        "y": 90
-      }
-    },
-    {
-      "when": {
-        "type": "exit",
-        "facing": "west",
-        "sign": "east",
-        "red": "false",
-        "both": "true"
-      },
-      "apply": {
-        "model": "vanillarailways:block/semaphore_exit_w_go",
-        "y": 90
-      }
-    },
-    {
-      "when": {
-        "type": "exit",
-        "facing": "west",
-        "sign": "south",
-        "red": "true"
-      },
-      "apply": {
-        "model": "vanillarailways:block/semaphore_exit_w_stop",
-        "y": 180
-      }
-    },
-    {
-      "when": {
-        "type": "exit",
-        "facing": "west",
-        "sign": "south",
-        "red": "true",
-        "both": "true"
-      },
-      "apply": {
-        "model": "vanillarailways:block/semaphore_exit_e_stop",
-        "y": 180
-      }
-    },
-    {
-      "when": {
-        "type": "exit",
-        "facing": "west",
-        "sign": "south",
-        "red": "false"
-      },
-      "apply": {
-        "model": "vanillarailways:block/semaphore_exit_w_go",
-        "y": 180
-      }
-    },
-    {
-      "when": {
-        "type": "exit",
-        "facing": "west",
-        "sign": "south",
-        "red": "false",
-        "both": "true"
-      },
-      "apply": {
-        "model": "vanillarailways:block/semaphore_exit_e_go",
-        "y": 180
-      }
-    },
-    {
-      "when": {
-        "type": "exit",
-        "facing": "west",
-        "sign": "west",
-        "red": "true"
-      },
-      "apply": {
-        "model": "vanillarailways:block/semaphore_exit_e_stop",
-        "y": 270
-      }
-    },
-    {
-      "when": {
-        "type": "exit",
-        "facing": "west",
-        "sign": "west",
-        "red": "true",
-        "both": "true"
-      },
-      "apply": {
-        "model": "vanillarailways:block/semaphore_exit_w_stop",
-        "y": 270
-      }
-    },
-    {
-      "when": {
-        "type": "exit",
-        "facing": "west",
-        "sign": "west",
-        "red": "false"
-      },
-      "apply": {
-        "model": "vanillarailways:block/semaphore_exit_e_go",
-        "y": 270
-      }
-    },
-    {
-      "when": {
-        "type": "exit",
-        "facing": "west",
-        "sign": "west",
-        "red": "false",
-        "both": "true"
-      },
-      "apply": {
-        "model": "vanillarailways:block/semaphore_exit_w_go",
-        "y": 270
-      }
-    },
-    {
-      "when": {
-        "type": "combo",
-        "facing": "north",
-        "sign": "north",
-        "red": "true"
-      },
-      "apply": {
-        "model": "vanillarailways:block/semaphore_combo_e_stop"
-      }
-    },
-    {
-      "when": {
-        "type": "combo",
-        "facing": "north",
-        "sign": "north",
-        "red": "true",
-        "both": "true"
-      },
-      "apply": {
-        "model": "vanillarailways:block/semaphore_combo_w_stop"
-      }
-    },
-    {
-      "when": {
-        "type": "combo",
-        "facing": "north",
-        "sign": "north",
-        "red": "false"
-      },
-      "apply": {
-        "model": "vanillarailways:block/semaphore_combo_e_go"
-      }
-    },
-    {
-      "when": {
-        "type": "combo",
-        "facing": "north",
-        "sign": "north",
-        "red": "false",
-        "both": "true"
-      },
-      "apply": {
-        "model": "vanillarailways:block/semaphore_combo_w_go"
-      }
-    },
-    {
-      "when": {
-        "type": "combo",
-        "facing": "north",
-        "sign": "east",
-        "red": "true"
-      },
-      "apply": {
-        "model": "vanillarailways:block/semaphore_combo_e_stop",
-        "y": 90
-      }
-    },
-    {
-      "when": {
-        "type": "combo",
-        "facing": "north",
-        "sign": "east",
-        "red": "true",
-        "both": "true"
-      },
-      "apply": {
-        "model": "vanillarailways:block/semaphore_combo_w_stop",
-        "y": 90
-      }
-    },
-    {
-      "when": {
-        "type": "combo",
-        "facing": "north",
-        "sign": "east",
-        "red": "false"
-      },
-      "apply": {
-        "model": "vanillarailways:block/semaphore_combo_e_go",
-        "y": 90
-      }
-    },
-    {
-      "when": {
-        "type": "combo",
-        "facing": "north",
-        "sign": "east",
-        "red": "false",
-        "both": "true"
-      },
-      "apply": {
-        "model": "vanillarailways:block/semaphore_combo_w_go",
-        "y": 90
-      }
-    },
-    {
-      "when": {
-        "type": "combo",
-        "facing": "north",
-        "sign": "south",
-        "red": "true"
-      },
-      "apply": {
-        "model": "vanillarailways:block/semaphore_combo_e_stop",
-        "y": 180
-      }
-    },
-    {
-      "when": {
-        "type": "combo",
-        "facing": "north",
-        "sign": "south",
-        "red": "true",
-        "both": "true"
-      },
-      "apply": {
-        "model": "vanillarailways:block/semaphore_combo_w_stop",
-        "y": 180
-      }
-    },
-    {
-      "when": {
-        "type": "combo",
-        "facing": "north",
-        "sign": "south",
-        "red": "false"
-      },
-      "apply": {
-        "model": "vanillarailways:block/semaphore_combo_e_go",
-        "y": 180
-      }
-    },
-    {
-      "when": {
-        "type": "combo",
-        "facing": "north",
-        "sign": "south",
-        "red": "false",
-        "both": "true"
-      },
-      "apply": {
-        "model": "vanillarailways:block/semaphore_combo_w_go",
-        "y": 180
-      }
-    },
-    {
-      "when": {
-        "type": "combo",
-        "facing": "north",
-        "sign": "west",
-        "red": "true"
-      },
-      "apply": {
-        "model": "vanillarailways:block/semaphore_combo_w_stop",
-        "y": 270
-      }
-    },
-    {
-      "when": {
-        "type": "combo",
-        "facing": "north",
-        "sign": "west",
-        "red": "true",
-        "both": "true"
-      },
-      "apply": {
-        "model": "vanillarailways:block/semaphore_combo_e_stop",
-        "y": 270
-      }
-    },
-    {
-      "when": {
-        "type": "combo",
-        "facing": "north",
-        "sign": "west",
-        "red": "false"
-      },
-      "apply": {
-        "model": "vanillarailways:block/semaphore_combo_w_go",
-        "y": 270
-      }
-    },
-    {
-      "when": {
-        "type": "combo",
-        "facing": "north",
-        "sign": "west",
-        "red": "false",
-        "both": "true"
-      },
-      "apply": {
-        "model": "vanillarailways:block/semaphore_combo_e_go",
-        "y": 270
-      }
-    },
-    {
-      "when": {
-        "type": "combo",
-        "facing": "east",
-        "sign": "north",
-        "red": "true"
-      },
-      "apply": {
-        "model": "vanillarailways:block/semaphore_combo_w_stop"
-      }
-    },
-    {
-      "when": {
-        "type": "combo",
-        "facing": "east",
-        "sign": "north",
-        "red": "true",
-        "both": "true"
-      },
-      "apply": {
-        "model": "vanillarailways:block/semaphore_combo_e_stop"
-      }
-    },
-    {
-      "when": {
-        "type": "combo",
-        "facing": "east",
-        "sign": "north",
-        "red": "false"
-      },
-      "apply": {
-        "model": "vanillarailways:block/semaphore_combo_w_go"
-      }
-    },
-    {
-      "when": {
-        "type": "combo",
-        "facing": "east",
-        "sign": "north",
-        "red": "false",
-        "both": "true"
-      },
-      "apply": {
-        "model": "vanillarailways:block/semaphore_combo_e_go"
-      }
-    },
-    {
-      "when": {
-        "type": "combo",
-        "facing": "east",
-        "sign": "east",
-        "red": "true"
-      },
-      "apply": {
-        "model": "vanillarailways:block/semaphore_combo_e_stop",
-        "y": 90
-      }
-    },
-    {
-      "when": {
-        "type": "combo",
-        "facing": "east",
-        "sign": "east",
-        "red": "true",
-        "both": "true"
-      },
-      "apply": {
-        "model": "vanillarailways:block/semaphore_combo_w_stop",
-        "y": 90
-      }
-    },
-    {
-      "when": {
-        "type": "combo",
-        "facing": "east",
-        "sign": "east",
-        "red": "false"
-      },
-      "apply": {
-        "model": "vanillarailways:block/semaphore_combo_e_go",
-        "y": 90
-      }
-    },
-    {
-      "when": {
-        "type": "combo",
-        "facing": "east",
-        "sign": "east",
-        "red": "false",
-        "both": "true"
-      },
-      "apply": {
-        "model": "vanillarailways:block/semaphore_combo_w_go",
-        "y": 90
-      }
-    },
-    {
-      "when": {
-        "type": "combo",
-        "facing": "east",
-        "sign": "south",
-        "red": "true"
-      },
-      "apply": {
-        "model": "vanillarailways:block/semaphore_combo_e_stop",
-        "y": 180
-      }
-    },
-    {
-      "when": {
-        "type": "combo",
-        "facing": "east",
-        "sign": "south",
-        "red": "true",
-        "both": "true"
-      },
-      "apply": {
-        "model": "vanillarailways:block/semaphore_combo_w_stop",
-        "y": 180
-      }
-    },
-    {
-      "when": {
-        "type": "combo",
-        "facing": "east",
-        "sign": "south",
-        "red": "false"
-      },
-      "apply": {
-        "model": "vanillarailways:block/semaphore_combo_e_go",
-        "y": 180
-      }
-    },
-    {
-      "when": {
-        "type": "combo",
-        "facing": "east",
-        "sign": "south",
-        "red": "false",
-        "both": "true"
-      },
-      "apply": {
-        "model": "vanillarailways:block/semaphore_combo_w_go",
-        "y": 180
-      }
-    },
-    {
-      "when": {
-        "type": "combo",
-        "facing": "east",
-        "sign": "west",
-        "red": "true"
-      },
-      "apply": {
-        "model": "vanillarailways:block/semaphore_combo_e_stop",
-        "y": 270
-      }
-    },
-    {
-      "when": {
-        "type": "combo",
-        "facing": "east",
-        "sign": "west",
-        "red": "true",
-        "both": "true"
-      },
-      "apply": {
-        "model": "vanillarailways:block/semaphore_combo_w_stop",
-        "y": 270
-      }
-    },
-    {
-      "when": {
-        "type": "combo",
-        "facing": "east",
-        "sign": "west",
-        "red": "false"
-      },
-      "apply": {
-        "model": "vanillarailways:block/semaphore_combo_e_go",
-        "y": 270
-      }
-    },
-    {
-      "when": {
-        "type": "combo",
-        "facing": "east",
-        "sign": "west",
-        "red": "false",
-        "both": "true"
-      },
-      "apply": {
-        "model": "vanillarailways:block/semaphore_combo_w_go",
-        "y": 270
-      }
-    },
-    {
-      "when": {
-        "type": "combo",
-        "facing": "south",
-        "sign": "north",
-        "red": "true"
-      },
-      "apply": {
-        "model": "vanillarailways:block/semaphore_combo_e_stop"
-      }
-    },
-    {
-      "when": {
-        "type": "combo",
-        "facing": "south",
-        "sign": "north",
-        "red": "true",
-        "both": "true"
-      },
-      "apply": {
-        "model": "vanillarailways:block/semaphore_combo_w_stop"
-      }
-    },
-    {
-      "when": {
-        "type": "combo",
-        "facing": "south",
-        "sign": "north",
-        "red": "false"
-      },
-      "apply": {
-        "model": "vanillarailways:block/semaphore_combo_e_go"
-      }
-    },
-    {
-      "when": {
-        "type": "combo",
-        "facing": "south",
-        "sign": "north",
-        "red": "false",
-        "both": "true"
-      },
-      "apply": {
-        "model": "vanillarailways:block/semaphore_combo_w_go"
-      }
-    },
-    {
-      "when": {
-        "type": "combo",
-        "facing": "south",
-        "sign": "east",
-        "red": "true"
-      },
-      "apply": {
-        "model": "vanillarailways:block/semaphore_combo_w_stop",
-        "y": 90
-      }
-    },
-    {
-      "when": {
-        "type": "combo",
-        "facing": "south",
-        "sign": "east",
-        "red": "true",
-        "both": "true"
-      },
-      "apply": {
-        "model": "vanillarailways:block/semaphore_combo_e_stop",
-        "y": 90
-      }
-    },
-    {
-      "when": {
-        "type": "combo",
-        "facing": "south",
-        "sign": "east",
-        "red": "false"
-      },
-      "apply": {
-        "model": "vanillarailways:block/semaphore_combo_w_go",
-        "y": 90
-      }
-    },
-    {
-      "when": {
-        "type": "combo",
-        "facing": "south",
-        "sign": "east",
-        "red": "false",
-        "both": "true"
-      },
-      "apply": {
-        "model": "vanillarailways:block/semaphore_combo_e_go",
-        "y": 90
-      }
-    },
-    {
-      "when": {
-        "type": "combo",
-        "facing": "south",
-        "sign": "south",
-        "red": "true"
-      },
-      "apply": {
-        "model": "vanillarailways:block/semaphore_combo_e_stop",
-        "y": 180
-      }
-    },
-    {
-      "when": {
-        "type": "combo",
-        "facing": "south",
-        "sign": "south",
-        "red": "true",
-        "both": "true"
-      },
-      "apply": {
-        "model": "vanillarailways:block/semaphore_combo_w_stop",
-        "y": 180
-      }
-    },
-    {
-      "when": {
-        "type": "combo",
-        "facing": "south",
-        "sign": "south",
-        "red": "false"
-      },
-      "apply": {
-        "model": "vanillarailways:block/semaphore_combo_e_go",
-        "y": 180
-      }
-    },
-    {
-      "when": {
-        "type": "combo",
-        "facing": "south",
-        "sign": "south",
-        "red": "false",
-        "both": "true"
-      },
-      "apply": {
-        "model": "vanillarailways:block/semaphore_combo_w_go",
-        "y": 180
-      }
-    },
-    {
-      "when": {
-        "type": "combo",
-        "facing": "south",
-        "sign": "west",
-        "red": "true"
-      },
-      "apply": {
-        "model": "vanillarailways:block/semaphore_combo_e_stop",
-        "y": 270
-      }
-    },
-    {
-      "when": {
-        "type": "combo",
-        "facing": "south",
-        "sign": "west",
-        "red": "true",
-        "both": "true"
-      },
-      "apply": {
-        "model": "vanillarailways:block/semaphore_combo_w_stop",
-        "y": 270
-      }
-    },
-    {
-      "when": {
-        "type": "combo",
-        "facing": "south",
-        "sign": "west",
-        "red": "false"
-      },
-      "apply": {
-        "model": "vanillarailways:block/semaphore_combo_e_go",
-        "y": 270
-      }
-    },
-    {
-      "when": {
-        "type": "combo",
-        "facing": "south",
-        "sign": "west",
-        "red": "false",
-        "both": "true"
-      },
-      "apply": {
-        "model": "vanillarailways:block/semaphore_combo_w_go",
-        "y": 270
-      }
-    },
-    {
-      "when": {
-        "type": "combo",
-        "facing": "west",
-        "sign": "north",
-        "red": "true"
-      },
-      "apply": {
-        "model": "vanillarailways:block/semaphore_combo_e_stop"
-      }
-    },
-    {
-      "when": {
-        "type": "combo",
-        "facing": "west",
-        "sign": "north",
-        "red": "true",
-        "both": "true"
-      },
-      "apply": {
-        "model": "vanillarailways:block/semaphore_combo_w_stop"
-      }
-    },
-    {
-      "when": {
-        "type": "combo",
-        "facing": "west",
-        "sign": "north",
-        "red": "false"
-      },
-      "apply": {
-        "model": "vanillarailways:block/semaphore_combo_e_go"
-      }
-    },
-    {
-      "when": {
-        "type": "combo",
-        "facing": "west",
-        "sign": "north",
-        "red": "false",
-        "both": "true"
-      },
-      "apply": {
-        "model": "vanillarailways:block/semaphore_combo_w_go"
-      }
-    },
-    {
-      "when": {
-        "type": "combo",
-        "facing": "west",
-        "sign": "east",
-        "red": "true"
-      },
-      "apply": {
-        "model": "vanillarailways:block/semaphore_combo_e_stop",
-        "y": 90
-      }
-    },
-    {
-      "when": {
-        "type": "combo",
-        "facing": "west",
-        "sign": "east",
-        "red": "true",
-        "both": "true"
-      },
-      "apply": {
-        "model": "vanillarailways:block/semaphore_combo_w_stop",
-        "y": 90
-      }
-    },
-    {
-      "when": {
-        "type": "combo",
-        "facing": "west",
-        "sign": "east",
-        "red": "false"
-      },
-      "apply": {
-        "model": "vanillarailways:block/semaphore_combo_e_go",
-        "y": 90
-      }
-    },
-    {
-      "when": {
-        "type": "combo",
-        "facing": "west",
-        "sign": "east",
-        "red": "false",
-        "both": "true"
-      },
-      "apply": {
-        "model": "vanillarailways:block/semaphore_combo_w_go",
-        "y": 90
-      }
-    },
-    {
-      "when": {
-        "type": "combo",
-        "facing": "west",
-        "sign": "south",
-        "red": "true"
-      },
-      "apply": {
-        "model": "vanillarailways:block/semaphore_combo_w_stop",
-        "y": 180
-      }
-    },
-    {
-      "when": {
-        "type": "combo",
-        "facing": "west",
-        "sign": "south",
-        "red": "true",
-        "both": "true"
-      },
-      "apply": {
-        "model": "vanillarailways:block/semaphore_combo_e_stop",
-        "y": 180
-      }
-    },
-    {
-      "when": {
-        "type": "combo",
-        "facing": "west",
-        "sign": "south",
-        "red": "false"
-      },
-      "apply": {
-        "model": "vanillarailways:block/semaphore_combo_w_go",
-        "y": 180
-      }
-    },
-    {
-      "when": {
-        "type": "combo",
-        "facing": "west",
-        "sign": "south",
-        "red": "false",
-        "both": "true"
-      },
-      "apply": {
-        "model": "vanillarailways:block/semaphore_combo_e_go",
-        "y": 180
-      }
-    },
-    {
-      "when": {
-        "type": "combo",
-        "facing": "west",
-        "sign": "west",
-        "red": "true"
-      },
-      "apply": {
-        "model": "vanillarailways:block/semaphore_combo_e_stop",
-        "y": 270
-      }
-    },
-    {
-      "when": {
-        "type": "combo",
-        "facing": "west",
-        "sign": "west",
-        "red": "true",
-        "both": "true"
-      },
-      "apply": {
-        "model": "vanillarailways:block/semaphore_combo_w_stop",
-        "y": 270
-      }
-    },
-    {
-      "when": {
-        "type": "combo",
-        "facing": "west",
-        "sign": "west",
-        "red": "false"
-      },
-      "apply": {
-        "model": "vanillarailways:block/semaphore_combo_e_go",
-        "y": 270
-      }
-    },
-    {
-      "when": {
-        "type": "combo",
-        "facing": "west",
-        "sign": "west",
-        "red": "false",
-        "both": "true"
-      },
-      "apply": {
-        "model": "vanillarailways:block/semaphore_combo_w_go",
-        "y": 270
-      }
-    }
-  ]
+ "multipart": [
+  {
+   "when": {
+    "facing": "north|south"
+   },
+   "apply": {
+    "model": "vanillarailways:block/rail_straight"
+   }
+  },
+  {
+   "when": {
+    "facing": "east|west"
+   },
+   "apply": {
+    "model": "vanillarailways:block/rail_straight",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "sign": "north",
+    "wood": "oak"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_post_oak"
+   }
+  },
+  {
+   "when": {
+    "sign": "north",
+    "wood": "spruce"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_post_spruce"
+   }
+  },
+  {
+   "when": {
+    "sign": "north",
+    "wood": "birch"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_post_birch"
+   }
+  },
+  {
+   "when": {
+    "sign": "north",
+    "wood": "jungle"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_post_jungle"
+   }
+  },
+  {
+   "when": {
+    "sign": "north",
+    "wood": "acacia"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_post_acacia"
+   }
+  },
+  {
+   "when": {
+    "sign": "north",
+    "wood": "dark_oak"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_post_dark_oak"
+   }
+  },
+  {
+   "when": {
+    "sign": "north",
+    "wood": "mangrove"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_post_mangrove"
+   }
+  },
+  {
+   "when": {
+    "sign": "north",
+    "wood": "cherry"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_post_cherry"
+   }
+  },
+  {
+   "when": {
+    "sign": "north",
+    "wood": "bamboo"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_post_bamboo"
+   }
+  },
+  {
+   "when": {
+    "sign": "north",
+    "wood": "crimson"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_post_crimson"
+   }
+  },
+  {
+   "when": {
+    "sign": "north",
+    "wood": "warped"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_post_warped"
+   }
+  },
+  {
+   "when": {
+    "sign": "east",
+    "wood": "oak"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_post_oak",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "sign": "east",
+    "wood": "spruce"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_post_spruce",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "sign": "east",
+    "wood": "birch"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_post_birch",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "sign": "east",
+    "wood": "jungle"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_post_jungle",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "sign": "east",
+    "wood": "acacia"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_post_acacia",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "sign": "east",
+    "wood": "dark_oak"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_post_dark_oak",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "sign": "east",
+    "wood": "mangrove"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_post_mangrove",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "sign": "east",
+    "wood": "cherry"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_post_cherry",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "sign": "east",
+    "wood": "bamboo"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_post_bamboo",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "sign": "east",
+    "wood": "crimson"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_post_crimson",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "sign": "east",
+    "wood": "warped"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_post_warped",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "sign": "south",
+    "wood": "oak"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_post_oak",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "sign": "south",
+    "wood": "spruce"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_post_spruce",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "sign": "south",
+    "wood": "birch"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_post_birch",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "sign": "south",
+    "wood": "jungle"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_post_jungle",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "sign": "south",
+    "wood": "acacia"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_post_acacia",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "sign": "south",
+    "wood": "dark_oak"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_post_dark_oak",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "sign": "south",
+    "wood": "mangrove"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_post_mangrove",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "sign": "south",
+    "wood": "cherry"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_post_cherry",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "sign": "south",
+    "wood": "bamboo"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_post_bamboo",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "sign": "south",
+    "wood": "crimson"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_post_crimson",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "sign": "south",
+    "wood": "warped"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_post_warped",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "sign": "west",
+    "wood": "oak"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_post_oak",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "sign": "west",
+    "wood": "spruce"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_post_spruce",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "sign": "west",
+    "wood": "birch"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_post_birch",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "sign": "west",
+    "wood": "jungle"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_post_jungle",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "sign": "west",
+    "wood": "acacia"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_post_acacia",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "sign": "west",
+    "wood": "dark_oak"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_post_dark_oak",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "sign": "west",
+    "wood": "mangrove"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_post_mangrove",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "sign": "west",
+    "wood": "cherry"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_post_cherry",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "sign": "west",
+    "wood": "bamboo"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_post_bamboo",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "sign": "west",
+    "wood": "crimson"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_post_crimson",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "sign": "west",
+    "wood": "warped"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_post_warped",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "type": "block",
+    "facing": "north",
+    "sign": "north",
+    "red": "true"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_block_e_stop"
+   }
+  },
+  {
+   "when": {
+    "type": "block",
+    "facing": "north",
+    "sign": "north",
+    "red": "true",
+    "both": "true"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_block_w_stop"
+   }
+  },
+  {
+   "when": {
+    "type": "block",
+    "facing": "north",
+    "sign": "north",
+    "red": "false"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_block_e_go"
+   }
+  },
+  {
+   "when": {
+    "type": "block",
+    "facing": "north",
+    "sign": "north",
+    "red": "false",
+    "both": "true"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_block_w_go"
+   }
+  },
+  {
+   "when": {
+    "type": "block",
+    "facing": "north",
+    "sign": "east",
+    "red": "true"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_block_e_stop",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "type": "block",
+    "facing": "north",
+    "sign": "east",
+    "red": "true",
+    "both": "true"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_block_w_stop",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "type": "block",
+    "facing": "north",
+    "sign": "east",
+    "red": "false"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_block_e_go",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "type": "block",
+    "facing": "north",
+    "sign": "east",
+    "red": "false",
+    "both": "true"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_block_w_go",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "type": "block",
+    "facing": "north",
+    "sign": "south",
+    "red": "true"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_block_e_stop",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "type": "block",
+    "facing": "north",
+    "sign": "south",
+    "red": "true",
+    "both": "true"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_block_w_stop",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "type": "block",
+    "facing": "north",
+    "sign": "south",
+    "red": "false"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_block_e_go",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "type": "block",
+    "facing": "north",
+    "sign": "south",
+    "red": "false",
+    "both": "true"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_block_w_go",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "type": "block",
+    "facing": "north",
+    "sign": "west",
+    "red": "true"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_block_w_stop",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "type": "block",
+    "facing": "north",
+    "sign": "west",
+    "red": "true",
+    "both": "true"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_block_e_stop",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "type": "block",
+    "facing": "north",
+    "sign": "west",
+    "red": "false"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_block_w_go",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "type": "block",
+    "facing": "north",
+    "sign": "west",
+    "red": "false",
+    "both": "true"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_block_e_go",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "type": "block",
+    "facing": "east",
+    "sign": "north",
+    "red": "true"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_block_w_stop"
+   }
+  },
+  {
+   "when": {
+    "type": "block",
+    "facing": "east",
+    "sign": "north",
+    "red": "true",
+    "both": "true"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_block_e_stop"
+   }
+  },
+  {
+   "when": {
+    "type": "block",
+    "facing": "east",
+    "sign": "north",
+    "red": "false"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_block_w_go"
+   }
+  },
+  {
+   "when": {
+    "type": "block",
+    "facing": "east",
+    "sign": "north",
+    "red": "false",
+    "both": "true"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_block_e_go"
+   }
+  },
+  {
+   "when": {
+    "type": "block",
+    "facing": "east",
+    "sign": "east",
+    "red": "true"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_block_e_stop",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "type": "block",
+    "facing": "east",
+    "sign": "east",
+    "red": "true",
+    "both": "true"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_block_w_stop",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "type": "block",
+    "facing": "east",
+    "sign": "east",
+    "red": "false"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_block_e_go",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "type": "block",
+    "facing": "east",
+    "sign": "east",
+    "red": "false",
+    "both": "true"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_block_w_go",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "type": "block",
+    "facing": "east",
+    "sign": "south",
+    "red": "true"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_block_e_stop",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "type": "block",
+    "facing": "east",
+    "sign": "south",
+    "red": "true",
+    "both": "true"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_block_w_stop",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "type": "block",
+    "facing": "east",
+    "sign": "south",
+    "red": "false"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_block_e_go",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "type": "block",
+    "facing": "east",
+    "sign": "south",
+    "red": "false",
+    "both": "true"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_block_w_go",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "type": "block",
+    "facing": "east",
+    "sign": "west",
+    "red": "true"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_block_e_stop",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "type": "block",
+    "facing": "east",
+    "sign": "west",
+    "red": "true",
+    "both": "true"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_block_w_stop",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "type": "block",
+    "facing": "east",
+    "sign": "west",
+    "red": "false"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_block_e_go",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "type": "block",
+    "facing": "east",
+    "sign": "west",
+    "red": "false",
+    "both": "true"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_block_w_go",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "type": "block",
+    "facing": "south",
+    "sign": "north",
+    "red": "true"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_block_e_stop"
+   }
+  },
+  {
+   "when": {
+    "type": "block",
+    "facing": "south",
+    "sign": "north",
+    "red": "true",
+    "both": "true"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_block_w_stop"
+   }
+  },
+  {
+   "when": {
+    "type": "block",
+    "facing": "south",
+    "sign": "north",
+    "red": "false"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_block_e_go"
+   }
+  },
+  {
+   "when": {
+    "type": "block",
+    "facing": "south",
+    "sign": "north",
+    "red": "false",
+    "both": "true"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_block_w_go"
+   }
+  },
+  {
+   "when": {
+    "type": "block",
+    "facing": "south",
+    "sign": "east",
+    "red": "true"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_block_w_stop",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "type": "block",
+    "facing": "south",
+    "sign": "east",
+    "red": "true",
+    "both": "true"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_block_e_stop",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "type": "block",
+    "facing": "south",
+    "sign": "east",
+    "red": "false"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_block_w_go",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "type": "block",
+    "facing": "south",
+    "sign": "east",
+    "red": "false",
+    "both": "true"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_block_e_go",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "type": "block",
+    "facing": "south",
+    "sign": "south",
+    "red": "true"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_block_e_stop",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "type": "block",
+    "facing": "south",
+    "sign": "south",
+    "red": "true",
+    "both": "true"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_block_w_stop",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "type": "block",
+    "facing": "south",
+    "sign": "south",
+    "red": "false"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_block_e_go",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "type": "block",
+    "facing": "south",
+    "sign": "south",
+    "red": "false",
+    "both": "true"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_block_w_go",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "type": "block",
+    "facing": "south",
+    "sign": "west",
+    "red": "true"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_block_e_stop",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "type": "block",
+    "facing": "south",
+    "sign": "west",
+    "red": "true",
+    "both": "true"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_block_w_stop",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "type": "block",
+    "facing": "south",
+    "sign": "west",
+    "red": "false"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_block_e_go",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "type": "block",
+    "facing": "south",
+    "sign": "west",
+    "red": "false",
+    "both": "true"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_block_w_go",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "type": "block",
+    "facing": "west",
+    "sign": "north",
+    "red": "true"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_block_e_stop"
+   }
+  },
+  {
+   "when": {
+    "type": "block",
+    "facing": "west",
+    "sign": "north",
+    "red": "true",
+    "both": "true"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_block_w_stop"
+   }
+  },
+  {
+   "when": {
+    "type": "block",
+    "facing": "west",
+    "sign": "north",
+    "red": "false"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_block_e_go"
+   }
+  },
+  {
+   "when": {
+    "type": "block",
+    "facing": "west",
+    "sign": "north",
+    "red": "false",
+    "both": "true"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_block_w_go"
+   }
+  },
+  {
+   "when": {
+    "type": "block",
+    "facing": "west",
+    "sign": "east",
+    "red": "true"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_block_e_stop",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "type": "block",
+    "facing": "west",
+    "sign": "east",
+    "red": "true",
+    "both": "true"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_block_w_stop",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "type": "block",
+    "facing": "west",
+    "sign": "east",
+    "red": "false"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_block_e_go",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "type": "block",
+    "facing": "west",
+    "sign": "east",
+    "red": "false",
+    "both": "true"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_block_w_go",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "type": "block",
+    "facing": "west",
+    "sign": "south",
+    "red": "true"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_block_w_stop",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "type": "block",
+    "facing": "west",
+    "sign": "south",
+    "red": "true",
+    "both": "true"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_block_e_stop",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "type": "block",
+    "facing": "west",
+    "sign": "south",
+    "red": "false"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_block_w_go",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "type": "block",
+    "facing": "west",
+    "sign": "south",
+    "red": "false",
+    "both": "true"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_block_e_go",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "type": "block",
+    "facing": "west",
+    "sign": "west",
+    "red": "true"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_block_e_stop",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "type": "block",
+    "facing": "west",
+    "sign": "west",
+    "red": "true",
+    "both": "true"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_block_w_stop",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "type": "block",
+    "facing": "west",
+    "sign": "west",
+    "red": "false"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_block_e_go",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "type": "block",
+    "facing": "west",
+    "sign": "west",
+    "red": "false",
+    "both": "true"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_block_w_go",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "type": "path",
+    "facing": "north",
+    "sign": "north",
+    "red": "true"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_path_e_stop"
+   }
+  },
+  {
+   "when": {
+    "type": "path",
+    "facing": "north",
+    "sign": "north",
+    "red": "false"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_path_e_go"
+   }
+  },
+  {
+   "when": {
+    "type": "path",
+    "facing": "north",
+    "sign": "east",
+    "red": "true"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_path_e_stop",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "type": "path",
+    "facing": "north",
+    "sign": "east",
+    "red": "false"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_path_e_go",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "type": "path",
+    "facing": "north",
+    "sign": "south",
+    "red": "true"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_path_e_stop",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "type": "path",
+    "facing": "north",
+    "sign": "south",
+    "red": "false"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_path_e_go",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "type": "path",
+    "facing": "north",
+    "sign": "west",
+    "red": "true"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_path_w_stop",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "type": "path",
+    "facing": "north",
+    "sign": "west",
+    "red": "false"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_path_w_go",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "type": "path",
+    "facing": "east",
+    "sign": "north",
+    "red": "true"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_path_w_stop"
+   }
+  },
+  {
+   "when": {
+    "type": "path",
+    "facing": "east",
+    "sign": "north",
+    "red": "false"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_path_w_go"
+   }
+  },
+  {
+   "when": {
+    "type": "path",
+    "facing": "east",
+    "sign": "east",
+    "red": "true"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_path_e_stop",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "type": "path",
+    "facing": "east",
+    "sign": "east",
+    "red": "false"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_path_e_go",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "type": "path",
+    "facing": "east",
+    "sign": "south",
+    "red": "true"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_path_e_stop",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "type": "path",
+    "facing": "east",
+    "sign": "south",
+    "red": "false"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_path_e_go",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "type": "path",
+    "facing": "east",
+    "sign": "west",
+    "red": "true"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_path_e_stop",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "type": "path",
+    "facing": "east",
+    "sign": "west",
+    "red": "false"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_path_e_go",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "type": "path",
+    "facing": "south",
+    "sign": "north",
+    "red": "true"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_path_e_stop"
+   }
+  },
+  {
+   "when": {
+    "type": "path",
+    "facing": "south",
+    "sign": "north",
+    "red": "false"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_path_e_go"
+   }
+  },
+  {
+   "when": {
+    "type": "path",
+    "facing": "south",
+    "sign": "east",
+    "red": "true"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_path_w_stop",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "type": "path",
+    "facing": "south",
+    "sign": "east",
+    "red": "false"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_path_w_go",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "type": "path",
+    "facing": "south",
+    "sign": "south",
+    "red": "true"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_path_e_stop",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "type": "path",
+    "facing": "south",
+    "sign": "south",
+    "red": "false"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_path_e_go",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "type": "path",
+    "facing": "south",
+    "sign": "west",
+    "red": "true"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_path_e_stop",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "type": "path",
+    "facing": "south",
+    "sign": "west",
+    "red": "false"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_path_e_go",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "type": "path",
+    "facing": "west",
+    "sign": "north",
+    "red": "true"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_path_e_stop"
+   }
+  },
+  {
+   "when": {
+    "type": "path",
+    "facing": "west",
+    "sign": "north",
+    "red": "false"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_path_e_go"
+   }
+  },
+  {
+   "when": {
+    "type": "path",
+    "facing": "west",
+    "sign": "east",
+    "red": "true"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_path_e_stop",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "type": "path",
+    "facing": "west",
+    "sign": "east",
+    "red": "false"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_path_e_go",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "type": "path",
+    "facing": "west",
+    "sign": "south",
+    "red": "true"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_path_w_stop",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "type": "path",
+    "facing": "west",
+    "sign": "south",
+    "red": "false"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_path_w_go",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "type": "path",
+    "facing": "west",
+    "sign": "west",
+    "red": "true"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_path_e_stop",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "type": "path",
+    "facing": "west",
+    "sign": "west",
+    "red": "false"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_path_e_go",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "type": "path_oneway",
+    "facing": "north",
+    "sign": "north",
+    "red": "true"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_path_oneway_e_stop"
+   }
+  },
+  {
+   "when": {
+    "type": "path_oneway",
+    "facing": "north",
+    "sign": "north",
+    "red": "false"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_path_oneway_e_go"
+   }
+  },
+  {
+   "when": {
+    "type": "path_oneway",
+    "facing": "north",
+    "sign": "east",
+    "red": "true"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_path_oneway_e_stop",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "type": "path_oneway",
+    "facing": "north",
+    "sign": "east",
+    "red": "false"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_path_oneway_e_go",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "type": "path_oneway",
+    "facing": "north",
+    "sign": "south",
+    "red": "true"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_path_oneway_e_stop",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "type": "path_oneway",
+    "facing": "north",
+    "sign": "south",
+    "red": "false"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_path_oneway_e_go",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "type": "path_oneway",
+    "facing": "north",
+    "sign": "west",
+    "red": "true"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_path_oneway_w_stop",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "type": "path_oneway",
+    "facing": "north",
+    "sign": "west",
+    "red": "false"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_path_oneway_w_go",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "type": "path_oneway",
+    "facing": "east",
+    "sign": "north",
+    "red": "true"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_path_oneway_w_stop"
+   }
+  },
+  {
+   "when": {
+    "type": "path_oneway",
+    "facing": "east",
+    "sign": "north",
+    "red": "false"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_path_oneway_w_go"
+   }
+  },
+  {
+   "when": {
+    "type": "path_oneway",
+    "facing": "east",
+    "sign": "east",
+    "red": "true"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_path_oneway_e_stop",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "type": "path_oneway",
+    "facing": "east",
+    "sign": "east",
+    "red": "false"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_path_oneway_e_go",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "type": "path_oneway",
+    "facing": "east",
+    "sign": "south",
+    "red": "true"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_path_oneway_e_stop",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "type": "path_oneway",
+    "facing": "east",
+    "sign": "south",
+    "red": "false"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_path_oneway_e_go",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "type": "path_oneway",
+    "facing": "east",
+    "sign": "west",
+    "red": "true"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_path_oneway_e_stop",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "type": "path_oneway",
+    "facing": "east",
+    "sign": "west",
+    "red": "false"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_path_oneway_e_go",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "type": "path_oneway",
+    "facing": "south",
+    "sign": "north",
+    "red": "true"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_path_oneway_e_stop"
+   }
+  },
+  {
+   "when": {
+    "type": "path_oneway",
+    "facing": "south",
+    "sign": "north",
+    "red": "false"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_path_oneway_e_go"
+   }
+  },
+  {
+   "when": {
+    "type": "path_oneway",
+    "facing": "south",
+    "sign": "east",
+    "red": "true"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_path_oneway_w_stop",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "type": "path_oneway",
+    "facing": "south",
+    "sign": "east",
+    "red": "false"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_path_oneway_w_go",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "type": "path_oneway",
+    "facing": "south",
+    "sign": "south",
+    "red": "true"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_path_oneway_e_stop",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "type": "path_oneway",
+    "facing": "south",
+    "sign": "south",
+    "red": "false"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_path_oneway_e_go",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "type": "path_oneway",
+    "facing": "south",
+    "sign": "west",
+    "red": "true"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_path_oneway_e_stop",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "type": "path_oneway",
+    "facing": "south",
+    "sign": "west",
+    "red": "false"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_path_oneway_e_go",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "type": "path_oneway",
+    "facing": "west",
+    "sign": "north",
+    "red": "true"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_path_oneway_e_stop"
+   }
+  },
+  {
+   "when": {
+    "type": "path_oneway",
+    "facing": "west",
+    "sign": "north",
+    "red": "false"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_path_oneway_e_go"
+   }
+  },
+  {
+   "when": {
+    "type": "path_oneway",
+    "facing": "west",
+    "sign": "east",
+    "red": "true"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_path_oneway_e_stop",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "type": "path_oneway",
+    "facing": "west",
+    "sign": "east",
+    "red": "false"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_path_oneway_e_go",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "type": "path_oneway",
+    "facing": "west",
+    "sign": "south",
+    "red": "true"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_path_oneway_w_stop",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "type": "path_oneway",
+    "facing": "west",
+    "sign": "south",
+    "red": "false"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_path_oneway_w_go",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "type": "path_oneway",
+    "facing": "west",
+    "sign": "west",
+    "red": "true"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_path_oneway_e_stop",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "type": "path_oneway",
+    "facing": "west",
+    "sign": "west",
+    "red": "false"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_path_oneway_e_go",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "type": "entry",
+    "facing": "north",
+    "sign": "north",
+    "red": "true"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_entry_e_stop"
+   }
+  },
+  {
+   "when": {
+    "type": "entry",
+    "facing": "north",
+    "sign": "north",
+    "red": "true",
+    "both": "true"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_entry_w_stop"
+   }
+  },
+  {
+   "when": {
+    "type": "entry",
+    "facing": "north",
+    "sign": "north",
+    "red": "false"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_entry_e_go"
+   }
+  },
+  {
+   "when": {
+    "type": "entry",
+    "facing": "north",
+    "sign": "north",
+    "red": "false",
+    "both": "true"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_entry_w_go"
+   }
+  },
+  {
+   "when": {
+    "type": "entry",
+    "facing": "north",
+    "sign": "east",
+    "red": "true"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_entry_e_stop",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "type": "entry",
+    "facing": "north",
+    "sign": "east",
+    "red": "true",
+    "both": "true"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_entry_w_stop",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "type": "entry",
+    "facing": "north",
+    "sign": "east",
+    "red": "false"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_entry_e_go",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "type": "entry",
+    "facing": "north",
+    "sign": "east",
+    "red": "false",
+    "both": "true"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_entry_w_go",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "type": "entry",
+    "facing": "north",
+    "sign": "south",
+    "red": "true"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_entry_e_stop",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "type": "entry",
+    "facing": "north",
+    "sign": "south",
+    "red": "true",
+    "both": "true"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_entry_w_stop",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "type": "entry",
+    "facing": "north",
+    "sign": "south",
+    "red": "false"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_entry_e_go",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "type": "entry",
+    "facing": "north",
+    "sign": "south",
+    "red": "false",
+    "both": "true"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_entry_w_go",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "type": "entry",
+    "facing": "north",
+    "sign": "west",
+    "red": "true"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_entry_w_stop",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "type": "entry",
+    "facing": "north",
+    "sign": "west",
+    "red": "true",
+    "both": "true"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_entry_e_stop",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "type": "entry",
+    "facing": "north",
+    "sign": "west",
+    "red": "false"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_entry_w_go",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "type": "entry",
+    "facing": "north",
+    "sign": "west",
+    "red": "false",
+    "both": "true"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_entry_e_go",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "type": "entry",
+    "facing": "east",
+    "sign": "north",
+    "red": "true"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_entry_w_stop"
+   }
+  },
+  {
+   "when": {
+    "type": "entry",
+    "facing": "east",
+    "sign": "north",
+    "red": "true",
+    "both": "true"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_entry_e_stop"
+   }
+  },
+  {
+   "when": {
+    "type": "entry",
+    "facing": "east",
+    "sign": "north",
+    "red": "false"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_entry_w_go"
+   }
+  },
+  {
+   "when": {
+    "type": "entry",
+    "facing": "east",
+    "sign": "north",
+    "red": "false",
+    "both": "true"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_entry_e_go"
+   }
+  },
+  {
+   "when": {
+    "type": "entry",
+    "facing": "east",
+    "sign": "east",
+    "red": "true"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_entry_e_stop",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "type": "entry",
+    "facing": "east",
+    "sign": "east",
+    "red": "true",
+    "both": "true"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_entry_w_stop",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "type": "entry",
+    "facing": "east",
+    "sign": "east",
+    "red": "false"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_entry_e_go",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "type": "entry",
+    "facing": "east",
+    "sign": "east",
+    "red": "false",
+    "both": "true"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_entry_w_go",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "type": "entry",
+    "facing": "east",
+    "sign": "south",
+    "red": "true"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_entry_e_stop",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "type": "entry",
+    "facing": "east",
+    "sign": "south",
+    "red": "true",
+    "both": "true"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_entry_w_stop",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "type": "entry",
+    "facing": "east",
+    "sign": "south",
+    "red": "false"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_entry_e_go",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "type": "entry",
+    "facing": "east",
+    "sign": "south",
+    "red": "false",
+    "both": "true"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_entry_w_go",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "type": "entry",
+    "facing": "east",
+    "sign": "west",
+    "red": "true"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_entry_e_stop",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "type": "entry",
+    "facing": "east",
+    "sign": "west",
+    "red": "true",
+    "both": "true"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_entry_w_stop",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "type": "entry",
+    "facing": "east",
+    "sign": "west",
+    "red": "false"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_entry_e_go",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "type": "entry",
+    "facing": "east",
+    "sign": "west",
+    "red": "false",
+    "both": "true"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_entry_w_go",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "type": "entry",
+    "facing": "south",
+    "sign": "north",
+    "red": "true"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_entry_e_stop"
+   }
+  },
+  {
+   "when": {
+    "type": "entry",
+    "facing": "south",
+    "sign": "north",
+    "red": "true",
+    "both": "true"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_entry_w_stop"
+   }
+  },
+  {
+   "when": {
+    "type": "entry",
+    "facing": "south",
+    "sign": "north",
+    "red": "false"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_entry_e_go"
+   }
+  },
+  {
+   "when": {
+    "type": "entry",
+    "facing": "south",
+    "sign": "north",
+    "red": "false",
+    "both": "true"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_entry_w_go"
+   }
+  },
+  {
+   "when": {
+    "type": "entry",
+    "facing": "south",
+    "sign": "east",
+    "red": "true"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_entry_w_stop",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "type": "entry",
+    "facing": "south",
+    "sign": "east",
+    "red": "true",
+    "both": "true"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_entry_e_stop",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "type": "entry",
+    "facing": "south",
+    "sign": "east",
+    "red": "false"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_entry_w_go",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "type": "entry",
+    "facing": "south",
+    "sign": "east",
+    "red": "false",
+    "both": "true"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_entry_e_go",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "type": "entry",
+    "facing": "south",
+    "sign": "south",
+    "red": "true"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_entry_e_stop",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "type": "entry",
+    "facing": "south",
+    "sign": "south",
+    "red": "true",
+    "both": "true"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_entry_w_stop",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "type": "entry",
+    "facing": "south",
+    "sign": "south",
+    "red": "false"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_entry_e_go",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "type": "entry",
+    "facing": "south",
+    "sign": "south",
+    "red": "false",
+    "both": "true"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_entry_w_go",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "type": "entry",
+    "facing": "south",
+    "sign": "west",
+    "red": "true"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_entry_e_stop",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "type": "entry",
+    "facing": "south",
+    "sign": "west",
+    "red": "true",
+    "both": "true"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_entry_w_stop",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "type": "entry",
+    "facing": "south",
+    "sign": "west",
+    "red": "false"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_entry_e_go",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "type": "entry",
+    "facing": "south",
+    "sign": "west",
+    "red": "false",
+    "both": "true"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_entry_w_go",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "type": "entry",
+    "facing": "west",
+    "sign": "north",
+    "red": "true"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_entry_e_stop"
+   }
+  },
+  {
+   "when": {
+    "type": "entry",
+    "facing": "west",
+    "sign": "north",
+    "red": "true",
+    "both": "true"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_entry_w_stop"
+   }
+  },
+  {
+   "when": {
+    "type": "entry",
+    "facing": "west",
+    "sign": "north",
+    "red": "false"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_entry_e_go"
+   }
+  },
+  {
+   "when": {
+    "type": "entry",
+    "facing": "west",
+    "sign": "north",
+    "red": "false",
+    "both": "true"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_entry_w_go"
+   }
+  },
+  {
+   "when": {
+    "type": "entry",
+    "facing": "west",
+    "sign": "east",
+    "red": "true"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_entry_e_stop",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "type": "entry",
+    "facing": "west",
+    "sign": "east",
+    "red": "true",
+    "both": "true"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_entry_w_stop",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "type": "entry",
+    "facing": "west",
+    "sign": "east",
+    "red": "false"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_entry_e_go",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "type": "entry",
+    "facing": "west",
+    "sign": "east",
+    "red": "false",
+    "both": "true"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_entry_w_go",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "type": "entry",
+    "facing": "west",
+    "sign": "south",
+    "red": "true"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_entry_w_stop",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "type": "entry",
+    "facing": "west",
+    "sign": "south",
+    "red": "true",
+    "both": "true"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_entry_e_stop",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "type": "entry",
+    "facing": "west",
+    "sign": "south",
+    "red": "false"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_entry_w_go",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "type": "entry",
+    "facing": "west",
+    "sign": "south",
+    "red": "false",
+    "both": "true"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_entry_e_go",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "type": "entry",
+    "facing": "west",
+    "sign": "west",
+    "red": "true"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_entry_e_stop",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "type": "entry",
+    "facing": "west",
+    "sign": "west",
+    "red": "true",
+    "both": "true"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_entry_w_stop",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "type": "entry",
+    "facing": "west",
+    "sign": "west",
+    "red": "false"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_entry_e_go",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "type": "entry",
+    "facing": "west",
+    "sign": "west",
+    "red": "false",
+    "both": "true"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_entry_w_go",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "type": "exit",
+    "facing": "north",
+    "sign": "north",
+    "red": "true"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_exit_e_stop"
+   }
+  },
+  {
+   "when": {
+    "type": "exit",
+    "facing": "north",
+    "sign": "north",
+    "red": "true",
+    "both": "true"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_exit_w_stop"
+   }
+  },
+  {
+   "when": {
+    "type": "exit",
+    "facing": "north",
+    "sign": "north",
+    "red": "false"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_exit_e_go"
+   }
+  },
+  {
+   "when": {
+    "type": "exit",
+    "facing": "north",
+    "sign": "north",
+    "red": "false",
+    "both": "true"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_exit_w_go"
+   }
+  },
+  {
+   "when": {
+    "type": "exit",
+    "facing": "north",
+    "sign": "east",
+    "red": "true"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_exit_e_stop",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "type": "exit",
+    "facing": "north",
+    "sign": "east",
+    "red": "true",
+    "both": "true"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_exit_w_stop",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "type": "exit",
+    "facing": "north",
+    "sign": "east",
+    "red": "false"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_exit_e_go",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "type": "exit",
+    "facing": "north",
+    "sign": "east",
+    "red": "false",
+    "both": "true"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_exit_w_go",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "type": "exit",
+    "facing": "north",
+    "sign": "south",
+    "red": "true"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_exit_e_stop",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "type": "exit",
+    "facing": "north",
+    "sign": "south",
+    "red": "true",
+    "both": "true"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_exit_w_stop",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "type": "exit",
+    "facing": "north",
+    "sign": "south",
+    "red": "false"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_exit_e_go",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "type": "exit",
+    "facing": "north",
+    "sign": "south",
+    "red": "false",
+    "both": "true"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_exit_w_go",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "type": "exit",
+    "facing": "north",
+    "sign": "west",
+    "red": "true"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_exit_w_stop",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "type": "exit",
+    "facing": "north",
+    "sign": "west",
+    "red": "true",
+    "both": "true"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_exit_e_stop",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "type": "exit",
+    "facing": "north",
+    "sign": "west",
+    "red": "false"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_exit_w_go",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "type": "exit",
+    "facing": "north",
+    "sign": "west",
+    "red": "false",
+    "both": "true"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_exit_e_go",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "type": "exit",
+    "facing": "east",
+    "sign": "north",
+    "red": "true"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_exit_w_stop"
+   }
+  },
+  {
+   "when": {
+    "type": "exit",
+    "facing": "east",
+    "sign": "north",
+    "red": "true",
+    "both": "true"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_exit_e_stop"
+   }
+  },
+  {
+   "when": {
+    "type": "exit",
+    "facing": "east",
+    "sign": "north",
+    "red": "false"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_exit_w_go"
+   }
+  },
+  {
+   "when": {
+    "type": "exit",
+    "facing": "east",
+    "sign": "north",
+    "red": "false",
+    "both": "true"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_exit_e_go"
+   }
+  },
+  {
+   "when": {
+    "type": "exit",
+    "facing": "east",
+    "sign": "east",
+    "red": "true"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_exit_e_stop",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "type": "exit",
+    "facing": "east",
+    "sign": "east",
+    "red": "true",
+    "both": "true"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_exit_w_stop",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "type": "exit",
+    "facing": "east",
+    "sign": "east",
+    "red": "false"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_exit_e_go",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "type": "exit",
+    "facing": "east",
+    "sign": "east",
+    "red": "false",
+    "both": "true"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_exit_w_go",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "type": "exit",
+    "facing": "east",
+    "sign": "south",
+    "red": "true"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_exit_e_stop",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "type": "exit",
+    "facing": "east",
+    "sign": "south",
+    "red": "true",
+    "both": "true"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_exit_w_stop",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "type": "exit",
+    "facing": "east",
+    "sign": "south",
+    "red": "false"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_exit_e_go",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "type": "exit",
+    "facing": "east",
+    "sign": "south",
+    "red": "false",
+    "both": "true"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_exit_w_go",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "type": "exit",
+    "facing": "east",
+    "sign": "west",
+    "red": "true"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_exit_e_stop",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "type": "exit",
+    "facing": "east",
+    "sign": "west",
+    "red": "true",
+    "both": "true"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_exit_w_stop",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "type": "exit",
+    "facing": "east",
+    "sign": "west",
+    "red": "false"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_exit_e_go",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "type": "exit",
+    "facing": "east",
+    "sign": "west",
+    "red": "false",
+    "both": "true"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_exit_w_go",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "type": "exit",
+    "facing": "south",
+    "sign": "north",
+    "red": "true"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_exit_e_stop"
+   }
+  },
+  {
+   "when": {
+    "type": "exit",
+    "facing": "south",
+    "sign": "north",
+    "red": "true",
+    "both": "true"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_exit_w_stop"
+   }
+  },
+  {
+   "when": {
+    "type": "exit",
+    "facing": "south",
+    "sign": "north",
+    "red": "false"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_exit_e_go"
+   }
+  },
+  {
+   "when": {
+    "type": "exit",
+    "facing": "south",
+    "sign": "north",
+    "red": "false",
+    "both": "true"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_exit_w_go"
+   }
+  },
+  {
+   "when": {
+    "type": "exit",
+    "facing": "south",
+    "sign": "east",
+    "red": "true"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_exit_w_stop",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "type": "exit",
+    "facing": "south",
+    "sign": "east",
+    "red": "true",
+    "both": "true"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_exit_e_stop",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "type": "exit",
+    "facing": "south",
+    "sign": "east",
+    "red": "false"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_exit_w_go",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "type": "exit",
+    "facing": "south",
+    "sign": "east",
+    "red": "false",
+    "both": "true"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_exit_e_go",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "type": "exit",
+    "facing": "south",
+    "sign": "south",
+    "red": "true"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_exit_e_stop",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "type": "exit",
+    "facing": "south",
+    "sign": "south",
+    "red": "true",
+    "both": "true"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_exit_w_stop",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "type": "exit",
+    "facing": "south",
+    "sign": "south",
+    "red": "false"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_exit_e_go",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "type": "exit",
+    "facing": "south",
+    "sign": "south",
+    "red": "false",
+    "both": "true"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_exit_w_go",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "type": "exit",
+    "facing": "south",
+    "sign": "west",
+    "red": "true"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_exit_e_stop",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "type": "exit",
+    "facing": "south",
+    "sign": "west",
+    "red": "true",
+    "both": "true"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_exit_w_stop",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "type": "exit",
+    "facing": "south",
+    "sign": "west",
+    "red": "false"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_exit_e_go",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "type": "exit",
+    "facing": "south",
+    "sign": "west",
+    "red": "false",
+    "both": "true"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_exit_w_go",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "type": "exit",
+    "facing": "west",
+    "sign": "north",
+    "red": "true"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_exit_e_stop"
+   }
+  },
+  {
+   "when": {
+    "type": "exit",
+    "facing": "west",
+    "sign": "north",
+    "red": "true",
+    "both": "true"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_exit_w_stop"
+   }
+  },
+  {
+   "when": {
+    "type": "exit",
+    "facing": "west",
+    "sign": "north",
+    "red": "false"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_exit_e_go"
+   }
+  },
+  {
+   "when": {
+    "type": "exit",
+    "facing": "west",
+    "sign": "north",
+    "red": "false",
+    "both": "true"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_exit_w_go"
+   }
+  },
+  {
+   "when": {
+    "type": "exit",
+    "facing": "west",
+    "sign": "east",
+    "red": "true"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_exit_e_stop",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "type": "exit",
+    "facing": "west",
+    "sign": "east",
+    "red": "true",
+    "both": "true"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_exit_w_stop",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "type": "exit",
+    "facing": "west",
+    "sign": "east",
+    "red": "false"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_exit_e_go",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "type": "exit",
+    "facing": "west",
+    "sign": "east",
+    "red": "false",
+    "both": "true"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_exit_w_go",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "type": "exit",
+    "facing": "west",
+    "sign": "south",
+    "red": "true"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_exit_w_stop",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "type": "exit",
+    "facing": "west",
+    "sign": "south",
+    "red": "true",
+    "both": "true"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_exit_e_stop",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "type": "exit",
+    "facing": "west",
+    "sign": "south",
+    "red": "false"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_exit_w_go",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "type": "exit",
+    "facing": "west",
+    "sign": "south",
+    "red": "false",
+    "both": "true"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_exit_e_go",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "type": "exit",
+    "facing": "west",
+    "sign": "west",
+    "red": "true"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_exit_e_stop",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "type": "exit",
+    "facing": "west",
+    "sign": "west",
+    "red": "true",
+    "both": "true"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_exit_w_stop",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "type": "exit",
+    "facing": "west",
+    "sign": "west",
+    "red": "false"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_exit_e_go",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "type": "exit",
+    "facing": "west",
+    "sign": "west",
+    "red": "false",
+    "both": "true"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_exit_w_go",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "type": "combo",
+    "facing": "north",
+    "sign": "north",
+    "red": "true"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_combo_e_stop"
+   }
+  },
+  {
+   "when": {
+    "type": "combo",
+    "facing": "north",
+    "sign": "north",
+    "red": "true",
+    "both": "true"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_combo_w_stop"
+   }
+  },
+  {
+   "when": {
+    "type": "combo",
+    "facing": "north",
+    "sign": "north",
+    "red": "false"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_combo_e_go"
+   }
+  },
+  {
+   "when": {
+    "type": "combo",
+    "facing": "north",
+    "sign": "north",
+    "red": "false",
+    "both": "true"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_combo_w_go"
+   }
+  },
+  {
+   "when": {
+    "type": "combo",
+    "facing": "north",
+    "sign": "east",
+    "red": "true"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_combo_e_stop",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "type": "combo",
+    "facing": "north",
+    "sign": "east",
+    "red": "true",
+    "both": "true"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_combo_w_stop",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "type": "combo",
+    "facing": "north",
+    "sign": "east",
+    "red": "false"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_combo_e_go",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "type": "combo",
+    "facing": "north",
+    "sign": "east",
+    "red": "false",
+    "both": "true"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_combo_w_go",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "type": "combo",
+    "facing": "north",
+    "sign": "south",
+    "red": "true"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_combo_e_stop",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "type": "combo",
+    "facing": "north",
+    "sign": "south",
+    "red": "true",
+    "both": "true"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_combo_w_stop",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "type": "combo",
+    "facing": "north",
+    "sign": "south",
+    "red": "false"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_combo_e_go",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "type": "combo",
+    "facing": "north",
+    "sign": "south",
+    "red": "false",
+    "both": "true"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_combo_w_go",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "type": "combo",
+    "facing": "north",
+    "sign": "west",
+    "red": "true"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_combo_w_stop",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "type": "combo",
+    "facing": "north",
+    "sign": "west",
+    "red": "true",
+    "both": "true"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_combo_e_stop",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "type": "combo",
+    "facing": "north",
+    "sign": "west",
+    "red": "false"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_combo_w_go",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "type": "combo",
+    "facing": "north",
+    "sign": "west",
+    "red": "false",
+    "both": "true"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_combo_e_go",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "type": "combo",
+    "facing": "east",
+    "sign": "north",
+    "red": "true"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_combo_w_stop"
+   }
+  },
+  {
+   "when": {
+    "type": "combo",
+    "facing": "east",
+    "sign": "north",
+    "red": "true",
+    "both": "true"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_combo_e_stop"
+   }
+  },
+  {
+   "when": {
+    "type": "combo",
+    "facing": "east",
+    "sign": "north",
+    "red": "false"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_combo_w_go"
+   }
+  },
+  {
+   "when": {
+    "type": "combo",
+    "facing": "east",
+    "sign": "north",
+    "red": "false",
+    "both": "true"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_combo_e_go"
+   }
+  },
+  {
+   "when": {
+    "type": "combo",
+    "facing": "east",
+    "sign": "east",
+    "red": "true"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_combo_e_stop",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "type": "combo",
+    "facing": "east",
+    "sign": "east",
+    "red": "true",
+    "both": "true"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_combo_w_stop",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "type": "combo",
+    "facing": "east",
+    "sign": "east",
+    "red": "false"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_combo_e_go",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "type": "combo",
+    "facing": "east",
+    "sign": "east",
+    "red": "false",
+    "both": "true"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_combo_w_go",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "type": "combo",
+    "facing": "east",
+    "sign": "south",
+    "red": "true"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_combo_e_stop",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "type": "combo",
+    "facing": "east",
+    "sign": "south",
+    "red": "true",
+    "both": "true"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_combo_w_stop",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "type": "combo",
+    "facing": "east",
+    "sign": "south",
+    "red": "false"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_combo_e_go",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "type": "combo",
+    "facing": "east",
+    "sign": "south",
+    "red": "false",
+    "both": "true"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_combo_w_go",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "type": "combo",
+    "facing": "east",
+    "sign": "west",
+    "red": "true"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_combo_e_stop",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "type": "combo",
+    "facing": "east",
+    "sign": "west",
+    "red": "true",
+    "both": "true"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_combo_w_stop",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "type": "combo",
+    "facing": "east",
+    "sign": "west",
+    "red": "false"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_combo_e_go",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "type": "combo",
+    "facing": "east",
+    "sign": "west",
+    "red": "false",
+    "both": "true"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_combo_w_go",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "type": "combo",
+    "facing": "south",
+    "sign": "north",
+    "red": "true"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_combo_e_stop"
+   }
+  },
+  {
+   "when": {
+    "type": "combo",
+    "facing": "south",
+    "sign": "north",
+    "red": "true",
+    "both": "true"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_combo_w_stop"
+   }
+  },
+  {
+   "when": {
+    "type": "combo",
+    "facing": "south",
+    "sign": "north",
+    "red": "false"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_combo_e_go"
+   }
+  },
+  {
+   "when": {
+    "type": "combo",
+    "facing": "south",
+    "sign": "north",
+    "red": "false",
+    "both": "true"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_combo_w_go"
+   }
+  },
+  {
+   "when": {
+    "type": "combo",
+    "facing": "south",
+    "sign": "east",
+    "red": "true"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_combo_w_stop",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "type": "combo",
+    "facing": "south",
+    "sign": "east",
+    "red": "true",
+    "both": "true"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_combo_e_stop",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "type": "combo",
+    "facing": "south",
+    "sign": "east",
+    "red": "false"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_combo_w_go",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "type": "combo",
+    "facing": "south",
+    "sign": "east",
+    "red": "false",
+    "both": "true"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_combo_e_go",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "type": "combo",
+    "facing": "south",
+    "sign": "south",
+    "red": "true"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_combo_e_stop",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "type": "combo",
+    "facing": "south",
+    "sign": "south",
+    "red": "true",
+    "both": "true"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_combo_w_stop",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "type": "combo",
+    "facing": "south",
+    "sign": "south",
+    "red": "false"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_combo_e_go",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "type": "combo",
+    "facing": "south",
+    "sign": "south",
+    "red": "false",
+    "both": "true"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_combo_w_go",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "type": "combo",
+    "facing": "south",
+    "sign": "west",
+    "red": "true"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_combo_e_stop",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "type": "combo",
+    "facing": "south",
+    "sign": "west",
+    "red": "true",
+    "both": "true"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_combo_w_stop",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "type": "combo",
+    "facing": "south",
+    "sign": "west",
+    "red": "false"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_combo_e_go",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "type": "combo",
+    "facing": "south",
+    "sign": "west",
+    "red": "false",
+    "both": "true"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_combo_w_go",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "type": "combo",
+    "facing": "west",
+    "sign": "north",
+    "red": "true"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_combo_e_stop"
+   }
+  },
+  {
+   "when": {
+    "type": "combo",
+    "facing": "west",
+    "sign": "north",
+    "red": "true",
+    "both": "true"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_combo_w_stop"
+   }
+  },
+  {
+   "when": {
+    "type": "combo",
+    "facing": "west",
+    "sign": "north",
+    "red": "false"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_combo_e_go"
+   }
+  },
+  {
+   "when": {
+    "type": "combo",
+    "facing": "west",
+    "sign": "north",
+    "red": "false",
+    "both": "true"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_combo_w_go"
+   }
+  },
+  {
+   "when": {
+    "type": "combo",
+    "facing": "west",
+    "sign": "east",
+    "red": "true"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_combo_e_stop",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "type": "combo",
+    "facing": "west",
+    "sign": "east",
+    "red": "true",
+    "both": "true"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_combo_w_stop",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "type": "combo",
+    "facing": "west",
+    "sign": "east",
+    "red": "false"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_combo_e_go",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "type": "combo",
+    "facing": "west",
+    "sign": "east",
+    "red": "false",
+    "both": "true"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_combo_w_go",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "type": "combo",
+    "facing": "west",
+    "sign": "south",
+    "red": "true"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_combo_w_stop",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "type": "combo",
+    "facing": "west",
+    "sign": "south",
+    "red": "true",
+    "both": "true"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_combo_e_stop",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "type": "combo",
+    "facing": "west",
+    "sign": "south",
+    "red": "false"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_combo_w_go",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "type": "combo",
+    "facing": "west",
+    "sign": "south",
+    "red": "false",
+    "both": "true"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_combo_e_go",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "type": "combo",
+    "facing": "west",
+    "sign": "west",
+    "red": "true"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_combo_e_stop",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "type": "combo",
+    "facing": "west",
+    "sign": "west",
+    "red": "true",
+    "both": "true"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_combo_w_stop",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "type": "combo",
+    "facing": "west",
+    "sign": "west",
+    "red": "false"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_combo_e_go",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "type": "combo",
+    "facing": "west",
+    "sign": "west",
+    "red": "false",
+    "both": "true"
+   },
+   "apply": {
+    "model": "vanillarailways:block/semaphore_combo_w_go",
+    "y": 270
+   }
+  }
+ ]
 }
