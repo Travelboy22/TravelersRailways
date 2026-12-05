@@ -245,6 +245,7 @@ public final class TrainAssembly {
             BlockState rs = level.getBlockState(rail);
             level.setBlock(rail, StockRegistry.FRAMED_RAIL.get().defaultBlockState().setValue(FramedRailBlock.SHAPE, rs.getValue(RailBlock.SHAPE))
                 .setValue(FramedRailBlock.WATERLOGGED, rs.getValue(RailBlock.WATERLOGGED)), Block.UPDATE_ALL);
+            CarWorkstations.flush(c);
             NonNullList<ItemStack> items = c.items();
             Direction right = rotations.get(i).rotate(c.side());
             for (int slot = 0; slot < TrainCar.SLOTS; slot++)
