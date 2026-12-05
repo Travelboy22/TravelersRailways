@@ -209,6 +209,28 @@ public final class CurvePlacement {
         if (event.getLevel().isClientSide) dev.travelboy.vanillarailways.client.ClientHooks.placePreviewedCurve();
     }
 
+    /** Forgets the chosen start of a curve (left-click, or sneak and right-click the air). */
+    public static void cancel(Player player, ItemStack stack) {
+        if (!isRailItem(stack) || selection(stack) == null) return;
+        select(stack, null);
+        player.displayClientMessage(Component.translatable("vanillarailways.curve.cancelled"), true);
+    }
+
+    /** Left-clicking a block while laying a curve cancels the curve instead of breaking the block. */
+    public static void onLeftClickBlock(PlayerInteractEvent.LeftClickBlock event) {
+        ItemStack stack = event.getItemStack();
+        if (!isRailItem(stack) || selection(stack) == null) return;
+        event.setCanceled(true);
+        if (!event.getLevel().isClientSide && event.getAction() == PlayerInteractEvent.LeftClickBlock.Action.START) cancel(event.getEntity(), stack);
+    }
+
+    /** Left-clicking the air while laying a curve (client only): ask the server to cancel it. */
+    public static void onLeftClickEmpty(PlayerInteractEvent.LeftClickEmpty event) {
+        ItemStack stack = event.getItemStack();
+        if (isRailItem(stack) && selection(stack) != null)
+            dev.travelboy.vanillarailways.network.ModNetwork.CHANNEL.sendToServer(new dev.travelboy.vanillarailways.network.ModNetwork.CancelCurve());
+    }
+
     private static void consume(PlayerInteractEvent.RightClickBlock event) {
         event.setCanceled(true);
         event.setCancellationResult(InteractionResult.sidedSuccess(event.getLevel().isClientSide));

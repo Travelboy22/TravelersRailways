@@ -138,6 +138,7 @@ public class StationBlockEntity extends BlockEntity {
         if (entry == null || stationName.isEmpty() || !entry.matches(stationName)) return;
 
         Direction dir = Holding.travelDirection(cart, worldPosition, axis());
+        if (Trains.stillArriving(cart, worldPosition, dir)) return;
         holding = new Holding(carrier.getUUID(), cart.getUUID(), dir);
         cargoHash = Cargo.stats(cars).hash();
         cargoUnchanged = 0;

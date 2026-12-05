@@ -62,6 +62,16 @@ public final class ModNetwork {
         }
     }
 
+    /** Left-click in the air while laying a curve: forget the chosen start. */
+    public record CancelCurve() {
+        static void encode(CancelCurve m, FriendlyByteBuf buf) {
+        }
+
+        static CancelCurve decode(FriendlyByteBuf buf) {
+            return new CancelCurve();
+        }
+    }
+
     public static void register() {
         CHANNEL.registerMessage(0, RenameStation.class, RenameStation::encode, RenameStation::decode, ModNetwork::handleRename,
             Optional.of(NetworkDirection.PLAY_TO_SERVER));
@@ -69,6 +79,13 @@ public final class ModNetwork {
             Optional.of(NetworkDirection.PLAY_TO_SERVER));
         CHANNEL.registerMessage(2, PlaceCurve.class, PlaceCurve::encode, PlaceCurve::decode, ModNetwork::handlePlaceCurve,
             Optional.of(NetworkDirection.PLAY_TO_SERVER));
+        CHANNEL.registerMessage(3, CancelCurve.class, CancelCurve::encode, CancelCurve::decode, (msg, ctx) -> {
+            ctx.get().enqueueWork(() -> {
+                ServerPlayer player = ctx.get().getSender();
+                if (player != null) dev.travelboy.vanillarailways.curve.CurvePlacement.cancel(player, player.getMainHandItem());
+            });
+            ctx.get().setPacketHandled(true);
+        }, Optional.of(NetworkDirection.PLAY_TO_SERVER));
     }
 
     private static void handlePlaceCurve(PlaceCurve msg, Supplier<NetworkEvent.Context> ctx) {

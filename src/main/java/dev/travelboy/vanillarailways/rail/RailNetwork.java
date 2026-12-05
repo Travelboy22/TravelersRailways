@@ -276,6 +276,13 @@ public final class RailNetwork {
         return d.exit;
     }
 
+    /** The exit this train was sent through here, if it is still passing; changes nothing. */
+    @Nullable
+    public Direction peekTrainDecision(UUID train, BlockPos pos, Direction enteredFrom, long now) {
+        TrainDecision d = trainDecisions.get(new TrainKey(train, pos.asLong(), enteredFrom));
+        return d == null || now - d.tick > RailSettings.trainMemoryTicks() ? null : d.exit;
+    }
+
     public void rememberTrain(UUID train, AbstractMinecart car, BlockPos pos, Direction enteredFrom, Direction exit, long now) {
         TrainDecision d = new TrainDecision(exit, now);
         d.passed.add(car.getUUID());

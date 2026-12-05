@@ -123,6 +123,7 @@ public class SignalBlockEntity extends BlockEntity {
             RailNetwork.get(level).reserve(section(level, dir), train);
             return;
         }
+        if (Trains.stillArriving(cart, worldPosition, dir)) return;
         holding = new Holding(train, cart.getUUID(), dir);
         dev.travelboy.vanillarailways.book.RailwayTrigger.fireNear(level, worldPosition, "train_held");
         Trains.hold(Trains.cars(cart), cart, worldPosition);

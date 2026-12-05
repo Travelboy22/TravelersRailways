@@ -56,7 +56,8 @@ public class StockItem extends Item {
             if (player != null) player.displayClientMessage(Component.translatable("vanillarailways.train.place_room", kind.parts.size()), true);
             return InteractionResult.FAIL;
         }
-        place((ServerLevel) level, kind, spots, forward);
+        int style = StockStyle.get(ctx.getItemInHand());
+        for (TrainCar c : place((ServerLevel) level, kind, spots, forward)) c.setStyle(style);
         if (player == null || !player.getAbilities().instabuild) ctx.getItemInHand().shrink(1);
         if (player != null) dev.travelboy.vanillarailways.book.RailwayTrigger.fire(player, "stock_placed");
         return InteractionResult.CONSUME;
@@ -128,5 +129,6 @@ public class StockItem extends Item {
     @Override
     public void appendHoverText(ItemStack stack, @org.jetbrains.annotations.Nullable net.minecraft.world.level.Level ctx, List<Component> tooltip, TooltipFlag flag) {
         tooltip.add(Component.translatable("item.vanillarailways." + kind.id + ".tooltip").withStyle(ChatFormatting.GRAY));
+        StockStyle.tooltip(StockStyle.get(stack), kind, tooltip);
     }
 }

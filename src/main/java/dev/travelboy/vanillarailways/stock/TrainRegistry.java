@@ -130,7 +130,7 @@ public final class TrainRegistry extends SavedData {
         }
         if (cars.isEmpty()) cars.add(hit);
         if (drop) {
-            hit.spawnAtLocation(new ItemStack(hit.part().kind() == null ? StockRegistry.TRAIN_FRAME.get() : hit.part().kind().item()));
+            hit.spawnAtLocation(hit.vehicleItem());
         }
         for (TrainCar c : cars) {
             Containers.dropContents(level, c.blockPosition(), c);

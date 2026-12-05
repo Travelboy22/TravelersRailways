@@ -68,6 +68,18 @@ public final class Trains {
         return adapter(cart).trainId(cart);
     }
 
+    /**
+     * True while one of this mod's own trains is still rolling towards the middle of a station or signal rail. Such a
+     * train brakes onto the middle by itself, so it is held only once it gets there, instead of being pulled forward.
+     */
+    public static boolean stillArriving(AbstractMinecart cart, BlockPos at, net.minecraft.core.Direction dir) {
+        if (!(cart instanceof dev.travelboy.vanillarailways.stock.TrainCar car)) return false;
+        dev.travelboy.vanillarailways.stock.Train t = car.train();
+        if (t == null || t.speed() <= 1.0E-4) return false;
+        double off = (cart.getX() - (at.getX() + 0.5)) * dir.getStepX() + (cart.getZ() - (at.getZ() + 0.5)) * dir.getStepZ();
+        return off < -0.05;
+    }
+
     /** Stops the train and keeps the anchor car centred on {@code at}. */
     public static void hold(List<AbstractMinecart> cars, AbstractMinecart anchor, BlockPos at) {
         Vec3 c = Vec3.atBottomCenterOf(at);

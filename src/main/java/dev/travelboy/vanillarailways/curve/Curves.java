@@ -112,8 +112,8 @@ public final class Curves {
     @Nullable
     public static CurveGeometry create(Level level, BlockPos a, EndDir da, BlockPos b, EndDir db, RailType type) {
         if (check(level, a, da, b, db, type) != null) return null;
-        TrackAnchorBlockEntity ea = makeAnchor(level, a, da);
-        TrackAnchorBlockEntity eb = makeAnchor(level, b, db);
+        TrackAnchorBlockEntity ea = makeAnchor(level, a, da, type);
+        TrackAnchorBlockEntity eb = makeAnchor(level, b, db, type);
         if (ea == null || eb == null) return null;
         Connection ca = new Connection(b.immutable(), da, db, type);
         ea.add(ca);
@@ -123,11 +123,12 @@ public final class Curves {
     }
 
     @Nullable
-    private static TrackAnchorBlockEntity makeAnchor(Level level, BlockPos pos, EndDir dir) {
+    private static TrackAnchorBlockEntity makeAnchor(Level level, BlockPos pos, EndDir dir, RailType laid) {
         BlockState s = level.getBlockState(pos);
         if (!(s.getBlock() instanceof TrackAnchorBlock)) {
+            // an end on an existing rail keeps that rail; an end on an empty spot is made of the rail being laid
             RailType base = plainType(s);
-            if (base == null) base = RailTypes.RAIL;
+            if (base == null) base = laid == RailTypes.POWERED_RAIL || laid.block() == Blocks.AIR ? RailTypes.RAIL : laid;
             boolean custom = !dir.diagonal() && !base.isVanillaRail();
             BlockState anchor = ModBlocks.TRACK_ANCHOR.get().defaultBlockState()
                 .setValue(TrackAnchorBlock.SHAPE, axisShape(dir)).setValue(TrackAnchorBlock.DIAGONAL, dir.diagonal())

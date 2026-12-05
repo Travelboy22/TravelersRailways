@@ -54,6 +54,9 @@ public class VanillaRailways {
             e.addListener(new dev.travelboy.vanillarailways.stock.LocomotiveFuels()));
         MinecraftForge.EVENT_BUS.addListener(dev.travelboy.vanillarailways.curve.CurvePlacement::onRightClickBlock);
         MinecraftForge.EVENT_BUS.addListener(dev.travelboy.vanillarailways.curve.CurvePlacement::onRightClickItem);
+        MinecraftForge.EVENT_BUS.addListener(dev.travelboy.vanillarailways.curve.CurvePlacement::onLeftClickBlock);
+        if (net.minecraftforge.fml.loading.FMLEnvironment.dist.isClient())
+            MinecraftForge.EVENT_BUS.addListener(dev.travelboy.vanillarailways.curve.CurvePlacement::onLeftClickEmpty);
         MinecraftForge.EVENT_BUS.addListener((net.minecraftforge.event.RegisterCommandsEvent e) ->
             dev.travelboy.vanillarailways.command.RailCommands.register(e.getDispatcher()));
         if (net.minecraftforge.fml.loading.FMLEnvironment.dist.isClient()) {

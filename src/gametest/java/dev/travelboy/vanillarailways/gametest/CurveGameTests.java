@@ -246,4 +246,26 @@ public class CurveGameTests {
         h.assertTrue(dev.travelboy.vanillarailways.curve.Connection.load(old).type() == dev.travelboy.vanillarailways.api.RailTypes.POWERED_RAIL, "old powered piece not loaded as powered rail");
         h.succeed();
     }
+
+    /** Left-clicking while laying a curve forgets the chosen start instead of breaking the block. */
+    @GameTest(template = "empty24", timeoutTicks = 20)
+    public static void leftClickCancelsCurve(GameTestHelper h) {
+        clearArea(h);
+        for (int x = 3; x <= 8; x++) {
+            h.setBlock(new BlockPos(x, 0, 5), Blocks.STONE);
+            h.setBlock(new BlockPos(x, 1, 5), Blocks.RAIL.defaultBlockState().setValue(RailBlock.SHAPE, RailShape.EAST_WEST));
+        }
+        var player = h.makeMockPlayer();
+        net.minecraft.world.item.ItemStack rails = new net.minecraft.world.item.ItemStack(Items.RAIL, 64);
+        player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, rails);
+        BlockPos end = h.absolutePos(new BlockPos(8, 1, 5));
+        net.minecraftforge.common.MinecraftForge.EVENT_BUS.post(new net.minecraftforge.event.entity.player.PlayerInteractEvent.RightClickBlock(player, net.minecraft.world.InteractionHand.MAIN_HAND, end,
+            new net.minecraft.world.phys.BlockHitResult(net.minecraft.world.phys.Vec3.atCenterOf(end), net.minecraft.core.Direction.UP, end, false)));
+        h.assertTrue(dev.travelboy.vanillarailways.curve.CurvePlacement.selection(player.getMainHandItem()) != null, "right-clicking the end of a line should start a curve");
+        var click = new net.minecraftforge.event.entity.player.PlayerInteractEvent.LeftClickBlock(player, end, net.minecraft.core.Direction.UP, net.minecraftforge.event.entity.player.PlayerInteractEvent.LeftClickBlock.Action.START);
+        net.minecraftforge.common.MinecraftForge.EVENT_BUS.post(click);
+        h.assertTrue(click.isCanceled(), "the left-click should not break the block");
+        h.assertTrue(dev.travelboy.vanillarailways.curve.CurvePlacement.selection(player.getMainHandItem()) == null, "left-click should cancel the curve");
+        h.succeed();
+    }
 }
