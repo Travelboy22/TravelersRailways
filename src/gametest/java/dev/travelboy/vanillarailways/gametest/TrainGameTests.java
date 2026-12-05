@@ -567,4 +567,32 @@ public class TrainGameTests {
         h.assertTrue(onBarrel == null || onBarrel[1] > onChest[1], "the barrel car must not be closer along the line of sight");
         h.succeed();
     }
+
+    /** A built engine and ready-made wagons couple into one train, which runs as one. */
+    @GameTest(template = "empty24", timeoutTicks = 200)
+    public static void builtEnginePullsWagons(GameTestHelper h) {
+        floor(h);
+        lineX(h, 1, 22, 10);
+        h.setBlock(new BlockPos(8, 1, 10), StockRegistry.FRAMED_RAIL.get().defaultBlockState().setValue(FramedRailBlock.SHAPE, RailShape.EAST_WEST));
+        h.setBlock(new BlockPos(8, 2, 10), StockRegistry.TRAIN_CONTROLS.get().defaultBlockState().setValue(TrainControlsBlock.FACING, Direction.EAST));
+        h.assertTrue(TrainAssembly.assemble(h.getLevel(), h.absolutePos(new BlockPos(8, 2, 10)), null), "assembly failed");
+        stock(h, StockKind.CARGO_WAGON, 7, 10, Direction.EAST);
+        stock(h, StockKind.PASSENGER_COACH, 6, 10, Direction.EAST);
+        List<TrainCar> found = h.getLevel().getEntitiesOfClass(TrainCar.class, new net.minecraft.world.phys.AABB(h.absolutePos(BlockPos.ZERO)).expandTowards(23, 5, 23));
+        Train t = found.get(0).train();
+        h.assertTrue(t != null && t.cars().size() == 3, "the wagon and coach should couple to the built engine, got " + (t == null ? 0 : t.cars().size()));
+        List<TrainCar> cars = t.resolve(h.getLevel());
+        h.assertTrue(cars.get(0).hasControls(), "the built engine should lead");
+        TrainState.apply(cars.get(0), schedule("Nowhere", 1));
+        double start = rx(h, cars.get(0));
+        h.runAfterDelay(120, () -> {
+            List<TrainCar> now = t.resolve(h.getLevel());
+            h.assertTrue(rx(h, now.get(0)) > start + 3, "the mixed train should have driven off");
+            for (int i = 1; i < now.size(); i++) {
+                double d = now.get(i).position().distanceTo(now.get(i - 1).position());
+                h.assertTrue(d > 0.6 && d < 1.1, "cars " + (i - 1) + " and " + i + " are " + d + " apart");
+            }
+            h.succeed();
+        });
+    }
 }

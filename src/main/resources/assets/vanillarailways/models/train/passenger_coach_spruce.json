@@ -5,8 +5,8 @@
   "deck": "minecraft:block/spruce_planks",
   "leather": "vanillarailways:block/train/leather",
   "iron": "vanillarailways:block/train/iron",
-  "post": "minecraft:block/stripped_dark_oak_log",
-  "roof": "vanillarailways:block/train/roof",
+  "post": "minecraft:block/stripped_spruce_log",
+  "roof": "minecraft:block/spruce_planks",
   "brass": "vanillarailways:block/train/brass",
   "particle": "vanillarailways:block/train/coach_side_spruce"
  },

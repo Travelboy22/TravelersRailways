@@ -212,6 +212,10 @@ public final class TrainRegistry extends SavedData {
         if (best > 2.6) return CoupleResult.TOO_FAR;
 
         Side sa = new Side(ta, la), sb = new Side(tb, lb);
+        // a one-car train has its front and back on the same car: which end touches is where the other train is
+        TrainCar endA = bestFrontA ? la.get(0) : la.get(la.size() - 1), endB = bestFrontB ? lb.get(0) : lb.get(lb.size() - 1);
+        if (la.size() == 1) bestFrontA = endB.position().subtract(endA.position()).dot(sa.forward) > 0;
+        if (lb.size() == 1) bestFrontB = endA.position().subtract(endB.position()).dot(sb.forward) > 0;
         if (bestFrontA) sa.flip(); // now A's back touches
         if (!bestFrontB) sb.flip(); // now B's front touches
         double gap = Math.max(1.0, Math.min(3.0, best));
