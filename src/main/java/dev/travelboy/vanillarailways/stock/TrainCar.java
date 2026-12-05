@@ -450,6 +450,7 @@ public class TrainCar extends AbstractMinecart implements Container {
     public InteractionResult interactAt(Player player, Vec3 hit, InteractionHand hand) {
         if (part() != CarPart.FRAME) return InteractionResult.PASS;
         if (player.getItemInHand(hand).getItem() instanceof CouplerItem || player.isSecondaryUseActive()) return InteractionResult.PASS;
+        if (player.getItemInHand(hand).is(net.minecraft.world.item.Items.NAME_TAG)) return InteractionResult.PASS; // names the train
         if (level().isClientSide) return InteractionResult.SUCCESS;
         // the click may have been given to a neighbouring car (wide cars can be clicked from around them): the
         // block the player is actually looking at decides, on whichever car it is
@@ -486,6 +487,15 @@ public class TrainCar extends AbstractMinecart implements Container {
     public InteractionResult interact(Player player, InteractionHand hand) {
         ItemStack stack = player.getItemInHand(hand);
         if (stack.getItem() instanceof CouplerItem) return CouplerItem.useOnCar(player, stack, this);
+        if (stack.is(net.minecraft.world.item.Items.NAME_TAG) && stack.hasCustomHoverName()) {
+            if (level().isClientSide) return InteractionResult.SUCCESS;
+            Train t = train();
+            if (t == null) return InteractionResult.PASS;
+            t.setName(stack.getHoverName().getString());
+            if (!player.getAbilities().instabuild) stack.shrink(1);
+            player.displayClientMessage(Component.translatable("vanillarailways.train.named", t.name()), true);
+            return InteractionResult.CONSUME;
+        }
         if (level().isClientSide) return InteractionResult.SUCCESS;
         CarPart part = part();
         if (player.isSecondaryUseActive()) {

@@ -45,6 +45,8 @@ public final class Train {
     final List<Double> offsets = new ArrayList<>();
     /** Driving towards the back: the last car leads. */
     boolean reversed;
+    /** The name the players gave this train with a name tag (empty: none). */
+    String name = "";
     Trail trail = new Trail();
     /** Horizontal direction the leading car travels in. */
     Vec3 heading = new Vec3(1, 0, 0);
@@ -70,6 +72,14 @@ public final class Train {
 
     public List<UUID> cars() {
         return Collections.unmodifiableList(cars);
+    }
+
+    public String name() {
+        return name;
+    }
+
+    public void setName(String name) {
+        this.name = name == null ? "" : name.strip();
     }
 
     public double speed() {
@@ -398,7 +408,9 @@ public final class Train {
     }
 
     private void showHud(Player driver, List<TrainCar> list, @Nullable ScheduleEntry entry, boolean held) {
-        MutableComponent line = Component.translatable("vanillarailways.train.hud.speed", String.format(Locale.ROOT, "%.1f", speed * 20));
+        MutableComponent line = Component.empty();
+        if (!name.isEmpty()) line.append(Component.literal(name).withStyle(ChatFormatting.YELLOW)).append("  ");
+        line.append(Component.translatable("vanillarailways.train.hud.speed", String.format(Locale.ROOT, "%.1f", speed * 20)));
         if (reversed) line.append("  ").append(Component.translatable("vanillarailways.train.hud.reverse").withStyle(ChatFormatting.GOLD));
         if (held) line.append("  ").append(Component.translatable("vanillarailways.train.hud.held").withStyle(ChatFormatting.RED));
         line.append("  ").append(Component.translatable("vanillarailways.train.hud.steer." + steer.name().toLowerCase(Locale.ROOT)));
@@ -435,6 +447,7 @@ public final class Train {
         }
         t.put("cars", carList);
         t.putBoolean("reversed", reversed);
+        if (!name.isEmpty()) t.putString("name", name);
         t.put("trail", trail.save());
         t.putDouble("hx", heading.x);
         t.putDouble("hz", heading.z);
@@ -454,6 +467,7 @@ public final class Train {
             train.offsets.add(c.getDouble("offset"));
         }
         train.reversed = t.getBoolean("reversed");
+        train.name = t.getString("name");
         train.trail = Trail.load(t.getList("trail", Tag.TAG_COMPOUND));
         Vec3 h = new Vec3(t.getDouble("hx"), 0, t.getDouble("hz"));
         if (h.lengthSqr() > 1.0E-6) train.heading = h.normalize();

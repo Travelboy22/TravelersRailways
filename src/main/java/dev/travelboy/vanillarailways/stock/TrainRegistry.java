@@ -175,7 +175,7 @@ public final class TrainRegistry extends SavedData {
                     List<Double> offs = new ArrayList<>();
                     for (int k : run) offs.add(t.offsets.get(k) - start);
                     Trail p = path.slice(start, Math.max(start, end), fwd);
-                    create(cars, offs, p, fwd);
+                    create(cars, offs, p, fwd).name = t.name;
                 } else if (!cars.isEmpty()) {
                     for (TrainCar c : cars) adopt(c);
                 }
@@ -244,7 +244,7 @@ public final class TrainRegistry extends SavedData {
         }
         remove(ta);
         remove(tb);
-        create(cars, offs, path, fwd);
+        create(cars, offs, path, fwd).name = !ta.name.isEmpty() ? ta.name : tb.name;
         return CoupleResult.OK;
     }
 

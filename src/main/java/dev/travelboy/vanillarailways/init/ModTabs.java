@@ -28,6 +28,7 @@ public final class ModTabs {
                 }
             }
             out.accept(ModItems.SCHEDULE.get());
+            out.accept(dev.travelboy.vanillarailways.board.BoardRegistry.BOARD_ITEM.get());
             out.accept(dev.travelboy.vanillarailways.stock.StockRegistry.STEAM_LOCOMOTIVE.get());
             for (int st = 1; st < 4; st++)
                 out.accept(dev.travelboy.vanillarailways.stock.StockStyle.set(new net.minecraft.world.item.ItemStack(dev.travelboy.vanillarailways.stock.StockRegistry.STEAM_LOCOMOTIVE.get()), st));

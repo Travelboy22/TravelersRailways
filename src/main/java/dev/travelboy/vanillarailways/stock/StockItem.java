@@ -56,8 +56,7 @@ public class StockItem extends Item {
             if (player != null) player.displayClientMessage(Component.translatable("vanillarailways.train.place_room", kind.parts.size()), true);
             return InteractionResult.FAIL;
         }
-        int style = StockStyle.get(ctx.getItemInHand());
-        for (TrainCar c : place((ServerLevel) level, kind, spots, forward)) c.setStyle(style);
+        place((ServerLevel) level, kind, spots, forward, StockStyle.get(ctx.getItemInHand()));
         if (player == null || !player.getAbilities().instabuild) ctx.getItemInHand().shrink(1);
         if (player != null) dev.travelboy.vanillarailways.book.RailwayTrigger.fire(player, "stock_placed");
         return InteractionResult.CONSUME;
@@ -65,6 +64,11 @@ public class StockItem extends Item {
 
     /** Places the vehicle's cars on the given rails (front first) and couples it to a train it touches. */
     public static List<TrainCar> place(ServerLevel level, StockKind kind, List<BlockPos> spots, Direction forward) {
+        return place(level, kind, spots, forward, 0);
+    }
+
+    /** As above, with the vehicle's look set before anyone sees it. */
+    public static List<TrainCar> place(ServerLevel level, StockKind kind, List<BlockPos> spots, Direction forward, int style) {
         List<TrainCar> cars = new ArrayList<>();
         List<Vec3> positions = new ArrayList<>();
         java.util.UUID vehicle = java.util.UUID.randomUUID();
@@ -74,6 +78,7 @@ public class StockItem extends Item {
             Vec3 at = new Vec3(p.getX() + 0.5, p.getY() + 0.0625, p.getZ() + 0.5);
             TrainCar car = TrainCar.create(level, kind.parts.get(i), at);
             car.vehicleId = vehicle;
+            car.setStyle(style);
             car.setOrientation(yaw, 0);
             cars.add(car);
             positions.add(at);
@@ -130,5 +135,10 @@ public class StockItem extends Item {
     public void appendHoverText(ItemStack stack, @org.jetbrains.annotations.Nullable net.minecraft.world.level.Level ctx, List<Component> tooltip, TooltipFlag flag) {
         tooltip.add(Component.translatable("item.vanillarailways." + kind.id + ".tooltip").withStyle(ChatFormatting.GRAY));
         StockStyle.tooltip(StockStyle.get(stack), kind, tooltip);
+    }
+
+    @Override
+    public boolean shouldCauseReequipAnimation(ItemStack oldStack, ItemStack newStack, boolean slotChanged) {
+        return slotChanged || !ItemStack.isSameItemSameTags(oldStack, newStack);
     }
 }

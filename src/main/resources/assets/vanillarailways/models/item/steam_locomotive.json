@@ -3670,7 +3670,7 @@
    "to": [
     4.6,
     9.45,
-    3.5
+    4.6
    ],
    "faces": {
     "north": {
@@ -3694,7 +3694,7 @@
     "east": {
      "texture": "#copper",
      "uv": [
-      12.1,
+      11.0,
       14.8,
       16.0,
       16.0
@@ -3703,7 +3703,7 @@
     "west": {
      "texture": "#copper",
      "uv": [
-      12.1,
+      11.0,
       14.8,
       16.0,
       16.0
@@ -3713,7 +3713,7 @@
      "texture": "#copper",
      "uv": [
       11.4,
-      12.1,
+      11.0,
       12.6,
       16.0
      ]
@@ -3722,7 +3722,7 @@
      "texture": "#copper",
      "uv": [
       11.4,
-      12.1,
+      11.0,
       12.6,
       16.0
      ]
@@ -3733,7 +3733,7 @@
    "from": [
     3.4,
     8.25,
-    12.5
+    11.4
    ],
    "to": [
     4.6,
@@ -3762,7 +3762,7 @@
     "east": {
      "texture": "#copper",
      "uv": [
-      12.1,
+      11.0,
       14.8,
       16.0,
       16.0
@@ -3771,7 +3771,7 @@
     "west": {
      "texture": "#copper",
      "uv": [
-      12.1,
+      11.0,
       14.8,
       16.0,
       16.0
@@ -3781,7 +3781,7 @@
      "texture": "#copper",
      "uv": [
       11.4,
-      12.1,
+      11.0,
       12.6,
       16.0
      ]
@@ -3790,9 +3790,127 @@
      "texture": "#copper",
      "uv": [
       11.4,
-      12.1,
+      11.0,
       12.6,
       16.0
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    3.2,
+    7.27,
+    3.2
+   ],
+   "to": [
+    4.8,
+    8.23,
+    4.8
+   ],
+   "faces": {
+    "north": {
+     "texture": "#brass",
+     "uv": [
+      3.2,
+      0,
+      4.8,
+      1
+     ]
+    },
+    "east": {
+     "texture": "#brass",
+     "uv": [
+      11.2,
+      0,
+      12.8,
+      1
+     ]
+    },
+    "west": {
+     "texture": "#brass",
+     "uv": [
+      3.2,
+      0,
+      4.8,
+      1
+     ]
+    },
+    "up": {
+     "texture": "#brass",
+     "uv": [
+      11.2,
+      3.2,
+      12.8,
+      4.8
+     ]
+    },
+    "down": {
+     "texture": "#brass",
+     "uv": [
+      11.2,
+      11.2,
+      12.8,
+      12.8
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    3.2,
+    7.27,
+    11.2
+   ],
+   "to": [
+    4.8,
+    8.23,
+    12.8
+   ],
+   "faces": {
+    "south": {
+     "texture": "#brass",
+     "uv": [
+      11.2,
+      0,
+      12.8,
+      1
+     ]
+    },
+    "east": {
+     "texture": "#brass",
+     "uv": [
+      3.2,
+      0,
+      4.8,
+      1
+     ]
+    },
+    "west": {
+     "texture": "#brass",
+     "uv": [
+      11.2,
+      0,
+      12.8,
+      1
+     ]
+    },
+    "up": {
+     "texture": "#brass",
+     "uv": [
+      11.2,
+      11.2,
+      12.8,
+      12.8
+     ]
+    },
+    "down": {
+     "texture": "#brass",
+     "uv": [
+      11.2,
+      3.2,
+      12.8,
+      4.8
      ]
     }
    }
@@ -6114,14 +6232,14 @@
     0
    ],
    "translation": [
-    1,
-    1,
+    0,
+    5,
     0
    ],
    "scale": [
-    0.151,
-    0.151,
-    0.151
+    0.212,
+    0.212,
+    0.212
    ]
   },
   "firstperson_lefthand": {
@@ -6131,15 +6249,35 @@
     0
    ],
    "translation": [
-    1,
-    1,
+    0,
+    5,
     0
    ],
    "scale": [
-    0.151,
-    0.151,
-    0.151
+    0.212,
+    0.212,
+    0.212
    ]
   }
- }
+ },
+ "overrides": [
+  {
+   "predicate": {
+    "vanillarailways:copper": 0.25
+   },
+   "model": "vanillarailways:item/steam_locomotive_exposed"
+  },
+  {
+   "predicate": {
+    "vanillarailways:copper": 0.5
+   },
+   "model": "vanillarailways:item/steam_locomotive_weathered"
+  },
+  {
+   "predicate": {
+    "vanillarailways:copper": 0.75
+   },
+   "model": "vanillarailways:item/steam_locomotive_oxidized"
+  }
+ ]
 }
