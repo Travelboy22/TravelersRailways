@@ -45,12 +45,14 @@ public enum SignWood implements StringRepresentable {
     public static SignWood of(ItemStack stack) {
         if (stack.isEmpty()) return null;
         if (stack.getItem() instanceof dev.travelboy.vanillarailways.item.RailSignItem) return dev.travelboy.vanillarailways.item.RailSignItem.wood(stack);
-        String path = BuiltInRegistries.ITEM.getKey(stack.getItem()).getPath();
-        if (path.startsWith("stripped_")) path = path.substring("stripped_".length());
+        // "oak_planks", "stripped_birch_log", and mod items that keep the wood in a folder such as "wood/planks/oak"
         SignWood best = null;
-        for (SignWood w : values()) {
-            String n = w.getSerializedName();
-            if (path.startsWith(n + "_") && (best == null || n.length() > best.getSerializedName().length())) best = w;
+        for (String seg : BuiltInRegistries.ITEM.getKey(stack.getItem()).getPath().split("/")) {
+            if (seg.startsWith("stripped_")) seg = seg.substring("stripped_".length());
+            for (SignWood w : values()) {
+                String n = w.getSerializedName();
+                if ((seg.equals(n) || seg.startsWith(n + "_")) && (best == null || n.length() > best.getSerializedName().length())) best = w;
+            }
         }
         return best;
     }

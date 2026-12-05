@@ -13,7 +13,7 @@
       "tag": "c:chests/wooden"
     },
     "I": {
-      "item": "minecraft:iron_ingot"
+      "tag": "c:ingots/iron"
     },
     "M": {
       "item": "minecraft:minecart"
