@@ -247,11 +247,14 @@ public final class Train {
         if (disassembler != null) {
             target = alignTarget(level, list, leader);
         } else if (manual) {
-            if (input > 0) target = max;
-            else if (input < 0) target = 0;
+            // W drives forwards and S backwards (forwards being the way the train was built or placed): pressing
+            // against the way it is moving brakes, and once it stands it sets off the other way
+            int want = input == 0 ? 0 : (input > 0) != reversed ? 1 : -1; // +1 the way it is going, -1 against it
+            if (want > 0) target = max;
+            else if (want < 0) target = 0;
             else target = speed;
-            if (input < 0 && speed < 1.0E-4) {
-                if (++reverseTicks >= 12) {
+            if (want < 0 && speed < 1.0E-4) {
+                if (++reverseTicks >= 2) {
                     reverse();
                     reverseTicks = 0;
                     driver.displayClientMessage(Component.translatable(reversed ? "vanillarailways.train.reversing" : "vanillarailways.train.forward"), true);

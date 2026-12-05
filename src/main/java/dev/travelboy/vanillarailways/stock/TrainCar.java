@@ -80,6 +80,8 @@ public class TrainCar extends AbstractMinecart implements Container {
     /** How many inventory slots each block had; their items are in this car's slots while assembled, each block's
      * share rounded up to whole rows of nine. */
     final int[] blockSlots = new int[SLOTS];
+    /** Server only: furnaces and the like on this car, working while it rolls (saved back into blockData). */
+    final net.minecraft.world.level.block.entity.BlockEntity[] live = new net.minecraft.world.level.block.entity.BlockEntity[SLOTS];
     int burn, burnMax;
     /** Faces the back of its train (a vehicle that was coupled the other way round). */
     boolean flipped;
@@ -158,7 +160,7 @@ public class TrainCar extends AbstractMinecart implements Container {
         return block(2);
     }
 
-    void setBlock(int slot, BlockState state) {
+    public void setBlock(int slot, BlockState state) {
         entityData.set(DATA_BLOCKS[slot], state);
     }
 
@@ -378,6 +380,7 @@ public class TrainCar extends AbstractMinecart implements Container {
             TrainRegistry.get((ServerLevel) level()).adopt(this);
             t = train();
         }
+        if (part() == CarPart.FRAME) CarWorkstations.tick(this);
         if (t != null && t.runsPhysics(this)) {
             super.tick();
         } else {
@@ -448,8 +451,28 @@ public class TrainCar extends AbstractMinecart implements Container {
         if (part() != CarPart.FRAME) return InteractionResult.PASS;
         if (player.getItemInHand(hand).getItem() instanceof CouplerItem || player.isSecondaryUseActive()) return InteractionResult.PASS;
         if (level().isClientSide) return InteractionResult.SUCCESS;
-        int slot = aimedSlot(player, hit);
+        // the click may have been given to a neighbouring car (wide cars can be clicked from around them): the
+        // block the player is actually looking at decides, on whichever car it is
+        TrainCar target = this;
+        int slot = -1;
+        double bestT = Double.MAX_VALUE;
+        for (TrainCar c : level().getEntitiesOfClass(TrainCar.class, getBoundingBox().inflate(4))) {
+            if (c.part() != CarPart.FRAME) continue;
+            double[] aim = c.aimed(player);
+            if (aim != null && aim[1] < bestT) {
+                bestT = aim[1];
+                target = c;
+                slot = (int) aim[0];
+            }
+        }
+        if (slot < 0) slot = clickedSlot(hit);
+        return target.useSlot(player, hand, slot);
+    }
+
+    /** Right-click on block {@code slot} of this built car: open it, work it, or get on. */
+    InteractionResult useSlot(Player player, InteractionHand hand, int slot) {
         BlockState clicked = block(slot);
+        if (CarWorkstations.use(this, player, hand, slot)) return InteractionResult.CONSUME;
         // only a block that is itself a storage opens one (a lantern on a barrel is not the barrel)
         if (blockSlots[slot] > 0 && !(clicked.getBlock() instanceof TrainControlsBlock) && seatTop(clicked) == 0) {
             openBlockInventory(player, slot);
@@ -535,6 +558,13 @@ public class TrainCar extends AbstractMinecart implements Container {
      * clicked from up to 1.4 blocks around them, and from that close the reported point is the player's own eye.)
      */
     public int aimedSlot(Player player, Vec3 hit) {
+        double[] aim = aimed(player);
+        return aim != null ? (int) aim[0] : clickedSlot(hit);
+    }
+
+    /** {slot, distance} of the first of this car's blocks along the player's line of sight, or null if none. */
+    @Nullable
+    public double[] aimed(Player player) {
         Vec3 eye = player.getEyePosition().subtract(position());
         Vec3 look = player.getViewVector(1.0f);
         double a = Math.toRadians(baseYaw() - yaw());
@@ -571,7 +601,7 @@ public class TrainCar extends AbstractMinecart implements Container {
                 best = i;
             }
         }
-        return best >= 0 ? best : clickedSlot(hit);
+        return best >= 0 ? new double[]{best, bestT} : null;
     }
 
     /** Opens the inventory of one block on a built car (a chest, a barrel, a hopper...). */
@@ -681,6 +711,7 @@ public class TrainCar extends AbstractMinecart implements Container {
         tag.putFloat("TrainYaw", yaw());
         tag.putFloat("TrainPitch", pitch());
         tag.putFloat("BaseYaw", baseYaw());
+        CarWorkstations.flush(this);
         net.minecraft.nbt.ListTag blockList = new net.minecraft.nbt.ListTag();
         for (int i = 0; i < SLOTS; i++) {
             CompoundTag b = new CompoundTag();

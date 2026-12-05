@@ -506,4 +506,58 @@ public class TrainGameTests {
             h.succeed();
         });
     }
+
+    /** A furnace on a built train keeps cooking, and gives back what it made when the train is taken apart. */
+    @GameTest(template = "empty24", timeoutTicks = 400)
+    public static void furnaceCooksOnTrain(GameTestHelper h) {
+        floor(h);
+        lineX(h, 1, 22, 10);
+        for (int x = 6; x <= 7; x++)
+            h.setBlock(new BlockPos(x, 1, 10), StockRegistry.FRAMED_RAIL.get().defaultBlockState().setValue(FramedRailBlock.SHAPE, RailShape.EAST_WEST));
+        h.setBlock(new BlockPos(7, 2, 10), StockRegistry.TRAIN_CONTROLS.get().defaultBlockState().setValue(TrainControlsBlock.FACING, Direction.EAST));
+        h.setBlock(new BlockPos(6, 2, 10), Blocks.FURNACE);
+        var furnace = (net.minecraft.world.level.block.entity.FurnaceBlockEntity) h.getBlockEntity(new BlockPos(6, 2, 10));
+        furnace.setItem(0, new ItemStack(Items.RAW_IRON, 1));
+        furnace.setItem(1, new ItemStack(Items.COAL, 1));
+        h.assertTrue(TrainAssembly.assemble(h.getLevel(), h.absolutePos(new BlockPos(7, 2, 10)), null), "assembly failed");
+        List<TrainCar> found = h.getLevel().getEntitiesOfClass(TrainCar.class, new net.minecraft.world.phys.AABB(h.absolutePos(BlockPos.ZERO)).expandTowards(23, 5, 23));
+        Train t = found.get(0).train();
+        h.runAfterDelay(260, () -> {
+            TrainCar car = t.resolve(h.getLevel()).get(1);
+            h.assertTrue(car.block(0).is(Blocks.FURNACE), "the furnace should ride on the second car");
+            h.assertTrue(TrainAssembly.disassemble(h.getLevel(), t, t.resolve(h.getLevel()), null), "taking apart failed");
+            var back = (net.minecraft.world.level.block.entity.FurnaceBlockEntity) h.getBlockEntity(new BlockPos(6, 2, 10));
+            h.assertTrue(back.getItem(2).is(Items.IRON_INGOT), "the furnace should have smelted the iron on the way, output: " + back.getItem(2));
+            h.succeed();
+        });
+    }
+
+    /** Looking past one wide car at the chest on the car behind it picks the chest on the car behind. */
+    @GameTest(template = "empty24", timeoutTicks = 60)
+    public static void clickReachesTheRightCar(GameTestHelper h) {
+        floor(h);
+        lineX(h, 1, 22, 10);
+        for (int x = 5; x <= 7; x++)
+            h.setBlock(new BlockPos(x, 1, 10), StockRegistry.FRAMED_RAIL.get().defaultBlockState().setValue(FramedRailBlock.SHAPE, RailShape.EAST_WEST));
+        h.setBlock(new BlockPos(7, 2, 10), StockRegistry.TRAIN_CONTROLS.get().defaultBlockState().setValue(TrainControlsBlock.FACING, Direction.EAST));
+        h.setBlock(new BlockPos(6, 2, 10), Blocks.OAK_PLANKS);
+        h.setBlock(new BlockPos(6, 3, 11), Blocks.BARREL);
+        h.setBlock(new BlockPos(5, 2, 10), Blocks.OAK_PLANKS);
+        h.setBlock(new BlockPos(5, 3, 11), Blocks.CHEST.defaultBlockState().setValue(ChestBlock.FACING, Direction.SOUTH));
+        h.assertTrue(TrainAssembly.assemble(h.getLevel(), h.absolutePos(new BlockPos(7, 2, 10)), null), "assembly failed");
+        List<TrainCar> found = h.getLevel().getEntitiesOfClass(TrainCar.class, new net.minecraft.world.phys.AABB(h.absolutePos(BlockPos.ZERO)).expandTowards(23, 5, 23));
+        List<TrainCar> cars = found.get(0).train().resolve(h.getLevel());
+        TrainCar barrelCar = cars.get(1), chestCar = cars.get(2);
+        // standing south of the barrel car, looking south-west at the chest one car further back
+        var viewer = h.makeMockPlayer(net.minecraft.world.level.GameType.CREATIVE);
+        viewer.moveTo(barrelCar.getX(), barrelCar.getY() + 0.19, barrelCar.getZ() + 2.4, 0, 0);
+        double dx = chestCar.getX() - barrelCar.getX(), dz = (chestCar.getZ() + 1) - (barrelCar.getZ() + 2.4);
+        float yaw = (float) Math.toDegrees(Math.atan2(-dx, dz));
+        viewer.moveTo(barrelCar.getX(), barrelCar.getY() + 0.19, barrelCar.getZ() + 2.4, yaw, 0);
+        viewer.setYHeadRot(yaw);
+        double[] onChest = chestCar.aimed(viewer), onBarrel = barrelCar.aimed(viewer);
+        h.assertTrue(onChest != null && (int) onChest[0] == 3, "the chest car should see the chest in the line of sight");
+        h.assertTrue(onBarrel == null || onBarrel[1] > onChest[1], "the barrel car must not be closer along the line of sight");
+        h.succeed();
+    }
 }

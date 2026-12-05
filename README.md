@@ -86,8 +86,8 @@ apart, bunch up or derail on corners.
   stairs and slabs are seats. A built car stands on a wooden underframe with four spoked wheels. Built trains need no fuel. Sneak-use a built train with an empty hand to take it apart:
   it stops centred on its rails and turns back into blocks.
 
-**Driving.** Right-click the locomotive cab or the Train Controls. W speeds up, S brakes, no key keeps the speed; hold S
-while standing to reverse. A and D choose left or right at the next junction. Speed, fuel and the next junction are
+**Driving.** Right-click the locomotive cab or the Train Controls. W drives forwards and S backwards (pressing
+against the way the train moves brakes it, then it sets off the other way); no key keeps the speed. A and D choose left or right at the next junction. Speed, fuel and the next junction are
 shown above the hotbar. Driving pauses the train's schedule until the driver gets out.
 
 **Automatic running.** A train with a schedule and an engine drives itself. It looks ahead along the track and brakes
