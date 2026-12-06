@@ -18,10 +18,7 @@ import net.minecraftforge.gametest.PrefixGameTestTemplate;
 @PrefixGameTestTemplate(false)
 public class BookGameTests {
     private static TransientCraftingContainer grid(ItemStack... items) {
-        AbstractContainerMenu menu = new AbstractContainerMenu(null, -1) {
-            @Override public ItemStack quickMoveStack(Player p, int i) { return ItemStack.EMPTY; }
-            @Override public boolean stillValid(Player p) { return true; }
-        };
+        AbstractContainerMenu menu = new DummyMenu();
         TransientCraftingContainer c = new TransientCraftingContainer(menu, 3, 3);
         for (int i = 0; i < items.length; i++) c.setItem(i, items[i]);
         return c;
@@ -43,5 +40,12 @@ public class BookGameTests {
         h.assertTrue(remaining.get(2).isEmpty(), "the book should be used up");
         h.assertFalse(recipe.matches(grid(new ItemStack(Items.BOOK), new ItemStack(Items.RAIL)), level), "a plain rail is not a catalyst");
         h.succeed();
+    }
+
+    /** A menu with no slots, for crafting containers in tests (a named class: see CarWorkstations on anonymous subclasses). */
+    static final class DummyMenu extends AbstractContainerMenu {
+        DummyMenu() { super(null, -1); }
+        @Override public ItemStack quickMoveStack(Player player, int index) { return ItemStack.EMPTY; }
+        @Override public boolean stillValid(Player player) { return true; }
     }
 }

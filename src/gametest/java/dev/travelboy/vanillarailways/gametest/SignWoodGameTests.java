@@ -81,10 +81,7 @@ public class SignWoodGameTests {
 
     private static ItemStack craft(GameTestHelper h, ItemStack... grid) {
         ServerLevel level = h.getLevel();
-        AbstractContainerMenu menu = new AbstractContainerMenu(null, -1) {
-            @Override public ItemStack quickMoveStack(Player p, int i) { return ItemStack.EMPTY; }
-            @Override public boolean stillValid(Player p) { return true; }
-        };
+        AbstractContainerMenu menu = new DummyMenu();
         TransientCraftingContainer input = new TransientCraftingContainer(menu, 3, 3);
         for (int i = 0; i < grid.length; i++) input.setItem(i, grid[i]);
         return level.getRecipeManager().getRecipeFor(RecipeType.CRAFTING, input, level)
@@ -110,5 +107,12 @@ public class SignWoodGameTests {
         h.assertTrue(SignWood.of(new ItemStack(Items.STRIPPED_CRIMSON_STEM)) == SignWood.CRIMSON, "stripped crimson stem is crimson");
         h.assertTrue(SignWood.of(new ItemStack(Items.DARK_OAK_PLANKS)) == SignWood.DARK_OAK, "dark oak is not oak");
         h.succeed();
+    }
+
+    /** A menu with no slots, for crafting containers in tests (a named class: see CarWorkstations on anonymous subclasses). */
+    static final class DummyMenu extends AbstractContainerMenu {
+        DummyMenu() { super(null, -1); }
+        @Override public ItemStack quickMoveStack(Player player, int index) { return ItemStack.EMPTY; }
+        @Override public boolean stillValid(Player player) { return true; }
     }
 }

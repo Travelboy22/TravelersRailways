@@ -51,35 +51,21 @@ public final class CarWorkstations {
         Component title = b.getName();
         MenuProvider provider = null;
         if (b instanceof CraftingTableBlock && !(b instanceof SmithingTableBlock) && !(b instanceof FletchingTableBlock) && !(b instanceof CartographyTableBlock)) {
-            provider = new SimpleMenuProvider((id, inv, p) -> new CraftingMenu(id, inv, away) {
-                @Override public boolean stillValid(Player pl) { return near(car, pl); }
-            }, title);
+            provider = new SimpleMenuProvider((id, inv, p) -> new CarCraftingMenu(id, inv, away, car), title);
         } else if (b instanceof AnvilBlock) {
-            provider = new SimpleMenuProvider((id, inv, p) -> new AnvilMenu(id, inv, away) {
-                @Override public boolean stillValid(Player pl) { return near(car, pl); }
-            }, title);
+            provider = new SimpleMenuProvider((id, inv, p) -> new CarAnvilMenu(id, inv, away, car), title);
         } else if (b instanceof SmithingTableBlock) {
-            provider = new SimpleMenuProvider((id, inv, p) -> new SmithingMenu(id, inv, away) {
-                @Override public boolean stillValid(Player pl) { return near(car, pl); }
-            }, title);
+            provider = new SimpleMenuProvider((id, inv, p) -> new CarSmithingMenu(id, inv, away, car), title);
         } else if (b instanceof GrindstoneBlock) {
             // experience from the grindstone appears at the car
             ContainerLevelAccess here = ContainerLevelAccess.create(car.level(), car.blockPosition().above());
-            provider = new SimpleMenuProvider((id, inv, p) -> new GrindstoneMenu(id, inv, here) {
-                @Override public boolean stillValid(Player pl) { return near(car, pl); }
-            }, title);
+            provider = new SimpleMenuProvider((id, inv, p) -> new CarGrindstoneMenu(id, inv, here, car), title);
         } else if (b instanceof StonecutterBlock) {
-            provider = new SimpleMenuProvider((id, inv, p) -> new StonecutterMenu(id, inv, away) {
-                @Override public boolean stillValid(Player pl) { return near(car, pl); }
-            }, title);
+            provider = new SimpleMenuProvider((id, inv, p) -> new CarStonecutterMenu(id, inv, away, car), title);
         } else if (b instanceof LoomBlock) {
-            provider = new SimpleMenuProvider((id, inv, p) -> new LoomMenu(id, inv, away) {
-                @Override public boolean stillValid(Player pl) { return near(car, pl); }
-            }, title);
+            provider = new SimpleMenuProvider((id, inv, p) -> new CarLoomMenu(id, inv, away, car), title);
         } else if (b instanceof CartographyTableBlock) {
-            provider = new SimpleMenuProvider((id, inv, p) -> new CartographyTableMenu(id, inv, away) {
-                @Override public boolean stillValid(Player pl) { return near(car, pl); }
-            }, title);
+            provider = new SimpleMenuProvider((id, inv, p) -> new CarCartographyTableMenu(id, inv, away, car), title);
         } else if (b instanceof AbstractFurnaceBlock) {
             BlockEntity be = live(car, slot);
             if (be instanceof MenuProvider mp) provider = mp;
@@ -101,15 +87,9 @@ public final class CarWorkstations {
         BlockState state = car.block(slot);
         BlockPos pos = nowhere(car);
         BlockEntity be;
-        if (state.is(Blocks.FURNACE)) be = new FurnaceBlockEntity(pos, state) {
-            @Override public boolean stillValid(Player p) { return near(car, p); }
-        };
-        else if (state.is(Blocks.SMOKER)) be = new SmokerBlockEntity(pos, state) {
-            @Override public boolean stillValid(Player p) { return near(car, p); }
-        };
-        else if (state.is(Blocks.BLAST_FURNACE)) be = new BlastFurnaceBlockEntity(pos, state) {
-            @Override public boolean stillValid(Player p) { return near(car, p); }
-        };
+        if (state.is(Blocks.FURNACE)) be = new CarFurnaceBlockEntity(pos, state, car);
+        else if (state.is(Blocks.SMOKER)) be = new CarSmokerBlockEntity(pos, state, car);
+        else if (state.is(Blocks.BLAST_FURNACE)) be = new CarBlastFurnaceBlockEntity(pos, state, car);
         else return null;
         be.setLevel(car.level());
         if (car.blockData[slot] != null) be.load(car.blockData[slot]);
@@ -226,5 +206,100 @@ public final class CarWorkstations {
 
     private static boolean isWaterBottle(ItemStack s) {
         return s.is(Items.POTION) && PotionUtils.getPotion(s) == Potions.WATER;
+    }
+
+    // ------------------------------------------------------------------ work block screens and furnaces on a car
+    // Named classes rather than anonymous ones: javac can reject an anonymous subclass of a vanilla class when the
+    // mapped constructor's parameter names clash with captured variables (it failed that way on CI).
+    // Each one stays usable only while the player is near the car.
+
+    static final class CarCraftingMenu extends CraftingMenu {
+        private final TrainCar trainCar;
+        CarCraftingMenu(int windowId, Inventory playerInventory, ContainerLevelAccess levelAccess, TrainCar trainCar) {
+            super(windowId, playerInventory, levelAccess);
+            this.trainCar = trainCar;
+        }
+        @Override public boolean stillValid(Player player) { return near(trainCar, player); }
+    }
+
+    static final class CarAnvilMenu extends AnvilMenu {
+        private final TrainCar trainCar;
+        CarAnvilMenu(int windowId, Inventory playerInventory, ContainerLevelAccess levelAccess, TrainCar trainCar) {
+            super(windowId, playerInventory, levelAccess);
+            this.trainCar = trainCar;
+        }
+        @Override public boolean stillValid(Player player) { return near(trainCar, player); }
+    }
+
+    static final class CarSmithingMenu extends SmithingMenu {
+        private final TrainCar trainCar;
+        CarSmithingMenu(int windowId, Inventory playerInventory, ContainerLevelAccess levelAccess, TrainCar trainCar) {
+            super(windowId, playerInventory, levelAccess);
+            this.trainCar = trainCar;
+        }
+        @Override public boolean stillValid(Player player) { return near(trainCar, player); }
+    }
+
+    static final class CarGrindstoneMenu extends GrindstoneMenu {
+        private final TrainCar trainCar;
+        CarGrindstoneMenu(int windowId, Inventory playerInventory, ContainerLevelAccess levelAccess, TrainCar trainCar) {
+            super(windowId, playerInventory, levelAccess);
+            this.trainCar = trainCar;
+        }
+        @Override public boolean stillValid(Player player) { return near(trainCar, player); }
+    }
+
+    static final class CarStonecutterMenu extends StonecutterMenu {
+        private final TrainCar trainCar;
+        CarStonecutterMenu(int windowId, Inventory playerInventory, ContainerLevelAccess levelAccess, TrainCar trainCar) {
+            super(windowId, playerInventory, levelAccess);
+            this.trainCar = trainCar;
+        }
+        @Override public boolean stillValid(Player player) { return near(trainCar, player); }
+    }
+
+    static final class CarLoomMenu extends LoomMenu {
+        private final TrainCar trainCar;
+        CarLoomMenu(int windowId, Inventory playerInventory, ContainerLevelAccess levelAccess, TrainCar trainCar) {
+            super(windowId, playerInventory, levelAccess);
+            this.trainCar = trainCar;
+        }
+        @Override public boolean stillValid(Player player) { return near(trainCar, player); }
+    }
+
+    static final class CarCartographyTableMenu extends CartographyTableMenu {
+        private final TrainCar trainCar;
+        CarCartographyTableMenu(int windowId, Inventory playerInventory, ContainerLevelAccess levelAccess, TrainCar trainCar) {
+            super(windowId, playerInventory, levelAccess);
+            this.trainCar = trainCar;
+        }
+        @Override public boolean stillValid(Player player) { return near(trainCar, player); }
+    }
+
+    static final class CarFurnaceBlockEntity extends FurnaceBlockEntity {
+        private final TrainCar trainCar;
+        CarFurnaceBlockEntity(BlockPos blockPos, BlockState blockState, TrainCar trainCar) {
+            super(blockPos, blockState);
+            this.trainCar = trainCar;
+        }
+        @Override public boolean stillValid(Player player) { return near(trainCar, player); }
+    }
+
+    static final class CarSmokerBlockEntity extends SmokerBlockEntity {
+        private final TrainCar trainCar;
+        CarSmokerBlockEntity(BlockPos blockPos, BlockState blockState, TrainCar trainCar) {
+            super(blockPos, blockState);
+            this.trainCar = trainCar;
+        }
+        @Override public boolean stillValid(Player player) { return near(trainCar, player); }
+    }
+
+    static final class CarBlastFurnaceBlockEntity extends BlastFurnaceBlockEntity {
+        private final TrainCar trainCar;
+        CarBlastFurnaceBlockEntity(BlockPos blockPos, BlockState blockState, TrainCar trainCar) {
+            super(blockPos, blockState);
+            this.trainCar = trainCar;
+        }
+        @Override public boolean stillValid(Player player) { return near(trainCar, player); }
     }
 }
