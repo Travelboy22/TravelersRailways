@@ -1,0 +1,56 @@
+{
+ "render_type": "minecraft:cutout",
+ "textures": {
+  "n": "travelersrailways:block/junction_route_lb",
+  "s": "travelersrailways:block/junction_route_rt",
+  "particle": "travelersrailways:block/junction_route_rt"
+ },
+ "elements": [
+  {
+   "from": [
+    5.5,
+    6,
+    0.24
+   ],
+   "to": [
+    10.5,
+    10,
+    0.24
+   ],
+   "faces": {
+    "north": {
+     "texture": "#n",
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    5.5,
+    6,
+    1.26
+   ],
+   "to": [
+    10.5,
+    10,
+    1.26
+   ],
+   "faces": {
+    "south": {
+     "texture": "#s",
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ]
+    }
+   }
+  }
+ ]
+}

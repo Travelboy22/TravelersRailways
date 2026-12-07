@@ -1,0 +1,20 @@
+{
+  "name": "book.travelersrailways.railway_handbook.entry.trains.other",
+  "icon": "minecraft:minecart",
+  "category": "travelersrailways:trains",
+  "sortnum": 11,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "book.travelersrailways.railway_handbook.entry.trains.other.p1"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "book.travelersrailways.railway_handbook.entry.trains.other.p2"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "book.travelersrailways.railway_handbook.entry.trains.other.p3"
+    }
+  ]
+}

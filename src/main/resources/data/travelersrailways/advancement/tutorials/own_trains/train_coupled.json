@@ -1,0 +1,24 @@
+{
+  "parent": "travelersrailways:tutorials/own_trains/stock_placed",
+  "display": {
+    "icon": {
+      "id": "travelersrailways:coupler"
+    },
+    "title": {
+      "translate": "advancements.travelersrailways.own_trains.train_coupled.title"
+    },
+    "description": {
+      "translate": "advancements.travelersrailways.own_trains.train_coupled.description"
+    },
+    "show_toast": true,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "event": {
+      "trigger": "travelersrailways:railway",
+      "conditions": {
+        "event": "train_coupled"
+      }
+    }
+  }
+}

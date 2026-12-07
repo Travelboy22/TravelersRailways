@@ -22,5 +22,5 @@ jobs:
           ./gradlew build --no-daemon
       - uses: actions/upload-artifact@v4
         with:
-          name: vanilla-railways-neoforge-1.21.1
+          name: travelers-railways-neoforge-1.21.1
           path: build/libs/*.jar

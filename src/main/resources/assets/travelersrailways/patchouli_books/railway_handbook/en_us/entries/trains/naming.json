@@ -1,0 +1,16 @@
+{
+  "name": "book.travelersrailways.railway_handbook.entry.trains.naming",
+  "icon": "minecraft:name_tag",
+  "category": "travelersrailways:trains",
+  "sortnum": 5,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "book.travelersrailways.railway_handbook.entry.trains.naming.p1"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "book.travelersrailways.railway_handbook.entry.trains.naming.p2"
+    }
+  ]
+}

@@ -1,0 +1,24 @@
+{
+  "parent": "travelersrailways:root",
+  "display": {
+    "icon": {
+      "id": "travelersrailways:steam_locomotive"
+    },
+    "title": {
+      "translate": "advancements.travelersrailways.own_trains.stock_placed.title"
+    },
+    "description": {
+      "translate": "advancements.travelersrailways.own_trains.stock_placed.description"
+    },
+    "show_toast": true,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "event": {
+      "trigger": "travelersrailways:railway",
+      "conditions": {
+        "event": "stock_placed"
+      }
+    }
+  }
+}

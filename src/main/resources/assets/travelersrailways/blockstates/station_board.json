@@ -1,0 +1,252 @@
+{
+ "multipart": [
+  {
+   "when": {
+    "facing": "south"
+   },
+   "apply": {
+    "model": "travelersrailways:block/station_board"
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "up": "false"
+   },
+   "apply": {
+    "model": "travelersrailways:block/station_board_up"
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "down": "false"
+   },
+   "apply": {
+    "model": "travelersrailways:block/station_board_down"
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "left": "false"
+   },
+   "apply": {
+    "model": "travelersrailways:block/station_board_left"
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "right": "false"
+   },
+   "apply": {
+    "model": "travelersrailways:block/station_board_right"
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "down": "false"
+   },
+   "apply": {
+    "model": "travelersrailways:block/station_board_tray"
+   }
+  },
+  {
+   "when": {
+    "facing": "west"
+   },
+   "apply": {
+    "model": "travelersrailways:block/station_board",
+    "y": 90,
+    "uvlock": false
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "up": "false"
+   },
+   "apply": {
+    "model": "travelersrailways:block/station_board_up",
+    "y": 90,
+    "uvlock": false
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "down": "false"
+   },
+   "apply": {
+    "model": "travelersrailways:block/station_board_down",
+    "y": 90,
+    "uvlock": false
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "left": "false"
+   },
+   "apply": {
+    "model": "travelersrailways:block/station_board_left",
+    "y": 90,
+    "uvlock": false
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "right": "false"
+   },
+   "apply": {
+    "model": "travelersrailways:block/station_board_right",
+    "y": 90,
+    "uvlock": false
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "down": "false"
+   },
+   "apply": {
+    "model": "travelersrailways:block/station_board_tray",
+    "y": 90,
+    "uvlock": false
+   }
+  },
+  {
+   "when": {
+    "facing": "north"
+   },
+   "apply": {
+    "model": "travelersrailways:block/station_board",
+    "y": 180,
+    "uvlock": false
+   }
+  },
+  {
+   "when": {
+    "facing": "north",
+    "up": "false"
+   },
+   "apply": {
+    "model": "travelersrailways:block/station_board_up",
+    "y": 180,
+    "uvlock": false
+   }
+  },
+  {
+   "when": {
+    "facing": "north",
+    "down": "false"
+   },
+   "apply": {
+    "model": "travelersrailways:block/station_board_down",
+    "y": 180,
+    "uvlock": false
+   }
+  },
+  {
+   "when": {
+    "facing": "north",
+    "left": "false"
+   },
+   "apply": {
+    "model": "travelersrailways:block/station_board_left",
+    "y": 180,
+    "uvlock": false
+   }
+  },
+  {
+   "when": {
+    "facing": "north",
+    "right": "false"
+   },
+   "apply": {
+    "model": "travelersrailways:block/station_board_right",
+    "y": 180,
+    "uvlock": false
+   }
+  },
+  {
+   "when": {
+    "facing": "north",
+    "down": "false"
+   },
+   "apply": {
+    "model": "travelersrailways:block/station_board_tray",
+    "y": 180,
+    "uvlock": false
+   }
+  },
+  {
+   "when": {
+    "facing": "east"
+   },
+   "apply": {
+    "model": "travelersrailways:block/station_board",
+    "y": 270,
+    "uvlock": false
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "up": "false"
+   },
+   "apply": {
+    "model": "travelersrailways:block/station_board_up",
+    "y": 270,
+    "uvlock": false
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "down": "false"
+   },
+   "apply": {
+    "model": "travelersrailways:block/station_board_down",
+    "y": 270,
+    "uvlock": false
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "left": "false"
+   },
+   "apply": {
+    "model": "travelersrailways:block/station_board_left",
+    "y": 270,
+    "uvlock": false
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "right": "false"
+   },
+   "apply": {
+    "model": "travelersrailways:block/station_board_right",
+    "y": 270,
+    "uvlock": false
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "down": "false"
+   },
+   "apply": {
+    "model": "travelersrailways:block/station_board_tray",
+    "y": 270,
+    "uvlock": false
+   }
+  }
+ ]
+}

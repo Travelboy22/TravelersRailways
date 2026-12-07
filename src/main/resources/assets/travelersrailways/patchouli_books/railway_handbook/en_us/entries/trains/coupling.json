@@ -1,0 +1,26 @@
+{
+  "name": "book.travelersrailways.railway_handbook.entry.trains.coupling",
+  "icon": "travelersrailways:coupler",
+  "category": "travelersrailways:trains",
+  "sortnum": 3,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "travelersrailways:coupler",
+      "link_recipe": true,
+      "text": "book.travelersrailways.railway_handbook.entry.trains.coupling.p1"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "book.travelersrailways.railway_handbook.entry.trains.coupling.p2"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "book.travelersrailways.railway_handbook.entry.trains.coupling.p3"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "travelersrailways:coupler"
+    }
+  ]
+}

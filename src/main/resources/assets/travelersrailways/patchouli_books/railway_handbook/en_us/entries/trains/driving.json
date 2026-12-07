@@ -1,0 +1,20 @@
+{
+  "name": "book.travelersrailways.railway_handbook.entry.trains.driving",
+  "icon": "minecraft:lever",
+  "category": "travelersrailways:trains",
+  "sortnum": 4,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "book.travelersrailways.railway_handbook.entry.trains.driving.p1"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "book.travelersrailways.railway_handbook.entry.trains.driving.p2"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "book.travelersrailways.railway_handbook.entry.trains.driving.p3"
+    }
+  ]
+}

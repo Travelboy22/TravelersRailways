@@ -1,0 +1,19 @@
+{
+ "type": "travelersrailways:crafting_wood_sign",
+ "category": "misc",
+ "ingredients": [
+  {
+   "item": "minecraft:redstone_torch"
+  },
+  {
+   "tag": "c:ingots/iron"
+  },
+  {
+   "tag": "minecraft:planks"
+  }
+ ],
+ "result": {
+  "id": "travelersrailways:signal_sign",
+  "count": 2
+ }
+}

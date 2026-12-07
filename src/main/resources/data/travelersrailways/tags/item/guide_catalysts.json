@@ -1,0 +1,15 @@
+{
+  "replace": false,
+  "values": [
+    "travelersrailways:station_sign",
+    "travelersrailways:signal_sign",
+    "travelersrailways:junction_sign",
+    "travelersrailways:path_signal",
+    "travelersrailways:oneway_path_signal",
+    "travelersrailways:entry_signal",
+    "travelersrailways:exit_signal",
+    "travelersrailways:combo_signal",
+    "travelersrailways:train_frame",
+    "travelersrailways:coupler"
+  ]
+}

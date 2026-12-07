@@ -1,0 +1,28 @@
+{
+  "name": "book.travelersrailways.railway_handbook.entry.tasks.first_stop",
+  "icon": "travelersrailways:station_sign",
+  "category": "travelersrailways:tasks",
+  "sortnum": 0,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "book.travelersrailways.railway_handbook.entry.tasks.first_stop.p1"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "book.travelersrailways.railway_handbook.entry.tasks.first_stop.p2"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "book.travelersrailways.railway_handbook.entry.tasks.first_stop.p3"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "book.travelersrailways.railway_handbook.entry.tasks.first_stop.p4"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "book.travelersrailways.railway_handbook.entry.tasks.first_stop.p5"
+    }
+  ]
+}

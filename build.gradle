@@ -4,7 +4,7 @@ plugins {
 }
 
 version = "${mod_version}+${minecraft_version}"
-group = 'dev.travelboy.vanillarailways'
+group = 'dev.travelboy.travelersrailways'
 base.archivesName = mod_id
 
 java.toolchain.languageVersion = JavaLanguageVersion.of(21)
@@ -45,7 +45,7 @@ neoForge {
         gameTestServer {
             type = 'gameTestServer'
             sourceSet = sourceSets.gametest
-            systemProperty 'neoforge.enabledGameTestNamespaces', 'vanillarailways'
+            systemProperty 'neoforge.enabledGameTestNamespaces', 'travelersrailways'
         }
         configureEach { logLevel = org.slf4j.event.Level.INFO }
     }

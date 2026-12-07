@@ -1,0 +1,16 @@
+{
+ "type": "travelersrailways:crafting_wood_sign",
+ "category": "misc",
+ "ingredients": [
+  {
+   "tag": "minecraft:signs"
+  },
+  {
+   "tag": "c:ingots/iron"
+  }
+ ],
+ "result": {
+  "id": "travelersrailways:station_sign",
+  "count": 2
+ }
+}

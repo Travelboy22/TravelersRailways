@@ -1,0 +1,21 @@
+{
+  "name": "book.travelersrailways.railway_handbook.entry.signals.block",
+  "icon": "travelersrailways:signal_sign",
+  "category": "travelersrailways:signals",
+  "sortnum": 1,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "book.travelersrailways.railway_handbook.entry.signals.block.p1"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "book.travelersrailways.railway_handbook.entry.signals.block.p2"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "travelersrailways:signal_sign",
+      "title": "book.travelersrailways.railway_handbook.recipe.signal_sign"
+    }
+  ]
+}

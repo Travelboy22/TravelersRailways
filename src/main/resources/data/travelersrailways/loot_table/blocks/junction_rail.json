@@ -1,0 +1,260 @@
+{
+ "type": "minecraft:block",
+ "pools": [
+  {
+   "rolls": 1,
+   "bonus_rolls": 0,
+   "entries": [
+    {
+     "type": "minecraft:item",
+     "name": "minecraft:rail"
+    }
+   ],
+   "conditions": [
+    {
+     "condition": "minecraft:survives_explosion"
+    }
+   ]
+  },
+  {
+   "rolls": 1,
+   "bonus_rolls": 0,
+   "entries": [
+    {
+     "type": "minecraft:alternatives",
+     "children": [
+      {
+       "type": "minecraft:item",
+       "name": "travelersrailways:junction_sign",
+       "conditions": [
+        {
+         "condition": "minecraft:block_state_property",
+         "block": "travelersrailways:junction_rail",
+         "properties": {
+          "wood": "oak"
+         }
+        }
+       ],
+       "functions": [
+        {
+         "function": "minecraft:set_components",
+         "components": {
+          "travelersrailways:sign_wood": "oak"
+         }
+        }
+       ]
+      },
+      {
+       "type": "minecraft:item",
+       "name": "travelersrailways:junction_sign",
+       "conditions": [
+        {
+         "condition": "minecraft:block_state_property",
+         "block": "travelersrailways:junction_rail",
+         "properties": {
+          "wood": "spruce"
+         }
+        }
+       ]
+      },
+      {
+       "type": "minecraft:item",
+       "name": "travelersrailways:junction_sign",
+       "conditions": [
+        {
+         "condition": "minecraft:block_state_property",
+         "block": "travelersrailways:junction_rail",
+         "properties": {
+          "wood": "birch"
+         }
+        }
+       ],
+       "functions": [
+        {
+         "function": "minecraft:set_components",
+         "components": {
+          "travelersrailways:sign_wood": "birch"
+         }
+        }
+       ]
+      },
+      {
+       "type": "minecraft:item",
+       "name": "travelersrailways:junction_sign",
+       "conditions": [
+        {
+         "condition": "minecraft:block_state_property",
+         "block": "travelersrailways:junction_rail",
+         "properties": {
+          "wood": "jungle"
+         }
+        }
+       ],
+       "functions": [
+        {
+         "function": "minecraft:set_components",
+         "components": {
+          "travelersrailways:sign_wood": "jungle"
+         }
+        }
+       ]
+      },
+      {
+       "type": "minecraft:item",
+       "name": "travelersrailways:junction_sign",
+       "conditions": [
+        {
+         "condition": "minecraft:block_state_property",
+         "block": "travelersrailways:junction_rail",
+         "properties": {
+          "wood": "acacia"
+         }
+        }
+       ],
+       "functions": [
+        {
+         "function": "minecraft:set_components",
+         "components": {
+          "travelersrailways:sign_wood": "acacia"
+         }
+        }
+       ]
+      },
+      {
+       "type": "minecraft:item",
+       "name": "travelersrailways:junction_sign",
+       "conditions": [
+        {
+         "condition": "minecraft:block_state_property",
+         "block": "travelersrailways:junction_rail",
+         "properties": {
+          "wood": "dark_oak"
+         }
+        }
+       ],
+       "functions": [
+        {
+         "function": "minecraft:set_components",
+         "components": {
+          "travelersrailways:sign_wood": "dark_oak"
+         }
+        }
+       ]
+      },
+      {
+       "type": "minecraft:item",
+       "name": "travelersrailways:junction_sign",
+       "conditions": [
+        {
+         "condition": "minecraft:block_state_property",
+         "block": "travelersrailways:junction_rail",
+         "properties": {
+          "wood": "mangrove"
+         }
+        }
+       ],
+       "functions": [
+        {
+         "function": "minecraft:set_components",
+         "components": {
+          "travelersrailways:sign_wood": "mangrove"
+         }
+        }
+       ]
+      },
+      {
+       "type": "minecraft:item",
+       "name": "travelersrailways:junction_sign",
+       "conditions": [
+        {
+         "condition": "minecraft:block_state_property",
+         "block": "travelersrailways:junction_rail",
+         "properties": {
+          "wood": "cherry"
+         }
+        }
+       ],
+       "functions": [
+        {
+         "function": "minecraft:set_components",
+         "components": {
+          "travelersrailways:sign_wood": "cherry"
+         }
+        }
+       ]
+      },
+      {
+       "type": "minecraft:item",
+       "name": "travelersrailways:junction_sign",
+       "conditions": [
+        {
+         "condition": "minecraft:block_state_property",
+         "block": "travelersrailways:junction_rail",
+         "properties": {
+          "wood": "bamboo"
+         }
+        }
+       ],
+       "functions": [
+        {
+         "function": "minecraft:set_components",
+         "components": {
+          "travelersrailways:sign_wood": "bamboo"
+         }
+        }
+       ]
+      },
+      {
+       "type": "minecraft:item",
+       "name": "travelersrailways:junction_sign",
+       "conditions": [
+        {
+         "condition": "minecraft:block_state_property",
+         "block": "travelersrailways:junction_rail",
+         "properties": {
+          "wood": "crimson"
+         }
+        }
+       ],
+       "functions": [
+        {
+         "function": "minecraft:set_components",
+         "components": {
+          "travelersrailways:sign_wood": "crimson"
+         }
+        }
+       ]
+      },
+      {
+       "type": "minecraft:item",
+       "name": "travelersrailways:junction_sign",
+       "conditions": [
+        {
+         "condition": "minecraft:block_state_property",
+         "block": "travelersrailways:junction_rail",
+         "properties": {
+          "wood": "warped"
+         }
+        }
+       ],
+       "functions": [
+        {
+         "function": "minecraft:set_components",
+         "components": {
+          "travelersrailways:sign_wood": "warped"
+         }
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "conditions": [
+    {
+     "condition": "minecraft:survives_explosion"
+    }
+   ]
+  }
+ ],
+ "random_sequence": "travelersrailways:blocks/junction_rail"
+}

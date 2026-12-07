@@ -1,0 +1,7 @@
+{
+ "parent": "minecraft:item/generated",
+ "textures": {
+  "layer0": "travelersrailways:item/combo_signal",
+  "layer1": "travelersrailways:item/combo_signal_wood"
+ }
+}

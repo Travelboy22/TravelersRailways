@@ -1,11 +1,11 @@
 {
   "replace": false,
   "values": [
-    "vanillarailways:station_rail",
-    "vanillarailways:junction_rail",
-    "vanillarailways:signal_rail",
-    "vanillarailways:track_anchor",
-    "vanillarailways:framed_rail",
-    "vanillarailways:train_controls"
+    "travelersrailways:station_rail",
+    "travelersrailways:junction_rail",
+    "travelersrailways:signal_rail",
+    "travelersrailways:track_anchor",
+    "travelersrailways:framed_rail",
+    "travelersrailways:train_controls"
   ]
 }

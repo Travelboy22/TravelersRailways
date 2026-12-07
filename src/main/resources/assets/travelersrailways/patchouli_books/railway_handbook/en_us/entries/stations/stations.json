@@ -1,0 +1,27 @@
+{
+  "name": "book.travelersrailways.railway_handbook.entry.stations.stations",
+  "icon": "travelersrailways:station_sign",
+  "category": "travelersrailways:stations",
+  "sortnum": 0,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "travelersrailways:station_sign",
+      "link_recipe": true,
+      "text": "book.travelersrailways.railway_handbook.entry.stations.stations.p1"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "book.travelersrailways.railway_handbook.entry.stations.stations.p2"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "book.travelersrailways.railway_handbook.entry.stations.stations.p3"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "travelersrailways:station_sign",
+      "title": "book.travelersrailways.railway_handbook.recipe.station_sign"
+    }
+  ]
+}

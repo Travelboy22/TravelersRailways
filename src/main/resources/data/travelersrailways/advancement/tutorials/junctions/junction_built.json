@@ -1,0 +1,24 @@
+{
+  "parent": "travelersrailways:root",
+  "display": {
+    "icon": {
+      "id": "travelersrailways:junction_sign"
+    },
+    "title": {
+      "translate": "advancements.travelersrailways.junctions.junction_built.title"
+    },
+    "description": {
+      "translate": "advancements.travelersrailways.junctions.junction_built.description"
+    },
+    "show_toast": true,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "event": {
+      "trigger": "travelersrailways:railway",
+      "conditions": {
+        "event": "junction_built"
+      }
+    }
+  }
+}

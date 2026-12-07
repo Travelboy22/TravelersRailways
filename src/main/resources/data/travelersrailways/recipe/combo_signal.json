@@ -1,0 +1,19 @@
+{
+ "type": "travelersrailways:crafting_wood_sign",
+ "category": "misc",
+ "ingredients": [
+  {
+   "item": "travelersrailways:signal_sign"
+  },
+  {
+   "item": "minecraft:yellow_dye"
+  },
+  {
+   "item": "minecraft:pink_dye"
+  }
+ ],
+ "result": {
+  "count": 1,
+  "id": "travelersrailways:combo_signal"
+ }
+}

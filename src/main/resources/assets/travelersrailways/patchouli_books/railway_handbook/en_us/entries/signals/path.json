@@ -1,0 +1,31 @@
+{
+  "name": "book.travelersrailways.railway_handbook.entry.signals.path",
+  "icon": "travelersrailways:path_signal",
+  "category": "travelersrailways:signals",
+  "sortnum": 3,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "book.travelersrailways.railway_handbook.entry.signals.path.p1"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "book.travelersrailways.railway_handbook.entry.signals.path.p2"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "book.travelersrailways.railway_handbook.entry.signals.path.p3"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "travelersrailways:path_signal",
+      "title": "book.travelersrailways.railway_handbook.recipe.path_signal"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "travelersrailways:oneway_path_signal",
+      "title": "book.travelersrailways.railway_handbook.recipe.oneway_path_signal"
+    }
+  ],
+  "advancement": "travelersrailways:tutorials/signals/signal_built"
+}

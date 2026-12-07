@@ -1,0 +1,28 @@
+{
+  "display": {
+    "icon": {
+      "id": "travelersrailways:station_sign"
+    },
+    "title": {
+      "translate": "advancements.travelersrailways.root.title"
+    },
+    "description": {
+      "translate": "advancements.travelersrailways.root.description"
+    },
+    "background": "minecraft:textures/block/gravel.png",
+    "show_toast": false,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "sign": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "#travelersrailways:guide_catalysts"
+          }
+        ]
+      }
+    }
+  }
+}

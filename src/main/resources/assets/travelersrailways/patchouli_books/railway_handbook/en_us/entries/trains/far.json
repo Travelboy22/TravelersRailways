@@ -1,0 +1,16 @@
+{
+  "name": "book.travelersrailways.railway_handbook.entry.trains.far",
+  "icon": "minecraft:compass",
+  "category": "travelersrailways:trains",
+  "sortnum": 10,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "book.travelersrailways.railway_handbook.entry.trains.far.p1"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "book.travelersrailways.railway_handbook.entry.trains.far.p2"
+    }
+  ]
+}

@@ -1,0 +1,34 @@
+{
+  "name": "book.travelersrailways.railway_handbook.entry.stations.schedules",
+  "icon": "travelersrailways:schedule",
+  "category": "travelersrailways:stations",
+  "sortnum": 1,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "travelersrailways:schedule",
+      "link_recipe": true,
+      "text": "book.travelersrailways.railway_handbook.entry.stations.schedules.p1"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "book.travelersrailways.railway_handbook.entry.stations.schedules.p2"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "book.travelersrailways.railway_handbook.entry.stations.schedules.p3"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "book.travelersrailways.railway_handbook.entry.stations.schedules.p4"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "book.travelersrailways.railway_handbook.entry.stations.schedules.p5"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "travelersrailways:schedule"
+    }
+  ]
+}

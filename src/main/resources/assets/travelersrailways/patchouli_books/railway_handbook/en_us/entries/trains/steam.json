@@ -1,0 +1,36 @@
+{
+  "name": "book.travelersrailways.railway_handbook.entry.trains.steam",
+  "icon": "travelersrailways:steam_locomotive",
+  "category": "travelersrailways:trains",
+  "sortnum": 1,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "travelersrailways:steam_locomotive",
+      "link_recipe": true,
+      "text": "book.travelersrailways.railway_handbook.entry.trains.steam.p1"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "book.travelersrailways.railway_handbook.entry.trains.steam.p2"
+    },
+    {
+      "type": "patchouli:spotlight",
+      "item": "travelersrailways:coal_tender",
+      "link_recipe": true,
+      "text": "book.travelersrailways.railway_handbook.entry.trains.steam.p3"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "book.travelersrailways.railway_handbook.entry.trains.steam.p4"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "travelersrailways:steam_locomotive"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "travelersrailways:coal_tender"
+    }
+  ]
+}

@@ -1,0 +1,31 @@
+{
+ "textures": {
+  "glow": "travelersrailways:block/train/fire_glow",
+  "particle": "travelersrailways:block/train/fire_glow"
+ },
+ "elements": [
+  {
+   "from": [
+    9.75,
+    8.3,
+    6.8
+   ],
+   "to": [
+    9.8,
+    10.7,
+    9.2
+   ],
+   "faces": {
+    "west": {
+     "texture": "#glow",
+     "uv": [
+      6.8,
+      5.3,
+      9.2,
+      7.7
+     ]
+    }
+   }
+  }
+ ]
+}

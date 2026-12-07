@@ -1,0 +1,328 @@
+package dev.travelboy.travelersrailways.curve;
+
+import dev.travelboy.travelersrailways.block.TrackAnchorBlock;
+import dev.travelboy.travelersrailways.block.TrackAnchorBlockEntity;
+import dev.travelboy.travelersrailways.train.Trains;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.vehicle.AbstractMinecart;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.event.tick.EntityTickEvent;
+import org.jetbrains.annotations.Nullable;
+
+import java.util.Map;
+import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
+
+/**
+ * Moves minecarts along curve pieces. When any minecart-based vehicle rolls off the end block into a piece, its
+ * normal tick is replaced: it slides along the curve by its speed (slopes add or take speed, friction applies,
+ * powered pieces push), turns to face along the track, and is handed back to vanilla rail movement at the far end.
+ * Riders are carried along as usual. A ride survives saving (kept in the cart's persistent data).
+ */
+public final class CurveRiding {
+    private CurveRiding() {}
+
+    private static final String TAG = "travelersrailways_ride";
+    private static final double SLOPE_ACCEL = 0.0078125 / Math.sqrt(0.5); // vanilla slope pull, per unit of rise
+    private static final double MIN_SPEED = 0.01;
+
+    /** One cart on one piece: the end it started from, the way it left it, distance travelled and speed. */
+    public static final class Ride {
+        public final BlockPos from;
+        public final EndDir dir;
+        public final Connection piece;
+        public final CurveGeometry geometry;
+        public double s;
+        public double speed;
+        /** Velocity the mod gave the cart last tick: anything added since (a push) changes the speed. */
+        Vec3 lastVelocity = Vec3.ZERO;
+        /**
+         * The cart's yaw minus the angle of its direction of travel (atan2(z, x)), measured when it reached the
+         * curve. Every mod has its own convention (vanilla carts +180, Railcraft locomotives 0, Little Logistics
+         * +90); keeping the offset turns the cart the right way round the curve whatever the convention.
+         */
+        float yawOffset;
+        /** For a coupled car: the car of the same train ahead of it, and the gap to keep to it. */
+        @Nullable UUID ahead;
+        double gap;
+
+        Ride(BlockPos from, Connection piece, double s, double speed) {
+            this.from = from;
+            this.dir = piece.mine();
+            this.piece = piece;
+            this.geometry = piece.geometry(from);
+            this.s = s;
+            this.speed = speed;
+        }
+
+        public PieceKey key() {
+            return PieceKey.of(from, piece.other());
+        }
+    }
+
+    /** Identifies a piece independent of which end it is seen from. */
+    public record PieceKey(long a, long b) {
+        public static PieceKey of(BlockPos x, BlockPos y) {
+            long p = x.asLong(), q = y.asLong();
+            return p < q ? new PieceKey(p, q) : new PieceKey(q, p);
+        }
+    }
+
+    private static final Map<UUID, Ride> RIDES = new ConcurrentHashMap<>();
+    /** Cars of Traveler's Railways trains that follow their leader along a curve piece (they do not ride it themselves). */
+    private static final Map<UUID, PieceKey> FOLLOWERS = new ConcurrentHashMap<>();
+
+    public static void setFollowerPiece(Entity car, @Nullable PieceKey key) {
+        if (key == null) FOLLOWERS.remove(car.getUUID());
+        else FOLLOWERS.put(car.getUUID(), key);
+    }
+
+    @Nullable
+    public static Ride ride(Entity e) {
+        return RIDES.get(e.getUUID());
+    }
+
+    public static boolean riding(Entity e) {
+        return RIDES.containsKey(e.getUUID()) || e.getPersistentData().contains(TAG);
+    }
+
+    /** The train of a cart riding the given piece (other than {@code exceptTrain}), or null. */
+    @Nullable
+    public static UUID occupant(PieceKey key, @Nullable UUID exceptTrain, ServerLevel level) {
+        for (Map.Entry<UUID, Ride> e : RIDES.entrySet()) {
+            if (!e.getValue().key().equals(key)) continue;
+            Entity cart = level.getEntity(e.getKey());
+            if (!(cart instanceof AbstractMinecart m) || m.isRemoved()) continue;
+            UUID id = Trains.trainId(m);
+            if (!id.equals(exceptTrain)) return id;
+        }
+        for (Map.Entry<UUID, PieceKey> e : FOLLOWERS.entrySet()) {
+            if (!e.getValue().equals(key)) continue;
+            Entity cart = level.getEntity(e.getKey());
+            if (!(cart instanceof AbstractMinecart m) || m.isRemoved()) {
+                FOLLOWERS.remove(e.getKey());
+                continue;
+            }
+            UUID id = Trains.trainId(m);
+            if (!id.equals(exceptTrain)) return id;
+        }
+        return null;
+    }
+
+    public static void clearAll() {
+        RIDES.clear();
+        FOLLOWERS.clear();
+    }
+
+    // ------------------------------------------------------------------ entering
+
+    /** Called every tick a cart is on a curve end block (vanilla rail movement). */
+    public static void onEndBlock(ServerLevel level, BlockPos pos, AbstractMinecart cart) {
+        if (riding(cart) || Trains.ignored(cart)) return;
+        if (!(level.getBlockEntity(pos) instanceof TrackAnchorBlockEntity be)) return;
+        Vec3 v = cart.getDeltaMovement();
+        double hs = Math.sqrt(v.x * v.x + v.z * v.z);
+        if (hs < MIN_SPEED) return;
+        for (Connection c : be.connections()) {
+            Direction d = c.mine().cardinal();
+            if (d == null) continue;
+            double along = v.x * d.getStepX() + v.z * d.getStepZ();
+            // Coupled cars are pulled towards the car ahead (sideways, on a curve), so for them any motion into the
+            // piece counts; loose carts must be heading along it.
+            boolean coupled = Trains.cars(cart).size() > 1;
+            if (along < hs * (coupled ? 0.1 : 0.7)) continue; // not heading into this piece
+            double offset = (cart.getX() - (pos.getX() + 0.5)) * d.getStepX() + (cart.getZ() - (pos.getZ() + 0.5)) * d.getStepZ();
+            if (offset < -0.05) continue; // not yet at the centre
+            hs = Math.max(along, MIN_SPEED);
+            Ride r = new Ride(pos.immutable(), c, Math.max(0, offset), hs);
+            float travelAngle = (float) Math.toDegrees(Math.atan2(d.getStepZ(), d.getStepX()));
+            r.yawOffset = net.minecraft.util.Mth.wrapDegrees(cart.getYRot() - travelAngle);
+            findAhead(cart, r, new Vec3(d.getStepX(), 0, d.getStepZ()));
+            start(cart, r);
+            return;
+        }
+    }
+
+    /** Remembers the nearest car of the same train ahead of this one, and the gap to it. */
+    private static void findAhead(AbstractMinecart cart, Ride ride, Vec3 travel) {
+        double best = Double.MAX_VALUE;
+        for (AbstractMinecart other : Trains.cars(cart)) {
+            if (other == cart) continue;
+            Vec3 rel = other.position().subtract(cart.position());
+            if (rel.dot(travel) <= 0.05) continue; // behind or beside
+            double dist = rel.length();
+            if (dist < best && dist < 6) {
+                best = dist;
+                ride.ahead = other.getUUID();
+                ride.gap = dist;
+            }
+        }
+    }
+
+    private static void start(AbstractMinecart cart, Ride ride) {
+        RIDES.put(cart.getUUID(), ride);
+        save(cart, ride);
+        place(cart, ride);
+    }
+
+    // ------------------------------------------------------------------ riding
+
+    /** Replaces the tick of a riding cart (server side). */
+    public static void onEntityTick(EntityTickEvent.Pre event) {
+        if (!(event.getEntity() instanceof AbstractMinecart cart) || !(cart.level() instanceof ServerLevel level)) return;
+        Ride ride = RIDES.get(cart.getUUID());
+        if (ride == null) {
+            if (!cart.getPersistentData().contains(TAG)) return;
+            ride = restore(level, cart);
+            if (ride == null) {
+                cart.getPersistentData().remove(TAG);
+                return;
+            }
+            RIDES.put(cart.getUUID(), ride);
+        }
+        event.setCanceled(true);
+        if (cart.isRemoved()) {
+            RIDES.remove(cart.getUUID());
+            return;
+        }
+        step(level, cart, ride);
+    }
+
+    private static void step(ServerLevel level, AbstractMinecart cart, Ride ride) {
+        CurveGeometry g = ride.geometry;
+        Vec3 t = g.tangentAt(ride.s);
+        boolean powered = cart.isPoweredCart();
+        boolean inTrain = Trains.cars(cart).size() > 1;
+        // the leading car of a Traveler's Railways train: its train decides the speed
+        Double controlled = dev.travelboy.travelersrailways.stock.TrainRegistry.controlledSpeed(cart);
+        if (controlled != null) {
+            ride.speed = Math.min(controlled, ride.piece.type().maxSpeed);
+        } else {
+            // pushes from players, mobs or other carts since last tick count along the track (loose plain carts only:
+            // locomotives and coupled cars have other mods' logic touching their velocity, and keep their own speed)
+            if (!powered && !inTrain) {
+                Vec3 push = cart.getDeltaMovement().subtract(ride.lastVelocity);
+                if (push.lengthSqr() > 1.0E-8) ride.speed += push.dot(ride.speed < 0 ? t.scale(-1) : t) * Math.signum(ride.speed == 0 ? 1 : ride.speed);
+            }
+            // slopes: rising track slows, falling track speeds up (in the direction of travel)
+            ride.speed -= SLOPE_ACCEL * t.y * Math.signum(ride.speed == 0 ? 1 : ride.speed);
+            var type = ride.piece.type();
+            if (type.acceleration != 0) ride.speed += type.acceleration * Math.signum(ride.speed == 0 ? 1 : ride.speed);
+            if (!powered && !inTrain) ride.speed *= cart.isVehicle() ? 0.997 : 0.96;
+            ride.speed *= type.friction;
+            // vanilla rail: 0.4 for plain carts, engines up to 0.6; other kinds of rail cap both at their own top speed
+            double max = powered ? Math.min(cart.getMaxCartSpeedOnRail(), type == dev.travelboy.travelersrailways.api.RailTypes.RAIL || type == dev.travelboy.travelersrailways.api.RailTypes.POWERED_RAIL ? 0.6 : type.maxSpeed)
+                : type.maxSpeed;
+            // a coupled car follows the car ahead of it at the gap it had when it reached the curve
+            if (ride.ahead != null && level.getEntity(ride.ahead) instanceof AbstractMinecart lead && !lead.isRemoved()) {
+                Ride leadRide = RIDES.get(lead.getUUID());
+                double leadSpeed = leadRide != null ? Math.abs(leadRide.speed) : lead.getDeltaMovement().horizontalDistance();
+                double dist = lead.position().distanceTo(cart.position());
+                ride.speed = Math.max(0, Math.min(max, leadSpeed + 0.25 * (dist - ride.gap)));
+                if (dist > ride.gap + 4) ride.ahead = null; // uncoupled or left behind: carry on alone
+            }
+            if ((powered || inTrain) && ride.ahead == null && ride.speed < 0.05) ride.speed = 0.05; // engines never stall or roll back on a curve
+            ride.speed = Math.max(-max, Math.min(max, ride.speed));
+            if (!powered && !inTrain && Math.abs(ride.speed) < 0.003) ride.speed = 0;
+        }
+        ride.s += ride.speed;
+
+        if (ride.s >= g.length) {
+            leaveFar(level, cart, ride, ride.s - g.length);
+            return;
+        }
+        if (ride.s <= 0 && ride.speed < 0) {
+            leaveStart(cart, ride, -ride.s);
+            return;
+        }
+        place(cart, ride);
+        save(cart, ride);
+    }
+
+    /** Puts the cart on the curve at the ride's distance, facing along the track. */
+    private static void place(AbstractMinecart cart, Ride ride) {
+        CurveGeometry g = ride.geometry;
+        Vec3 p = g.pointAt(ride.s);
+        Vec3 t = g.tangentAt(ride.s);
+        Vec3 travel = ride.speed < 0 ? t.scale(-1) : t;
+        cart.setPos(p.x, p.y, p.z);
+        cart.setDeltaMovement(travel.scale(Math.abs(ride.speed)));
+        ride.lastVelocity = cart.getDeltaMovement();
+        double h = Math.sqrt(t.x * t.x + t.z * t.z);
+        float travelAngle = (float) Math.toDegrees(Math.atan2(travel.z, travel.x));
+        cart.setYRot(net.minecraft.util.Mth.wrapDegrees(travelAngle + ride.yawOffset));
+        cart.setXRot((float) (Math.atan2(travel.y, h) * 180.0 / Math.PI));
+        cart.fallDistance = 0;
+        cart.hasImpulse = true;
+    }
+
+    private static void leaveFar(ServerLevel level, AbstractMinecart cart, Ride ride, double overshoot) {
+        BlockPos end = ride.piece.other();
+        // a piece continuing straight on from the far end: keep riding without touching vanilla movement
+        if (level.getBlockEntity(end) instanceof TrackAnchorBlockEntity be) {
+            Connection next = be.connection(ride.piece.theirs().opposite());
+            if (next != null) {
+                Ride r = new Ride(end, next, Math.min(overshoot, 0.5), Math.abs(ride.speed));
+                r.yawOffset = ride.yawOffset;
+                r.ahead = ride.ahead;
+                r.gap = ride.gap;
+                RIDES.put(cart.getUUID(), r);
+                place(cart, r);
+                save(cart, r);
+                return;
+            }
+        }
+        EndDir out = ride.piece.theirs().opposite();
+        finish(cart, end, out, Math.min(overshoot, 0.45), Math.abs(ride.speed), level.getBlockState(end).getBlock() instanceof TrackAnchorBlock && out.cardinal() != null);
+    }
+
+    private static void leaveStart(AbstractMinecart cart, Ride ride, double overshoot) {
+        EndDir out = ride.dir.opposite();
+        finish(cart, ride.from, out, Math.min(overshoot, 0.45), Math.abs(ride.speed), out.cardinal() != null);
+    }
+
+    /** Back to vanilla rail movement on the end block, heading {@code out}. */
+    private static void finish(AbstractMinecart cart, BlockPos end, EndDir out, double offset, double speed, boolean onRail) {
+        RIDES.remove(cart.getUUID());
+        cart.getPersistentData().remove(TAG);
+        Vec3 c = CurveGeometry.endPoint(end);
+        Vec3 d = out.vec();
+        cart.setPos(c.x + d.x * offset, c.y, c.z + d.z * offset);
+        cart.setDeltaMovement(d.scale(speed));
+        if (!onRail) cart.setDeltaMovement(d.scale(speed * 0.5)); // a diagonal end with nothing after it: the cart rolls off
+    }
+
+    // ------------------------------------------------------------------ saving
+
+    private static void save(AbstractMinecart cart, Ride ride) {
+        CompoundTag t = new CompoundTag();
+        t.putLong("from", ride.from.asLong());
+        t.putString("dir", ride.dir.name());
+        t.putDouble("s", ride.s);
+        t.putDouble("speed", ride.speed);
+        t.putFloat("yawOffset", ride.yawOffset);
+        cart.getPersistentData().put(TAG, t);
+    }
+
+    @Nullable
+    private static Ride restore(ServerLevel level, AbstractMinecart cart) {
+        CompoundTag t = cart.getPersistentData().getCompound(TAG);
+        BlockPos from = BlockPos.of(t.getLong("from"));
+        EndDir dir = EndDir.byName(t.getString("dir"));
+        if (dir == null || !level.isLoaded(from) || !(level.getBlockEntity(from) instanceof TrackAnchorBlockEntity be)) return null;
+        Connection c = be.connection(dir);
+        if (c == null) return null;
+        Ride r = new Ride(from, c, t.getDouble("s"), t.getDouble("speed"));
+        r.yawOffset = t.getFloat("yawOffset");
+        return r;
+    }
+
+    /** A piece was removed: carts on it drop off where they are. */
+    public static void pieceRemoved(PieceKey key) {
+        RIDES.entrySet().removeIf(e -> e.getValue().key().equals(key));
+    }
+}
