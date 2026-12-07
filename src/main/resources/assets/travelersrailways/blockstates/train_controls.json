@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "travelersrailways:block/train_controls"
+    },
+    "facing=east": {
+      "model": "travelersrailways:block/train_controls",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "travelersrailways:block/train_controls",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "travelersrailways:block/train_controls",
+      "y": 270
+    }
+  }
+}

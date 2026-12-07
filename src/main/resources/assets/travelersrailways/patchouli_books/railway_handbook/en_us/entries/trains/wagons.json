@@ -1,0 +1,28 @@
+{
+  "name": "book.travelersrailways.railway_handbook.entry.trains.wagons",
+  "icon": "travelersrailways:cargo_wagon",
+  "category": "travelersrailways:trains",
+  "sortnum": 2,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "travelersrailways:cargo_wagon",
+      "link_recipe": true,
+      "text": "book.travelersrailways.railway_handbook.entry.trains.wagons.p1"
+    },
+    {
+      "type": "patchouli:spotlight",
+      "item": "travelersrailways:passenger_coach",
+      "link_recipe": true,
+      "text": "book.travelersrailways.railway_handbook.entry.trains.wagons.p2"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "travelersrailways:cargo_wagon"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "travelersrailways:passenger_coach"
+    }
+  ]
+}

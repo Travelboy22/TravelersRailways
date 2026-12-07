@@ -1,0 +1,30 @@
+{
+  "parent": "travelersrailways:tutorials/first_stop/schedule_applied",
+  "display": {
+    "icon": {
+      "item": "minecraft:minecart"
+    },
+    "title": {
+      "translate": "advancements.travelersrailways.first_stop.train_arrived.title"
+    },
+    "description": {
+      "translate": "advancements.travelersrailways.first_stop.train_arrived.description"
+    },
+    "show_toast": true,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "event": {
+      "trigger": "travelersrailways:railway",
+      "conditions": {
+        "event": "train_arrived"
+      }
+    }
+  },
+  "rewards": {
+    "loot": [
+      "travelersrailways:tutorials/first_stop"
+    ],
+    "experience": 20
+  }
+}

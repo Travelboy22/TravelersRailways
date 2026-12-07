@@ -1,0 +1,240 @@
+{
+ "type": "minecraft:block",
+ "pools": [
+  {
+   "rolls": 1,
+   "bonus_rolls": 0,
+   "entries": [
+    {
+     "type": "minecraft:item",
+     "name": "minecraft:rail"
+    }
+   ],
+   "conditions": [
+    {
+     "condition": "minecraft:survives_explosion"
+    }
+   ]
+  },
+  {
+   "rolls": 1,
+   "bonus_rolls": 0,
+   "entries": [
+    {
+     "type": "minecraft:alternatives",
+     "children": [
+      {
+       "type": "minecraft:item",
+       "name": "travelersrailways:station_sign",
+       "conditions": [
+        {
+         "condition": "minecraft:block_state_property",
+         "block": "travelersrailways:station_rail",
+         "properties": {
+          "wood": "oak"
+         }
+        }
+       ],
+       "functions": [
+        {
+         "function": "minecraft:set_nbt",
+         "tag": "{Wood:\"oak\"}"
+        }
+       ]
+      },
+      {
+       "type": "minecraft:item",
+       "name": "travelersrailways:station_sign",
+       "conditions": [
+        {
+         "condition": "minecraft:block_state_property",
+         "block": "travelersrailways:station_rail",
+         "properties": {
+          "wood": "spruce"
+         }
+        }
+       ]
+      },
+      {
+       "type": "minecraft:item",
+       "name": "travelersrailways:station_sign",
+       "conditions": [
+        {
+         "condition": "minecraft:block_state_property",
+         "block": "travelersrailways:station_rail",
+         "properties": {
+          "wood": "birch"
+         }
+        }
+       ],
+       "functions": [
+        {
+         "function": "minecraft:set_nbt",
+         "tag": "{Wood:\"birch\"}"
+        }
+       ]
+      },
+      {
+       "type": "minecraft:item",
+       "name": "travelersrailways:station_sign",
+       "conditions": [
+        {
+         "condition": "minecraft:block_state_property",
+         "block": "travelersrailways:station_rail",
+         "properties": {
+          "wood": "jungle"
+         }
+        }
+       ],
+       "functions": [
+        {
+         "function": "minecraft:set_nbt",
+         "tag": "{Wood:\"jungle\"}"
+        }
+       ]
+      },
+      {
+       "type": "minecraft:item",
+       "name": "travelersrailways:station_sign",
+       "conditions": [
+        {
+         "condition": "minecraft:block_state_property",
+         "block": "travelersrailways:station_rail",
+         "properties": {
+          "wood": "acacia"
+         }
+        }
+       ],
+       "functions": [
+        {
+         "function": "minecraft:set_nbt",
+         "tag": "{Wood:\"acacia\"}"
+        }
+       ]
+      },
+      {
+       "type": "minecraft:item",
+       "name": "travelersrailways:station_sign",
+       "conditions": [
+        {
+         "condition": "minecraft:block_state_property",
+         "block": "travelersrailways:station_rail",
+         "properties": {
+          "wood": "dark_oak"
+         }
+        }
+       ],
+       "functions": [
+        {
+         "function": "minecraft:set_nbt",
+         "tag": "{Wood:\"dark_oak\"}"
+        }
+       ]
+      },
+      {
+       "type": "minecraft:item",
+       "name": "travelersrailways:station_sign",
+       "conditions": [
+        {
+         "condition": "minecraft:block_state_property",
+         "block": "travelersrailways:station_rail",
+         "properties": {
+          "wood": "mangrove"
+         }
+        }
+       ],
+       "functions": [
+        {
+         "function": "minecraft:set_nbt",
+         "tag": "{Wood:\"mangrove\"}"
+        }
+       ]
+      },
+      {
+       "type": "minecraft:item",
+       "name": "travelersrailways:station_sign",
+       "conditions": [
+        {
+         "condition": "minecraft:block_state_property",
+         "block": "travelersrailways:station_rail",
+         "properties": {
+          "wood": "cherry"
+         }
+        }
+       ],
+       "functions": [
+        {
+         "function": "minecraft:set_nbt",
+         "tag": "{Wood:\"cherry\"}"
+        }
+       ]
+      },
+      {
+       "type": "minecraft:item",
+       "name": "travelersrailways:station_sign",
+       "conditions": [
+        {
+         "condition": "minecraft:block_state_property",
+         "block": "travelersrailways:station_rail",
+         "properties": {
+          "wood": "bamboo"
+         }
+        }
+       ],
+       "functions": [
+        {
+         "function": "minecraft:set_nbt",
+         "tag": "{Wood:\"bamboo\"}"
+        }
+       ]
+      },
+      {
+       "type": "minecraft:item",
+       "name": "travelersrailways:station_sign",
+       "conditions": [
+        {
+         "condition": "minecraft:block_state_property",
+         "block": "travelersrailways:station_rail",
+         "properties": {
+          "wood": "crimson"
+         }
+        }
+       ],
+       "functions": [
+        {
+         "function": "minecraft:set_nbt",
+         "tag": "{Wood:\"crimson\"}"
+        }
+       ]
+      },
+      {
+       "type": "minecraft:item",
+       "name": "travelersrailways:station_sign",
+       "conditions": [
+        {
+         "condition": "minecraft:block_state_property",
+         "block": "travelersrailways:station_rail",
+         "properties": {
+          "wood": "warped"
+         }
+        }
+       ],
+       "functions": [
+        {
+         "function": "minecraft:set_nbt",
+         "tag": "{Wood:\"warped\"}"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "conditions": [
+    {
+     "condition": "minecraft:survives_explosion"
+    }
+   ]
+  }
+ ],
+ "random_sequence": "travelersrailways:blocks/station_rail"
+}

@@ -1,0 +1,24 @@
+{
+  "name": "book.travelersrailways.railway_handbook.entry.stations.redstone",
+  "icon": "minecraft:comparator",
+  "category": "travelersrailways:stations",
+  "sortnum": 3,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "book.travelersrailways.railway_handbook.entry.stations.redstone.p1"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "book.travelersrailways.railway_handbook.entry.stations.redstone.p2"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "book.travelersrailways.railway_handbook.entry.stations.redstone.p3"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "book.travelersrailways.railway_handbook.entry.stations.redstone.p4"
+    }
+  ]
+}

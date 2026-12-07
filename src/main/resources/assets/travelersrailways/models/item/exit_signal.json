@@ -1,0 +1,7 @@
+{
+ "parent": "minecraft:item/generated",
+ "textures": {
+  "layer0": "travelersrailways:item/exit_signal",
+  "layer1": "travelersrailways:item/exit_signal_wood"
+ }
+}

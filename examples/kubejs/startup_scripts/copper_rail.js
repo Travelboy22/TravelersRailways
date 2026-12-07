@@ -1,6 +1,6 @@
 // Example: a cheap, slow copper rail that can't take tight curves or steep slopes.
 StartupEvents.registry('block', event => {
-  event.create('copper_rail', 'vanillarailways:rail')
+  event.create('copper_rail', 'travelersrailways:rail')
     .displayName('Copper Rail')
     .railTexture('kubejs:block/copper_rail')
     .cornerTexture('kubejs:block/copper_rail_corner')

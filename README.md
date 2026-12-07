@@ -1,4 +1,4 @@
-# Vanilla Railways (Forge 1.20.1)
+# Traveler's Railways (Forge 1.20.1)
 
 Create-style railway logistics on vanilla rails: named stations, train schedules, semaphore signals in the OpenTTD
 style (block signals, pre-signals and path signals), junctions that send every train towards its next station by
@@ -29,7 +29,7 @@ This branch is the **Minecraft 1.20.1 / Forge** version. The NeoForge 1.21.1 ver
 - Minecraft 1.20.1 with Forge 47.4 or newer.
 - [Patchouli](https://modrinth.com/mod/patchouli) (required, for the Railway Handbook). The CurseForge app installs it
   automatically.
-- Optional: KubeJS 2001 (with Rhino and Architectury), Little Logistics, Railcraft Reborn. Vanilla Railways runs the same
+- Optional: KubeJS 2001 (with Rhino and Architectury), Little Logistics, Railcraft Reborn. Traveler's Railways runs the same
   without them.
 
 ## Blocks and items
@@ -102,7 +102,7 @@ change its wood. Planks from other mods give spruce, and so do signs from versio
 
 ## Trains
 
-Vanilla Railways trains are made of cars one block long. Ready-made cars are one block wide and at most two blocks
+Traveler's Railways trains are made of cars one block long. Ready-made cars are one block wide and at most two blocks
 high, so they fit any track a minecart fits; built cars can be up to three wide and three high. The ready-made stock
 is modelled on the first steam railways of 1825 to 1830: wooden frames and wagons, iron-tyred spoked wheels, and a
 locomotive whose inclined cylinders drive its large front wheels. Every wheel turns with the distance the train
@@ -112,7 +112,7 @@ exactly on the path the leader travelled, so cars can't drift apart, bunch up or
 
 - **Steam Locomotive** (two cars: boiler and cab), with a copper boiler framed with iron. Recipe: a blast furnace
   between two copper blocks, iron bars for the chimney, iron ingots and a minecart. Craft it with an exposed,
-  weathered or oxidized copper block for a boiler of that copper (any item in the tags `vanillarailways:boiler/...`),
+  weathered or oxidized copper block for a boiler of that copper (any item in the tags `travelersrailways:boiler/...`),
   or with a plain copper block to make it new again. It burns any furnace fuel from its firebox (sneak-use the cab)
   and from **Coal Tenders** in the train, which hoppers can fill. Without fuel it coasts to a stop.
 - **Coal Tender:** holds fuel for the locomotive in front of it. Hoppers can fill it.
@@ -132,7 +132,7 @@ exactly on the path the leader travelled, so cars can't drift apart, bunch up or
   stonecutters, looms and cartography tables open, furnaces keep cooking and glow while they burn, and cauldrons and
   composters can be used. A built car stands on a wooden underframe with four spoked wheels. Built trains need no
   fuel. Sneak-use a built train with an empty hand to take it apart: it stops centred on its rails and turns back
-  into blocks. Blocks in the tag `vanillarailways:not_train_movable` are never picked up.
+  into blocks. Blocks in the tag `travelersrailways:not_train_movable` are never picked up.
 
 **Naming.** Use a renamed name tag on any car to name the train. The name shows while driving and on Station Boards.
 
@@ -166,8 +166,8 @@ right-click the air, to cancel.
   keep their gap.
 - Routing and signal sections work across curves. Station, signal and junction rails go on the normal rails between
   curves.
-- Operators can build pieces with `/vanillarailways curve <from> <dir> <to> <dir> [rail type]`, for example
-  `/vanillarailways curve 0 64 0 s 14 64 14 w minecraft:powered_rail`.
+- Operators can build pieces with `/travelersrailways curve <from> <dir> <to> <dir> [rail type]`, for example
+  `/travelersrailways curve 0 64 0 s 14 64 14 w minecraft:powered_rail`.
 
 ## Schedules and wait conditions
 
@@ -180,7 +180,7 @@ inventories hold fuel).
 
 ## The Railway Handbook
 
-An in-game guide book made with Patchouli. Craft it from a Book and any Vanilla Railways sign or signal: the sign
+An in-game guide book made with Patchouli. Craft it from a Book and any Traveler's Railways sign or signal: the sign
 stays in the crafting grid, like the milk buckets in a cake. The book is never given on join.
 
 It has a category for every part of the mod with its recipes, and a Tasks category: short tasks (build a station,
@@ -208,9 +208,9 @@ loops at the ends of lines.
 
 Everything below can be changed without touching the jar.
 
-### Config: `config/vanillarailways-common.toml`
+### Config: `config/travelersrailways-common.toml`
 
-Gameplay values, the same for every player. The script key is the name to use with `VanillaRailways.setSetting`.
+Gameplay values, the same for every player. The script key is the name to use with `TravelersRailways.setSetting`.
 
 | Option | Default (range) | Script key | What it does |
 |---|---|---|---|
@@ -229,7 +229,7 @@ Gameplay values, the same for every player. The script key is the name to use wi
 | `curves.minRadius` | 7.0 (1.0 to 1000.0) | `curveMinRadius` | Smallest radius (in blocks) of a curve piece. |
 | `curves.maxSlope` | 0.5 (0.05 to 1.0) | `curveMaxSlope` | Steepest gradient on a curve piece (blocks up per block across). Vanilla slopes are 1.0. |
 | `curves.maxLength` | 32 (2 to 256) | `curveMaxLength` | Longest single curve piece, in blocks. |
-| `rollingStock.topSpeed` | 0.4 (0.05 to 2.0) | `trainTopSpeed` | Top speed of Vanilla Railways trains (steam locomotives and built trains), in blocks per tick. The rail's own top speed also applies (vanilla rail: 0.4). |
+| `rollingStock.topSpeed` | 0.4 (0.05 to 2.0) | `trainTopSpeed` | Top speed of Traveler's Railways trains (steam locomotives and built trains), in blocks per tick. The rail's own top speed also applies (vanilla rail: 0.4). |
 | `rollingStock.acceleration` | 0.005 (0.0005 to 0.1) | `trainAcceleration` | How fast built trains (with Train Controls) speed up, in blocks per tick per tick. |
 | `rollingStock.steamAcceleration` | 0.004 (0.0005 to 0.1) | `steamAcceleration` | How fast steam locomotives speed up, in blocks per tick per tick. |
 | `rollingStock.braking` | 0.01 (0.001 to 0.2) | `trainBraking` | How fast trains slow down when braking, in blocks per tick per tick. |
@@ -240,7 +240,7 @@ Gameplay values, the same for every player. The script key is the name to use wi
 | `rollingStock.workBlocks` | true |  | Let work blocks on built trains work: crafting tables, anvils and other screens, furnaces that keep cooking, cauldrons and composters. |
 | `rollingStock.trainNaming` | true |  | Let players name trains with name tags. |
 
-### Config: `config/vanillarailways-client.toml`
+### Config: `config/travelersrailways-client.toml`
 
 Visuals, for each player on their own computer.
 
@@ -254,15 +254,15 @@ Visuals, for each player on their own computer.
 
 | Tag | Type | Default contents | What it does |
 |---|---|---|---|
-| `vanillarailways:guide_catalysts` | item | every sign and signal | Items that craft the Railway Handbook with a book (the item stays in the grid). |
-| `vanillarailways:locomotive_fuels` | item | empty | Extra locomotive fuels; each burns 1600 ticks. |
-| `vanillarailways:boiler/copper` | item | copper block, cut copper (and waxed) | Crafted with a locomotive: a new copper boiler. |
-| `vanillarailways:boiler/exposed_copper` | item | exposed copper blocks | Crafted with a locomotive: an exposed copper boiler. |
-| `vanillarailways:boiler/weathered_copper` | item | weathered copper blocks | Crafted with a locomotive: a weathered copper boiler. |
-| `vanillarailways:boiler/oxidized_copper` | item | oxidized copper blocks | Crafted with a locomotive: an oxidized copper boiler. |
-| `vanillarailways:cushion_removers` | item | shears, `#forge:shears` | Crafted with a coach: bare wooden benches (the item stays). |
-| `vanillarailways:not_train_movable` | block | beds, portals, piston parts | Blocks a Train Frame never picks up. |
-| `vanillarailways:ignored_carts` | entity type | empty | Carts that stations, signals and junction routing ignore. |
+| `travelersrailways:guide_catalysts` | item | every sign and signal | Items that craft the Railway Handbook with a book (the item stays in the grid). |
+| `travelersrailways:locomotive_fuels` | item | empty | Extra locomotive fuels; each burns 1600 ticks. |
+| `travelersrailways:boiler/copper` | item | copper block, cut copper (and waxed) | Crafted with a locomotive: a new copper boiler. |
+| `travelersrailways:boiler/exposed_copper` | item | exposed copper blocks | Crafted with a locomotive: an exposed copper boiler. |
+| `travelersrailways:boiler/weathered_copper` | item | weathered copper blocks | Crafted with a locomotive: a weathered copper boiler. |
+| `travelersrailways:boiler/oxidized_copper` | item | oxidized copper blocks | Crafted with a locomotive: an oxidized copper boiler. |
+| `travelersrailways:cushion_removers` | item | shears, `#forge:shears` | Crafted with a coach: bare wooden benches (the item stays). |
+| `travelersrailways:not_train_movable` | block | beds, portals, piston parts | Blocks a Train Frame never picks up. |
+| `travelersrailways:ignored_carts` | entity type | empty | Carts that stations, signals and junction routing ignore. |
 
 Item tags live in `data/<namespace>/tags/items/`, block tags in `data/<namespace>/tags/blocks/`.
 
@@ -278,40 +278,40 @@ Item tags live in `data/<namespace>/tags/items/`, block tags in `data/<namespace
       { "tag": "c:coal_coke", "burn_time": 3200 }
   ] }
   ```
-- **Recipes:** every recipe is a data file under `data/vanillarailways/recipes/`. Four recipe types are the mod's
+- **Recipes:** every recipe is a data file under `data/travelersrailways/recipes/`. Four recipe types are the mod's
   own:
 
   | Type | Fields | Used for |
   |---|---|---|
-  | `vanillarailways:crafting_wood_sign` | shapeless: `ingredients`, `result` | Signs and signals; the wood comes from the planks or sign in the grid. |
-  | `vanillarailways:crafting_shapeless_keep_catalyst` | `ingredients`, `catalyst`, `book` | The handbook; the catalyst stays in the grid. |
-  | `vanillarailways:crafting_special_sign_rewood` | none | Any sign + one plank changes its wood. |
-  | `vanillarailways:crafting_special_stock_restyle` | none | Coach cushions and panels, locomotive copper. |
-- **Advancements and rewards:** the tutorial advancements are under `data/vanillarailways/advancements/tutorials/` and their
-  reward loot tables under `data/vanillarailways/loot_tables/tutorials/`.
+  | `travelersrailways:crafting_wood_sign` | shapeless: `ingredients`, `result` | Signs and signals; the wood comes from the planks or sign in the grid. |
+  | `travelersrailways:crafting_shapeless_keep_catalyst` | `ingredients`, `catalyst`, `book` | The handbook; the catalyst stays in the grid. |
+  | `travelersrailways:crafting_special_sign_rewood` | none | Any sign + one plank changes its wood. |
+  | `travelersrailways:crafting_special_stock_restyle` | none | Coach cushions and panels, locomotive copper. |
+- **Advancements and rewards:** the tutorial advancements are under `data/travelersrailways/advancements/tutorials/` and their
+  reward loot tables under `data/travelersrailways/loot_tables/tutorials/`.
 
 ### KubeJS
 
-KubeJS is optional. With KubeJS 2001 installed, Vanilla Railways adds recipe schemas, a binding, events and a
+KubeJS is optional. With KubeJS 2001 installed, Traveler's Railways adds recipe schemas, a binding, events and a
 block type. Changes made from server scripts are undone on `/reload`, before the scripts run again.
 
-**Recipe schemas** (`event.recipes.vanillarailways.<type>`):
+**Recipe schemas** (`event.recipes.travelersrailways.<type>`):
 
 ```js
 ServerEvents.recipes(event => {
   // a sign recipe: the wood comes from the oak sign
-  event.recipes.vanillarailways.crafting_wood_sign('2x vanillarailways:station_sign',
+  event.recipes.travelersrailways.crafting_wood_sign('2x travelersrailways:station_sign',
     ['minecraft:oak_sign', 'minecraft:copper_ingot'])
   // a book recipe that leaves the catalyst in the grid
-  event.recipes.vanillarailways.crafting_shapeless_keep_catalyst('vanillarailways:railway_handbook',
+  event.recipes.travelersrailways.crafting_shapeless_keep_catalyst('travelersrailways:railway_handbook',
     ['minecraft:book', 'minecraft:rail'], 'minecraft:rail')
   // the special recipes take no arguments
-  event.recipes.vanillarailways.crafting_special_sign_rewood()
-  event.recipes.vanillarailways.crafting_special_stock_restyle()
+  event.recipes.travelersrailways.crafting_special_sign_rewood()
+  event.recipes.travelersrailways.crafting_special_stock_restyle()
 })
 ```
 
-**Binding** `VanillaRailways` (server scripts):
+**Binding** `TravelersRailways` (server scripts):
 
 | Method | What it does |
 |---|---|
@@ -325,18 +325,18 @@ ServerEvents.recipes(event => {
 | `findRoute(level, junction, enteredFrom, station)`, `rebuildNetwork(level)` | Routing. |
 
 ```js
-VanillaRailways.setSetting('trainTopSpeed', 0.6)
-VanillaRailways.setSchedule(cart, [
+TravelersRailways.setSetting('trainTopSpeed', 0.6)
+TravelersRailways.setSchedule(cart, [
   { station: 'Mine*', conditions: [{ type: 'cargo_full' }] },
   { station: 'Smeltery', conditions: [{ type: 'cargo_empty' }, { type: 'time', seconds: 5 }] }
 ])
-VanillaRailways.railType('minecraft:rail').curveMinRadius = 5
+TravelersRailways.railType('minecraft:rail').curveMinRadius = 5
 ```
 
 Condition types: `time`, `cargo_full`, `cargo_empty`, `cargo_idle` (`ticks` or `seconds`), `redstone_on`,
 `redstone_off`, `station_occupied`, `station_free` (`text`: station name), `custom` (`text`: id).
 
-**Events** (`VanillaRailwaysEvents`, server scripts):
+**Events** (`TravelersRailwaysEvents`, server scripts):
 
 | Event | Can change | When |
 |---|---|---|
@@ -349,22 +349,22 @@ Condition types: `time`, `cargo_full`, `cargo_empty`, `cargo_idle` (`ticks` or `
 | `trainNaming` | `name`, cancel | A player names a train with a name tag (`car`, `player`, `name`). |
 
 ```js
-VanillaRailwaysEvents.trainArrived(e => console.info(`${e.cars.size()} cars at ${e.station}`))
-VanillaRailwaysEvents.junctionRoute(e => { if (e.target == 'Depot') e.exit = 'west' })
-VanillaRailwaysEvents.customCondition('is_day', e => { e.met = e.level.isDay() })
-VanillaRailwaysEvents.trainAssembling(e => { if (e.cars > 8) e.cancel() })
-VanillaRailwaysEvents.trainCoupling(e => { if (e.firstCars.size() + e.secondCars.size() > 12) e.cancel() })
-VanillaRailwaysEvents.trainNaming(e => e.setName(e.name.toUpperCase()))
+TravelersRailwaysEvents.trainArrived(e => console.info(`${e.cars.size()} cars at ${e.station}`))
+TravelersRailwaysEvents.junctionRoute(e => { if (e.target == 'Depot') e.exit = 'west' })
+TravelersRailwaysEvents.customCondition('is_day', e => { e.met = e.level.isDay() })
+TravelersRailwaysEvents.trainAssembling(e => { if (e.cars > 8) e.cancel() })
+TravelersRailwaysEvents.trainCoupling(e => { if (e.firstCars.size() + e.secondCars.size() > 12) e.cancel() })
+TravelersRailwaysEvents.trainNaming(e => e.setName(e.name.toUpperCase()))
 ```
 
-**New kinds of rail** (block type `vanillarailways:rail`, startup scripts). Each one is a real rail block, tagged
+**New kinds of rail** (block type `travelersrailways:rail`, startup scripts). Each one is a real rail block, tagged
 `minecraft:rails`, with corners and slopes like vanilla's, that also works with curves, stations, signals and
 junctions. Every setting is optional:
 
 ```js
 // kubejs/startup_scripts/copper_rail.js
 StartupEvents.registry('block', event => {
-  event.create('copper_rail', 'vanillarailways:rail')
+  event.create('copper_rail', 'travelersrailways:rail')
     .displayName('Copper Rail')
     .railTexture('kubejs:block/copper_rail')          // straight rail and curve pieces
     .cornerTexture('kubejs:block/copper_rail_corner') // 90 degree corner (default: rail texture + _corner)
@@ -387,9 +387,9 @@ A complete example with textures and a recipe is in [`examples/kubejs`](examples
 
 ### Java API
 
-Other mods can use `dev.travelboy.vanillarailways.api`: `VanillaRailwaysAPI` (the same methods as the binding),
+Other mods can use `dev.travelboy.travelersrailways.api`: `TravelersRailwaysAPI` (the same methods as the binding),
 `RailEvents.register(listener)` (the same events as KubeJS), `RailTypes.register(...)` with a `CustomRailBlock` for new
-rails. `dev.travelboy.vanillarailways.train.Trains.register(adapter)` makes another mod's linked carts count as one
+rails. `dev.travelboy.travelersrailways.train.Trains.register(adapter)` makes another mod's linked carts count as one
 train, as the Little Logistics and Railcraft Reborn adapters do.
 
 ## Building from source

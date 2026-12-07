@@ -1,0 +1,24 @@
+{
+  "parent": "travelersrailways:root",
+  "display": {
+    "icon": {
+      "item": "minecraft:rail"
+    },
+    "title": {
+      "translate": "advancements.travelersrailways.curves.curve_built.title"
+    },
+    "description": {
+      "translate": "advancements.travelersrailways.curves.curve_built.description"
+    },
+    "show_toast": true,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "event": {
+      "trigger": "travelersrailways:railway",
+      "conditions": {
+        "event": "curve_built"
+      }
+    }
+  }
+}

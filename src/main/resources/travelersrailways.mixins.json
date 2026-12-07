@@ -1,0 +1,13 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "dev.travelboy.travelersrailways.mixin",
+  "compatibilityLevel": "JAVA_17",
+  "refmap": "travelersrailways.refmap.json",
+  "mixins": [
+    "ServerLevelMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

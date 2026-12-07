@@ -1,0 +1,20 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "PPP",
+  "PDP"
+ ],
+ "key": {
+  "P": {
+   "tag": "minecraft:planks"
+  },
+  "D": {
+   "item": "minecraft:black_dye"
+  }
+ },
+ "result": {
+  "item": "travelersrailways:station_board",
+  "count": 2
+ }
+}

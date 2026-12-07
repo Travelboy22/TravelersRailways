@@ -1,7 +1,0 @@
-{
- "parent": "minecraft:item/generated",
- "textures": {
-  "layer0": "vanillarailways:item/station_sign",
-  "layer1": "vanillarailways:item/station_sign_wood"
- }
-}

@@ -1,0 +1,16 @@
+{
+  "name": "book.travelersrailways.railway_handbook.entry.stations.woods",
+  "icon": "minecraft:oak_planks",
+  "category": "travelersrailways:stations",
+  "sortnum": 5,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "book.travelersrailways.railway_handbook.entry.stations.woods.p1"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "book.travelersrailways.railway_handbook.entry.stations.woods.p2"
+    }
+  ]
+}

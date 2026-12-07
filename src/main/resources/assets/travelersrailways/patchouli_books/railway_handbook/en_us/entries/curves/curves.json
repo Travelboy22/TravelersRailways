@@ -1,0 +1,24 @@
+{
+  "name": "book.travelersrailways.railway_handbook.entry.curves.curves",
+  "icon": "minecraft:rail",
+  "category": "travelersrailways:curves",
+  "sortnum": 0,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "book.travelersrailways.railway_handbook.entry.curves.curves.p1"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "book.travelersrailways.railway_handbook.entry.curves.curves.p2"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "book.travelersrailways.railway_handbook.entry.curves.curves.p3"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "book.travelersrailways.railway_handbook.entry.curves.curves.p4"
+    }
+  ]
+}

@@ -37,7 +37,7 @@ jobs:
           curseforge-id: 1855107
           curseforge-token: ${{ secrets.CURSEFORGE_TOKEN }}
           files: build/libs/${{ steps.mod.outputs.id }}-${{ steps.mod.outputs.version }}+1.20.1.jar
-          name: VanillaRailways-${{ steps.mod.outputs.version }}-forge-1.20.1.jar
+          name: TravelersRailways-${{ steps.mod.outputs.version }}-forge-1.20.1.jar
           version: ${{ steps.mod.outputs.version }}+1.20.1
           version-type: release
           changelog-file: CHANGELOG.md

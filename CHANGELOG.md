@@ -1,15 +1,29 @@
-# Vanilla Railways 1.5.0 (Minecraft 1.21.1 NeoForge and 1.20.1 Forge)
+# Traveler's Railways 1.6.0 (Minecraft 1.21.1 NeoForge and 1.20.1 Forge)
+
+## New in 1.6: the mod is renamed
+
+**This version does not load old worlds' railway blocks and items.** The mod was called Vanilla Railways up to 1.5.0. It is now **Traveler's Railways**, and its mod id changed from `vanillarailways` to `travelersrailways`. Worlds made with an older version lose every block, item and train of this mod when they are opened with 1.6.0. Start a new world, or remove the railway parts before updating.
+
+What changed for modpack makers (only the names; nothing else changed):
+
+- Every id: blocks, items, the train entity, block entities, recipes, tags, advancements and loot tables now use the namespace `travelersrailways:` instead of `vanillarailways:` (for example `travelersrailways:station_sign`, `travelersrailways:train_car`, `#travelersrailways:guide_catalysts`).
+- Data packs: put files under `data/travelersrailways/` (for example `data/travelersrailways/locomotive_fuels/`), and resource packs under `assets/travelersrailways/`.
+- Config files: `config/travelersrailways-common.toml` and `config/travelersrailways-client.toml`. Copy your values over from the old `vanillarailways-*.toml` files.
+- Commands: `/travelersrailways curve ...`.
+- KubeJS: the binding is `TravelersRailways`, the event group is `TravelersRailwaysEvents`, recipe schemas are `event.recipes.travelersrailways.<type>`, and the custom rail block type is `travelersrailways:rail`.
+- Java API: the package is `dev.travelboy.travelersrailways.api`, and `VanillaRailwaysAPI` is now `TravelersRailwaysAPI`.
+- The Railway Handbook is `travelersrailways:railway_handbook`.
 
 ## New in 1.5
 
 ### For modpack makers
 
-- **New config options** in `vanillarailways-common.toml`: `routing.freeDetour` (48), `stations.boardRange` (10), `stations.boardRefreshTicks` (40), `rollingStock.couplerReach` (2.6), and the switches `rollingStock.wideCars`, `rollingStock.workBlocks` and `rollingStock.trainNaming` (all true). Off, `wideCars` limits built cars to one block wide and two high.
-- **New client config** `vanillarailways-client.toml`: `trains.wheelDetailDistance` (12), `trains.wheelHideDistance` (48) and `trains.smoke` (true).
-- **New script settings** for `VanillaRailways.setSetting`: `junctionFreeDetour`, `stationBoardRange`, `stationBoardRefreshTicks` and `couplerReach`.
-- **New item tags**: `vanillarailways:boiler/copper`, `boiler/exposed_copper`, `boiler/weathered_copper` and `boiler/oxidized_copper` (blocks that restyle a locomotive's boiler), and `vanillarailways:cushion_removers` (shears and the loader's shears tag; takes the cushions off a coach). These replace hard-coded item lists.
-- **KubeJS recipe schemas**: `event.recipes.vanillarailways.crafting_wood_sign(result, ingredients)`, `crafting_shapeless_keep_catalyst(book, ingredients, catalyst)`, `crafting_special_sign_rewood()` and `crafting_special_stock_restyle()`.
-- **KubeJS events**: `VanillaRailwaysEvents.trainAssembling` (cancel to stop Train Frames becoming a train; `controls`, `player`, `cars`), `trainCoupling` (cancel to refuse; `first`, `second`, `firstCars`, `secondCars`) and `trainNaming` (`name`, `setName`, cancel). The same hooks are on the Java `RailEvents.Listener`.
+- **New config options** in `travelersrailways-common.toml`: `routing.freeDetour` (48), `stations.boardRange` (10), `stations.boardRefreshTicks` (40), `rollingStock.couplerReach` (2.6), and the switches `rollingStock.wideCars`, `rollingStock.workBlocks` and `rollingStock.trainNaming` (all true). Off, `wideCars` limits built cars to one block wide and two high.
+- **New client config** `travelersrailways-client.toml`: `trains.wheelDetailDistance` (12), `trains.wheelHideDistance` (48) and `trains.smoke` (true).
+- **New script settings** for `TravelersRailways.setSetting`: `junctionFreeDetour`, `stationBoardRange`, `stationBoardRefreshTicks` and `couplerReach`.
+- **New item tags**: `travelersrailways:boiler/copper`, `boiler/exposed_copper`, `boiler/weathered_copper` and `boiler/oxidized_copper` (blocks that restyle a locomotive's boiler), and `travelersrailways:cushion_removers` (shears and the loader's shears tag; takes the cushions off a coach). These replace hard-coded item lists.
+- **KubeJS recipe schemas**: `event.recipes.travelersrailways.crafting_wood_sign(result, ingredients)`, `crafting_shapeless_keep_catalyst(book, ingredients, catalyst)`, `crafting_special_sign_rewood()` and `crafting_special_stock_restyle()`.
+- **KubeJS events**: `TravelersRailwaysEvents.trainAssembling` (cancel to stop Train Frames becoming a train; `controls`, `player`, `cars`), `trainCoupling` (cancel to refuse; `first`, `second`, `firstCars`, `secondCars`) and `trainNaming` (`name`, `setName`, cancel). The same hooks are on the Java `RailEvents.Listener`.
 - **Binding**: `getTrainName`, `setTrainName` and `getTrainSpeed`.
 - KubeJS stays optional. Tested with and without it on both versions.
 - The README has a full "For modpack makers" section listing every option, tag, data file, schema, event and binding with example scripts.
@@ -150,7 +164,7 @@ The ready-made trains now look like the first steam railways of 1825-1830: Locom
 ## New in 1.1
 
 
-Vanilla Railways now has its own trains, for Minecraft 1.21.1 (NeoForge) and 1.20.1 (Forge). Everything from 1.0.0 works as before.
+Traveler's Railways now has its own trains, for Minecraft 1.21.1 (NeoForge) and 1.20.1 (Forge). Everything from 1.0.0 works as before.
 
 ## Trains
 
@@ -199,7 +213,7 @@ The Railway Handbook has a new Trains chapter (Rolling Stock, Steam Locomotives,
 
 ## For modpack makers
 
-New config section `rollingStock` in `config/vanillarailways-common.toml`:
+New config section `rollingStock` in `config/travelersrailways-common.toml`:
 
 | Key | Default | Meaning |
 | --- | --- | --- |
@@ -210,7 +224,7 @@ New config section `rollingStock` in `config/vanillarailways-common.toml`:
 | `maxBuiltLength` | 32 | Most cars in one built train |
 | `loadChunks` | true | Keep chunks around running trains loaded |
 
-Scripts can override the first five with `VanillaRailways.setSetting` (keys `trainTopSpeed`, `trainAcceleration`, `steamAcceleration`, `trainBraking`, `trainMaxLength`).
+Scripts can override the first five with `TravelersRailways.setSetting` (keys `trainTopSpeed`, `trainAcceleration`, `steamAcceleration`, `trainBraking`, `trainMaxLength`).
 
 **Locomotive fuel.** Steam locomotives burn everything that burns in a furnace. Packs and mods can add more (or change how long a fuel lasts in a locomotive) with data files `data/<namespace>/locomotive_fuels/<name>.json`:
 
@@ -218,7 +232,7 @@ Scripts can override the first five with `VanillaRailways.setSetting` (keys `tra
 { "values": [ { "item": "tfc:ore/lignite", "burn_time": 1200 }, { "tag": "c:coal", "burn_time": 1600 } ] }
 ```
 
-Entries for items or tags that don't exist are skipped. Anything in the item tag `vanillarailways:locomotive_fuels` burns for 1600 ticks unless a data file or the furnace says otherwise. TerraFirmaCraft's bituminous coal (1600) and lignite (1200) are included by default.
+Entries for items or tags that don't exist are skipped. Anything in the item tag `travelersrailways:locomotive_fuels` burns for 1600 ticks unless a data file or the furnace says otherwise. TerraFirmaCraft's bituminous coal (1600) and lignite (1200) are included by default.
 
 New recipes (all data files):
 
@@ -230,10 +244,10 @@ New recipes (all data files):
 - Train Frame (2): iron ingots and nuggets.
 - Train Controls: a lever, redstone, gold nuggets, iron and planks.
 
-The block tag `vanillarailways:not_train_movable` lists blocks that can't ride on a built train (beds, portals and pistons by default). Unbreakable blocks and rails never can.
+The block tag `travelersrailways:not_train_movable` lists blocks that can't ride on a built train (beds, portals and pistons by default). Unbreakable blocks and rails never can.
 
 ## Limitations
 
 - Scheduled trains only drive forwards; lines still need a loop or a turning loop at each end. Driven trains can reverse.
 - Built trains are assembled and taken apart on plain straight rails.
-- Minecarts from other mods can't be coupled to Vanilla Railways trains.
+- Minecarts from other mods can't be coupled to Traveler's Railways trains.

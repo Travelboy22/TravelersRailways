@@ -1,0 +1,32 @@
+{
+  "name": "book.travelersrailways.railway_handbook.entry.curves.rail_types",
+  "icon": "minecraft:rail",
+  "category": "travelersrailways:curves",
+  "sortnum": 2,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "book.travelersrailways.railway_handbook.entry.curves.rail_types.p1"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "book.travelersrailways.railway_handbook.entry.curves.rail_types.p2"
+    },
+    {
+      "type": "travelersrailways:rail_types",
+      "from": 0
+    },
+    {
+      "type": "travelersrailways:rail_types",
+      "from": 3
+    },
+    {
+      "type": "travelersrailways:rail_types",
+      "from": 6
+    },
+    {
+      "type": "travelersrailways:rail_types",
+      "from": 9
+    }
+  ]
+}

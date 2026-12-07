@@ -1,0 +1,24 @@
+{
+  "name": "book.travelersrailways.railway_handbook.entry.trains.rolling_stock",
+  "icon": "travelersrailways:steam_locomotive",
+  "category": "travelersrailways:trains",
+  "sortnum": 0,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "book.travelersrailways.railway_handbook.entry.trains.rolling_stock.p1"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "book.travelersrailways.railway_handbook.entry.trains.rolling_stock.p2"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "book.travelersrailways.railway_handbook.entry.trains.rolling_stock.p3"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "book.travelersrailways.railway_handbook.entry.trains.rolling_stock.p4"
+    }
+  ]
+}

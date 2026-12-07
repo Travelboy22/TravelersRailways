@@ -4,7 +4,7 @@ plugins {
 }
 
 version = "${mod_version}+${minecraft_version}"
-group = 'dev.travelboy.vanillarailways'
+group = 'dev.travelboy.travelersrailways'
 base.archivesName = mod_id
 
 java.toolchain.languageVersion = JavaLanguageVersion.of(17)
@@ -62,7 +62,7 @@ legacyForge {
         gameTestServer {
             type = 'gameTestServer'
             sourceSet = sourceSets.gametest
-            systemProperty 'forge.enabledGameTestNamespaces', 'vanillarailways'
+            systemProperty 'forge.enabledGameTestNamespaces', 'travelersrailways'
         }
         configureEach { logLevel = org.slf4j.event.Level.INFO }
     }

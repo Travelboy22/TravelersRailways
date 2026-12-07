@@ -1,0 +1,30 @@
+{
+  "parent": "travelersrailways:tutorials/curves/curve_built",
+  "display": {
+    "icon": {
+      "item": "minecraft:powered_rail"
+    },
+    "title": {
+      "translate": "advancements.travelersrailways.curves.slope_built.title"
+    },
+    "description": {
+      "translate": "advancements.travelersrailways.curves.slope_built.description"
+    },
+    "show_toast": true,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "event": {
+      "trigger": "travelersrailways:railway",
+      "conditions": {
+        "event": "slope_built"
+      }
+    }
+  },
+  "rewards": {
+    "loot": [
+      "travelersrailways:tutorials/curves"
+    ],
+    "experience": 20
+  }
+}

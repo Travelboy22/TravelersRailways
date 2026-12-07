@@ -1,0 +1,17 @@
+{
+  "variants": {
+    "custom=false,diagonal=false,shape=north_south": {
+      "model": "travelersrailways:block/rail_straight"
+    },
+    "custom=false,diagonal=false,shape=east_west": {
+      "model": "travelersrailways:block/rail_straight",
+      "y": 90
+    },
+    "custom=true,diagonal=false": {
+      "model": "travelersrailways:block/empty"
+    },
+    "diagonal=true": {
+      "model": "travelersrailways:block/empty"
+    }
+  }
+}

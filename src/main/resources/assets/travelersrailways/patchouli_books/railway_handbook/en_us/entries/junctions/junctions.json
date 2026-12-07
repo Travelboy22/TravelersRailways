@@ -1,0 +1,39 @@
+{
+  "name": "book.travelersrailways.railway_handbook.entry.junctions.junctions",
+  "icon": "travelersrailways:junction_sign",
+  "category": "travelersrailways:junctions",
+  "sortnum": 0,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "travelersrailways:junction_sign",
+      "link_recipe": true,
+      "text": "book.travelersrailways.railway_handbook.entry.junctions.junctions.p1"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "book.travelersrailways.railway_handbook.entry.junctions.junctions.p2"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "book.travelersrailways.railway_handbook.entry.junctions.junctions.p3"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "book.travelersrailways.railway_handbook.entry.junctions.junctions.p4"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "book.travelersrailways.railway_handbook.entry.junctions.junctions.p5"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "book.travelersrailways.railway_handbook.entry.junctions.junctions.p6"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "travelersrailways:junction_sign",
+      "title": "book.travelersrailways.railway_handbook.recipe.junction_sign"
+    }
+  ]
+}

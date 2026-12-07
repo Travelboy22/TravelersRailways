@@ -1,0 +1,36 @@
+{
+  "name": "book.travelersrailways.railway_handbook.entry.signals.pre",
+  "icon": "travelersrailways:entry_signal",
+  "category": "travelersrailways:signals",
+  "sortnum": 2,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "book.travelersrailways.railway_handbook.entry.signals.pre.p1"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "book.travelersrailways.railway_handbook.entry.signals.pre.p2"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "book.travelersrailways.railway_handbook.entry.signals.pre.p3"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "travelersrailways:entry_signal",
+      "title": "book.travelersrailways.railway_handbook.recipe.entry_signal"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "travelersrailways:exit_signal",
+      "title": "book.travelersrailways.railway_handbook.recipe.exit_signal"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "travelersrailways:combo_signal",
+      "title": "book.travelersrailways.railway_handbook.recipe.combo_signal"
+    }
+  ],
+  "advancement": "travelersrailways:tutorials/signals/signal_built"
+}

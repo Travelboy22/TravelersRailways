@@ -1,1 +1,1 @@
-dev.travelboy.vanillarailways.compat.kubejs.VanillaRailwaysKubeJSPlugin
+dev.travelboy.travelersrailways.compat.kubejs.TravelersRailwaysKubeJSPlugin

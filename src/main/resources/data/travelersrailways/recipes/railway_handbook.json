@@ -1,0 +1,16 @@
+{
+  "type": "travelersrailways:crafting_shapeless_keep_catalyst",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "minecraft:book"
+    },
+    {
+      "tag": "travelersrailways:guide_catalysts"
+    }
+  ],
+  "catalyst": {
+    "tag": "travelersrailways:guide_catalysts"
+  },
+  "book": "travelersrailways:railway_handbook"
+}

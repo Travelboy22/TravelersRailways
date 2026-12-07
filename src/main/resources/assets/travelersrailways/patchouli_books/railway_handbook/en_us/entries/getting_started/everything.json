@@ -1,0 +1,20 @@
+{
+  "name": "book.travelersrailways.railway_handbook.entry.getting_started.everything",
+  "icon": "minecraft:map",
+  "category": "travelersrailways:getting_started",
+  "sortnum": 3,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "book.travelersrailways.railway_handbook.entry.getting_started.everything.p1"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "book.travelersrailways.railway_handbook.entry.getting_started.everything.p2"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "book.travelersrailways.railway_handbook.entry.getting_started.everything.p3"
+    }
+  ]
+}

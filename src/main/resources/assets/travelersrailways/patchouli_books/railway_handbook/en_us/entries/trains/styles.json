@@ -1,0 +1,16 @@
+{
+  "name": "book.travelersrailways.railway_handbook.entry.trains.styles",
+  "icon": "travelersrailways:passenger_coach",
+  "category": "travelersrailways:trains",
+  "sortnum": 9,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "book.travelersrailways.railway_handbook.entry.trains.styles.p1"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "book.travelersrailways.railway_handbook.entry.trains.styles.p2"
+    }
+  ]
+}

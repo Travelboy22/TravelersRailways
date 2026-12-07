@@ -1,0 +1,20 @@
+{
+  "name": "book.travelersrailways.railway_handbook.entry.getting_started.first_railway",
+  "icon": "travelersrailways:station_sign",
+  "category": "travelersrailways:getting_started",
+  "sortnum": 1,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "book.travelersrailways.railway_handbook.entry.getting_started.first_railway.p1"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "book.travelersrailways.railway_handbook.entry.getting_started.first_railway.p2"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "book.travelersrailways.railway_handbook.entry.getting_started.first_railway.p3"
+    }
+  ]
+}

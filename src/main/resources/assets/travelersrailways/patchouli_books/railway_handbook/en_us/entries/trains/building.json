@@ -1,0 +1,36 @@
+{
+  "name": "book.travelersrailways.railway_handbook.entry.trains.building",
+  "icon": "travelersrailways:train_controls",
+  "category": "travelersrailways:trains",
+  "sortnum": 6,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "travelersrailways:train_frame",
+      "link_recipe": true,
+      "text": "book.travelersrailways.railway_handbook.entry.trains.building.p1"
+    },
+    {
+      "type": "patchouli:spotlight",
+      "item": "travelersrailways:train_controls",
+      "link_recipe": true,
+      "text": "book.travelersrailways.railway_handbook.entry.trains.building.p2"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "book.travelersrailways.railway_handbook.entry.trains.building.p3"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "book.travelersrailways.railway_handbook.entry.trains.building.p4"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "travelersrailways:train_frame"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "travelersrailways:train_controls"
+    }
+  ]
+}

@@ -1,0 +1,24 @@
+{
+  "parent": "travelersrailways:tutorials/first_stop/station_built",
+  "display": {
+    "icon": {
+      "item": "travelersrailways:schedule"
+    },
+    "title": {
+      "translate": "advancements.travelersrailways.first_stop.schedule_applied.title"
+    },
+    "description": {
+      "translate": "advancements.travelersrailways.first_stop.schedule_applied.description"
+    },
+    "show_toast": true,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "event": {
+      "trigger": "travelersrailways:railway",
+      "conditions": {
+        "event": "schedule_applied"
+      }
+    }
+  }
+}

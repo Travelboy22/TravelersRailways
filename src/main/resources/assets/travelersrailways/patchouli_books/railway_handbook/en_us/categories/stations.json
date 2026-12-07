@@ -1,0 +1,6 @@
+{
+  "name": "book.travelersrailways.railway_handbook.category.stations",
+  "description": "book.travelersrailways.railway_handbook.category.stations.desc",
+  "icon": "travelersrailways:station_sign",
+  "sortnum": 2
+}

@@ -1,0 +1,7 @@
+{
+ "parent": "minecraft:item/generated",
+ "textures": {
+  "layer0": "travelersrailways:item/station_sign",
+  "layer1": "travelersrailways:item/station_sign_wood"
+ }
+}

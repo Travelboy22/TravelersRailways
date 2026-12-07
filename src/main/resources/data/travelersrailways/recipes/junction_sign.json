@@ -1,0 +1,19 @@
+{
+ "type": "travelersrailways:crafting_wood_sign",
+ "category": "misc",
+ "ingredients": [
+  {
+   "item": "minecraft:compass"
+  },
+  {
+   "tag": "forge:ingots/iron"
+  },
+  {
+   "tag": "minecraft:planks"
+  }
+ ],
+ "result": {
+  "item": "travelersrailways:junction_sign",
+  "count": 2
+ }
+}

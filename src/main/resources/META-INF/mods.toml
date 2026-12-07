@@ -3,20 +3,20 @@ loaderVersion="[47,)"
 license="MIT"
 
 [[mods]]
-modId="vanillarailways"
+modId="travelersrailways"
 version="${mod_version}"
-displayName="Vanilla Railways"
+displayName="Traveler's Railways"
 authors="Travelboy22"
 description='''Named stations, schedules, block-section signals and automatic routing at junctions, on normal vanilla rails. Works with vanilla minecarts, Little Logistics and Railcraft Reborn trains and other minecart-based vehicles. Scriptable with KubeJS.'''
 
-[[dependencies.vanillarailways]]
+[[dependencies.travelersrailways]]
     modId="forge"
     mandatory=true
     versionRange="[47,)"
     ordering="NONE"
     side="BOTH"
 
-[[dependencies.vanillarailways]]
+[[dependencies.travelersrailways]]
     modId="minecraft"
     mandatory=true
     versionRange="[1.20.1]"
@@ -24,7 +24,7 @@ description='''Named stations, schedules, block-section signals and automatic ro
     side="BOTH"
 
 # Patchouli: The Railway Handbook, the in-game guide book.
-[[dependencies.vanillarailways]]
+[[dependencies.travelersrailways]]
     modId="patchouli"
     mandatory=true
     versionRange="[1.20.1-85,)"

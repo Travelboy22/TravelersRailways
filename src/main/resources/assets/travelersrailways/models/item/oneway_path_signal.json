@@ -1,0 +1,7 @@
+{
+ "parent": "minecraft:item/generated",
+ "textures": {
+  "layer0": "travelersrailways:item/oneway_path_signal",
+  "layer1": "travelersrailways:item/oneway_path_signal_wood"
+ }
+}
