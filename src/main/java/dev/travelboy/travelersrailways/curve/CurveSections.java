@@ -29,8 +29,8 @@ public final class CurveSections {
     public static Hit pick(Level level, Vec3 eye, Vec3 look, double reach, boolean gaps) {
         Hit best = null;
         if (Math.abs(look.y) < 1.0E-4) return null; // looking dead level: never meets the flat track
-        for (TrackAnchorBlockEntity be : TrackAnchorBlockEntity.loaded(level)) {
-            if (be.isRemoved() || be.getLevel() != level) continue;
+        for (TrackAnchorBlockEntity be : anchorsNear(level, eye, reach + 40)) {
+            if (be.isRemoved()) continue;
             BlockPos owner = be.getBlockPos();
             if (owner.distToCenterSqr(eye) > (reach + 40) * (reach + 40)) continue;
             for (Connection c : be.owned()) {
@@ -41,6 +41,18 @@ public final class CurveSections {
             }
         }
         return best;
+    }
+
+    /** Curve end blocks in the loaded chunks within {@code radius} blocks (a piece is drawn and owned by one of its ends). */
+    private static java.util.List<TrackAnchorBlockEntity> anchorsNear(Level level, Vec3 at, double radius) {
+        java.util.List<TrackAnchorBlockEntity> out = new java.util.ArrayList<>();
+        int r = (int) Math.ceil(radius / 16);
+        int cx = net.minecraft.core.SectionPos.blockToSectionCoord(at.x), cz = net.minecraft.core.SectionPos.blockToSectionCoord(at.z);
+        for (int x = cx - r; x <= cx + r; x++) for (int z = cz - r; z <= cz + r; z++) {
+            if (!(level.getChunk(x, z, net.minecraft.world.level.chunk.ChunkStatus.FULL, false) instanceof net.minecraft.world.level.chunk.LevelChunk chunk)) continue;
+            for (var be : chunk.getBlockEntities().values()) if (be instanceof TrackAnchorBlockEntity a) out.add(a);
+        }
+        return out;
     }
 
     @Nullable

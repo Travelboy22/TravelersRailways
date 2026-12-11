@@ -80,42 +80,6 @@ public class TrackAnchorBlockEntity extends BlockEntity {
         changed();
     }
 
-    // ------------------------------------------------------------------ loaded end blocks (for picking sections)
-
-    private static final java.util.Map<net.minecraft.world.level.Level, java.util.Set<TrackAnchorBlockEntity>> LOADED = new java.util.WeakHashMap<>();
-
-    /** End blocks currently loaded in this level (client or server). */
-    public static synchronized List<TrackAnchorBlockEntity> loaded(net.minecraft.world.level.Level level) {
-        var set = LOADED.get(level);
-        return set == null ? List.of() : new ArrayList<>(set);
-    }
-
-    @Override
-    public void onLoad() {
-        super.onLoad();
-        if (level != null) synchronized (TrackAnchorBlockEntity.class) {
-            LOADED.computeIfAbsent(level, l -> java.util.Collections.newSetFromMap(new java.util.WeakHashMap<>())).add(this);
-        }
-    }
-
-    @Override
-    public void setRemoved() {
-        super.setRemoved();
-        if (level != null) synchronized (TrackAnchorBlockEntity.class) {
-            var set = LOADED.get(level);
-            if (set != null) set.remove(this);
-        }
-    }
-
-    @Override
-    public void onChunkUnloaded() {
-        super.onChunkUnloaded();
-        if (level != null) synchronized (TrackAnchorBlockEntity.class) {
-            var set = LOADED.get(level);
-            if (set != null) set.remove(this);
-        }
-    }
-
     /** True if a piece can leave this block in {@code dir}: that way is free and in line with any other piece here. */
     public boolean canAdd(EndDir dir) {
         if (connections.size() >= MAX_CONNECTIONS) return false;
