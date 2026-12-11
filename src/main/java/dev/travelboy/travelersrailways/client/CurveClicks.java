@@ -56,7 +56,7 @@ public final class CurveClicks {
         CurveSections.Hit section = CurveSections.pick(mc.level, eye, look, reach, false);
         if (dev.travelboy.travelersrailways.api.RailTypes.byItem(stack) != null) {
             CurveSections.Hit gap = CurveSections.pick(mc.level, eye, look, reach, true);
-            if (gap != null && (section == null || gap.distance() < section.distance())) return new Target(gap, true, false);
+            if (gap != null && gap.before(section)) return new Target(gap, true, false);
         }
         return section == null ? null : new Target(section, false, player.isShiftKeyDown());
     }
