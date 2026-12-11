@@ -15,7 +15,17 @@ public final class CurveSections {
     private CurveSections() {}
 
     /** A section: the piece's owner end, its other end, the section number, where the ray met it and how far away. */
-    public record Hit(BlockPos owner, BlockPos other, int section, Vec3 point, double distance) {}
+    public record Hit(BlockPos owner, BlockPos other, int section, Vec3 point, double distance, double offset) {
+        /**
+         * True if this hit is more under the crosshair than {@code o}: the nearer along the ray, unless both lie at
+         * about the same distance (side by side on the ground), when it is the one whose middle line the ray lands
+         * closer to ({@code offset}, squared, horizontal).
+         */
+        public boolean before(@Nullable Hit o) {
+            if (o == null) return true;
+            return Math.abs(distance - o.distance) < 0.3 ? offset < o.offset : distance < o.distance;
+        }
+    }
 
     /** Half the width of the track, for picking. */
     private static final double HALF_WIDTH = 0.55;
@@ -37,7 +47,7 @@ public final class CurveSections {
                 if (!gaps && c.gaps().size() >= Curves.segments(c, owner)) continue;
                 if (gaps && c.intact()) continue;
                 Hit h = pickPiece(owner, c, eye, look, reach, gaps);
-                if (h != null && (best == null || h.distance() < best.distance())) best = h;
+                if (h != null && h.before(best)) best = h;
             }
         }
         return best;
@@ -62,6 +72,7 @@ public final class CurveSections {
         int n = Curves.segments(c, owner);
         double sectionLength = (range[1] - range[0]) / n;
         Hit best = null;
+        double bestOff = Double.MAX_VALUE;
         for (double s = range[0] + SAMPLE / 2; s < range[1]; s += SAMPLE) {
             Vec3 p = g.pointAt(s);
             // where the ray crosses the (locally flat) track at this point's height
@@ -72,7 +83,13 @@ public final class CurveSections {
             if (dx * dx + dz * dz > HALF_WIDTH * HALF_WIDTH) continue;
             int section = Math.min(n - 1, (int) Math.floor((s - range[0]) / sectionLength));
             if (c.hasGap(section) != gaps) continue;
-            if (best == null || t < best.distance()) best = new Hit(owner, c.other(), section, at, t);
+            // Every point of the track within half its width of where the ray lands is "hit"; the one the ray lands
+            // nearest is the one under the crosshair (taking the nearest along the ray picked a section too early).
+            double off = dx * dx + dz * dz;
+            if (off < bestOff) {
+                bestOff = off;
+                best = new Hit(owner, c.other(), section, at, t, off);
+            }
         }
         return best;
     }

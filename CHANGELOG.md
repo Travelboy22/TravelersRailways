@@ -11,6 +11,8 @@ Building on the curve sections from 1.6.1. Worlds from 1.6.1 load as they are.
   the gap and the piece becomes two that meet there. Break away the half you don't want and lay a new curve from
   the end block, in any direction. No rails are made or lost: if the two halves need more than the old piece, the
   rest come from your hand (any still missing are left as gaps beside the new end), and any left over drop.
+- **Fixed**: a click on a curve could break the section next to the one under the crosshair (from 1.6.1). And with
+  rails in hand, a gap now wins over the section beside it when the crosshair is on the gap.
 - **Fixed**: the 1.20.1 Forge build was missing the 1.6.1 messages (laying straight rails, rails under trains,
   packing trains up, mending), which showed as raw text.
 - The handbook's Curve Ends entry has a new page on cutting curves.
