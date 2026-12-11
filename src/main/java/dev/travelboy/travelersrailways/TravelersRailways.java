@@ -56,6 +56,8 @@ public class TravelersRailways {
                 dev.travelboy.travelersrailways.client.LittleLogisticsCurveVisuals.onClientTick());
             NeoForge.EVENT_BUS.addListener(dev.travelboy.travelersrailways.client.CurvePreview::onRenderLevel);
             NeoForge.EVENT_BUS.addListener(dev.travelboy.travelersrailways.client.CurveClicks::onInteractionKey);
+            NeoForge.EVENT_BUS.addListener(dev.travelboy.travelersrailways.client.CurveClicks::onHighlight);
+            NeoForge.EVENT_BUS.addListener(dev.travelboy.travelersrailways.client.CurveClicks::onRenderLevel);
             NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.entity.player.ItemTooltipEvent e) -> {
                 dev.travelboy.travelersrailways.api.RailType type = dev.travelboy.travelersrailways.api.RailTypes.byItem(e.getItemStack());
                 if (type != null) e.getToolTip().addAll(Math.min(1, e.getToolTip().size()), dev.travelboy.travelersrailways.rail.RailTypeInfo.tooltip(type));

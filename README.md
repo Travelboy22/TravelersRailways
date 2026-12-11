@@ -168,7 +168,11 @@ right-click the air, to cancel.
 - Costs about one rail per block (free in creative); breaking either end drops the rails that are left.
 - Every piece is made of as many sections as the rails it cost. Left-click the track to break out one section: it
   drops one rail and leaves a gap that trains stop before. Right-click the gap holding that kind of rail to put the
-  section back. Breaking the last section removes the piece. A section a train is on can't be broken.
+  section back. Breaking the last section removes the piece. A section a train is on can't be broken. The section
+  you point at is outlined; sneak and left-click to break the whole piece at once.
+- To turn a curve off somewhere else, break out a section where the new track should leave it, then sneak and
+  right-click the gap holding that kind of rail. An end block goes in the gap and the piece becomes two that meet
+  there. Break away the half you don't want and lay a new curve from the end block.
 - A straight, level run along north/south or east/west, with solid ground under every block, is laid as ordinary
   rail blocks instead of a curve piece, one per block. Each can be broken, replaced or turned into a station,
   signal or junction on its own. Over a gap or on a slope it stays a curve piece. Pick-block on a curve end

@@ -112,6 +112,44 @@ public class TrackPartsGameTests {
         h.succeed();
     }
 
+    /** Cutting a curve at a gap puts an end block there; breaking one half away leaves an end a new curve can start from. */
+    @GameTest(template = "empty24", timeoutTicks = 60)
+    public static void curveCutAtGap(GameTestHelper h) {
+        floor(h);
+        var level = h.getLevel();
+        BlockPos ra = new BlockPos(2, 1, 2), rb = new BlockPos(10, 1, 10);
+        h.setBlock(ra, Blocks.RAIL.defaultBlockState().setValue(RailBlock.SHAPE, RailShape.NORTH_SOUTH));
+        h.assertTrue(Curves.create(level, h.absolutePos(ra), EndDir.S, h.absolutePos(rb), EndDir.W, RailTypes.RAIL) != null, "curve not built");
+        BlockPos pa = h.absolutePos(ra), pb = h.absolutePos(rb);
+        BlockPos owner = pa.asLong() < pb.asLong() ? pa : pb, other = owner == pa ? pb : pa;
+        TrackAnchorBlockEntity ea = (TrackAnchorBlockEntity) level.getBlockEntity(pa);
+        int n = Curves.segments(ea.connectionTo(pb), pa);
+        var player = h.makeMockPlayer(GameType.SURVIVAL);
+        int gap = n / 2;
+        h.assertTrue(Curves.breakSection(level, owner, other, gap, player), "breaking a section failed");
+        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.RAIL, 10));
+        h.assertTrue(Curves.cutAt(level, owner, other, gap, player, InteractionHand.MAIN_HAND), "cutting failed");
+
+        Connection first = ea.anyConnection(EndDir.S);
+        h.assertTrue(first != null && !first.other().equals(pb), "the first end should now lead to a new end block");
+        BlockPos pc = first.other();
+        h.assertTrue(level.getBlockEntity(pc) instanceof TrackAnchorBlockEntity, "there should be an end block at the cut");
+        TrackAnchorBlockEntity ec = (TrackAnchorBlockEntity) level.getBlockEntity(pc);
+        h.assertTrue(ec.connections().size() == 2, "the new end should join both halves");
+        Connection second = ec.connectionTo(pb);
+        h.assertTrue(second != null && ((TrackAnchorBlockEntity) level.getBlockEntity(pb)).connectionTo(pc) != null, "the second half should run on to the far end");
+        int kept = Curves.railsLeft(first, pa) + Curves.railsLeft(second, pc) + 1 + player.getMainHandItem().getCount() + count(h, Items.RAIL);
+        h.assertTrue(kept == n - 1 + 1 + 10, "rails should be neither made nor lost by cutting: " + kept + " vs " + (n + 10));
+        h.assertTrue(Curves.follow(level, pa, EndDir.S) != null, "a cut with nothing missing still carries trains");
+
+        // break the far half away in one go: the cut end then has a free side to lay a new curve from
+        BlockPos o2 = pc.asLong() < pb.asLong() ? pc : pb;
+        h.assertTrue(Curves.breakPiece(level, o2, o2 == pc ? pb : pc, player), "breaking the whole half failed");
+        h.assertTrue(ec.connections().size() == 1, "the cut end should keep only the first half");
+        h.assertTrue(dev.travelboy.travelersrailways.curve.CurvePlacement.startFrom(level, pc, player) != null, "a new curve should start from the cut end");
+        h.succeed();
+    }
+
     /** Rails under a train can't be broken; a train left off the rails is packed up into items, nothing lost. */
     @GameTest(template = "empty24", timeoutTicks = 100)
     public static void strandedTrainPacksUp(GameTestHelper h) {

@@ -59,11 +59,13 @@ public final class ModNetwork {
     }
 
     /** Left-click on a curve piece (break that section) or right-click on a gap with a rail (mend it). */
-    public record CurveSection(BlockPos owner, BlockPos other, int section, boolean mend) implements CustomPacketPayload {
+    /** A click on a curve section: {@link #BREAK} it, {@link #MEND} a gap, {@link #CUT} the piece at a gap, or {@link #BREAK_PIECE}. */
+    public record CurveSection(BlockPos owner, BlockPos other, int section, int action) implements CustomPacketPayload {
+        public static final int BREAK = 0, MEND = 1, CUT = 2, BREAK_PIECE = 3;
         public static final Type<CurveSection> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath(TravelersRailways.MODID, "curve_section"));
         public static final StreamCodec<ByteBuf, CurveSection> CODEC = StreamCodec.composite(
             BlockPos.STREAM_CODEC, CurveSection::owner, BlockPos.STREAM_CODEC, CurveSection::other,
-            ByteBufCodecs.VAR_INT, CurveSection::section, ByteBufCodecs.BOOL, CurveSection::mend, CurveSection::new);
+            ByteBufCodecs.VAR_INT, CurveSection::section, ByteBufCodecs.VAR_INT, CurveSection::action, CurveSection::new);
 
         @Override public Type<CurveSection> type() { return TYPE; }
     }
@@ -116,8 +118,12 @@ public final class ModNetwork {
             if (!player.mayBuild() || !level.isLoaded(msg.owner()) || !level.isLoaded(msg.other())) return;
             var mid = dev.travelboy.travelersrailways.curve.CurveSections.middle(level, msg.owner(), msg.other(), msg.section());
             if (mid == null || player.getEyePosition().distanceTo(mid) > player.blockInteractionRange() + 2) return;
-            if (msg.mend()) dev.travelboy.travelersrailways.curve.Curves.mendSection(level, msg.owner(), msg.other(), msg.section(), player, InteractionHand.MAIN_HAND);
-            else dev.travelboy.travelersrailways.curve.Curves.breakSection(level, msg.owner(), msg.other(), msg.section(), player);
+            switch (msg.action()) {
+                case CurveSection.MEND -> dev.travelboy.travelersrailways.curve.Curves.mendSection(level, msg.owner(), msg.other(), msg.section(), player, InteractionHand.MAIN_HAND);
+                case CurveSection.CUT -> dev.travelboy.travelersrailways.curve.Curves.cutAt(level, msg.owner(), msg.other(), msg.section(), player, InteractionHand.MAIN_HAND);
+                case CurveSection.BREAK_PIECE -> dev.travelboy.travelersrailways.curve.Curves.breakPiece(level, msg.owner(), msg.other(), player);
+                default -> dev.travelboy.travelersrailways.curve.Curves.breakSection(level, msg.owner(), msg.other(), msg.section(), player);
+            }
         });
     }
 }
