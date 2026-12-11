@@ -43,14 +43,77 @@ public class TrackAnchorBlockEntity extends BlockEntity {
         changed();
     }
 
+    /** Every piece at this end, broken ones included. */
     public List<Connection> connections() {
         return List.copyOf(connections);
     }
 
+    /**
+     * The piece leaving this block in {@code dir} that carts can run along, or null. A piece with a broken-out
+     * section is left out here: riding, the look-ahead and routing all treat it as the end of the line.
+     */
     @Nullable
     public Connection connection(EndDir dir) {
+        Connection c = anyConnection(dir);
+        return c != null && c.intact() ? c : null;
+    }
+
+    /** The piece leaving this block in {@code dir}, broken or not. */
+    @Nullable
+    public Connection anyConnection(EndDir dir) {
         for (Connection c : connections) if (c.mine() == dir) return c;
         return null;
+    }
+
+    /** The piece to {@code other}, broken or not. */
+    @Nullable
+    public Connection connectionTo(BlockPos other) {
+        for (Connection c : connections) if (c.other().equals(other)) return c;
+        return null;
+    }
+
+    /** Replaces the broken-out sections of the piece to {@code other}. */
+    public void setGaps(BlockPos other, List<Integer> gaps) {
+        for (int i = 0; i < connections.size(); i++) {
+            if (connections.get(i).other().equals(other)) connections.set(i, connections.get(i).withGaps(gaps));
+        }
+        changed();
+    }
+
+    // ------------------------------------------------------------------ loaded end blocks (for picking sections)
+
+    private static final java.util.Map<net.minecraft.world.level.Level, java.util.Set<TrackAnchorBlockEntity>> LOADED = new java.util.WeakHashMap<>();
+
+    /** End blocks currently loaded in this level (client or server). */
+    public static synchronized List<TrackAnchorBlockEntity> loaded(net.minecraft.world.level.Level level) {
+        var set = LOADED.get(level);
+        return set == null ? List.of() : new ArrayList<>(set);
+    }
+
+    @Override
+    public void onLoad() {
+        super.onLoad();
+        if (level != null) synchronized (TrackAnchorBlockEntity.class) {
+            LOADED.computeIfAbsent(level, l -> java.util.Collections.newSetFromMap(new java.util.WeakHashMap<>())).add(this);
+        }
+    }
+
+    @Override
+    public void setRemoved() {
+        super.setRemoved();
+        if (level != null) synchronized (TrackAnchorBlockEntity.class) {
+            var set = LOADED.get(level);
+            if (set != null) set.remove(this);
+        }
+    }
+
+    @Override
+    public void onChunkUnloaded() {
+        super.onChunkUnloaded();
+        if (level != null) synchronized (TrackAnchorBlockEntity.class) {
+            var set = LOADED.get(level);
+            if (set != null) set.remove(this);
+        }
     }
 
     /** True if a piece can leave this block in {@code dir}: that way is free and in line with any other piece here. */
@@ -62,11 +125,6 @@ public class TrackAnchorBlockEntity extends BlockEntity {
 
     public void add(Connection c) {
         connections.add(c);
-        changed();
-    }
-
-    public void remove(Connection c) {
-        connections.remove(c);
         changed();
     }
 

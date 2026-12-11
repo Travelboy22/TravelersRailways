@@ -401,7 +401,8 @@ public class TrainCar extends AbstractMinecart implements Container {
         clientPitchO = clientPitch;
         // roll the wheels by the distance moved along the car's own front direction (model +X)
         wheelDistO = wheelDist;
-        double t = Math.toRadians(baseYaw() - clientYaw);
+        // (built cars' wheels are drawn along the track itself, not turned by baseYaw: see TrainCarRenderer)
+        double t = Math.toRadians((part() == CarPart.FRAME ? 0 : baseYaw()) - clientYaw);
         double moved = (getX() - xo) * Math.cos(t) - (getZ() - zo) * Math.sin(t);
         double horizontal = Math.sqrt((getX() - xo) * (getX() - xo) + (getZ() - zo) * (getZ() - zo));
         if (horizontal < 2) wheelDist += Math.copySign(Math.hypot(horizontal, getY() - yo), moved);

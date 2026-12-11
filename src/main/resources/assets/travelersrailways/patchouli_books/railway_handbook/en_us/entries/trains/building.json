@@ -25,6 +25,10 @@
       "text": "book.travelersrailways.railway_handbook.entry.trains.building.p4"
     },
     {
+      "type": "patchouli:text",
+      "text": "book.travelersrailways.railway_handbook.entry.trains.building.p5"
+    },
+    {
       "type": "patchouli:crafting",
       "recipe": "travelersrailways:train_frame"
     },

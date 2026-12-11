@@ -1,6 +1,40 @@
-# Traveler's Railways 1.6.0 (Minecraft 1.21.1 NeoForge and 1.20.1 Forge)
+# Traveler's Railways 1.6.1 (Minecraft 1.21.1 NeoForge and 1.20.1 Forge)
 
-## New in 1.6: the mod is renamed
+## New in 1.6.1
+
+Fixes and requests from players. Worlds from 1.6.0 load as they are.
+
+### Fixed
+
+- **Trains stuck on curves**: a train that stopped on a curve piece and then turned round (pressing back, or a
+  script) could never move again. The car at the other end became the leader but did not ride the piece, so the
+  train thought it was off the rails. The new leader now takes over the ride, and the old one gives it up. This
+  also affected trains using Railcraft Reborn alongside.
+- **Sideways wheels**: built trains assembled facing north or south drew their wheels and underframe across the
+  track. They now run along it, whichever way the train was built. The blocks on the cars are unchanged.
+
+### Built trains that lost their rails
+
+- **Rails under trains can't be broken.** The rail under any car of a Traveler's Railways train, and the end block
+  of a curve piece while anything rides it, refuse to break ("A train is standing on this rail").
+- **Pack a train up into items**: if a built train can't be taken apart where it stands (off the rails, on a
+  curve, not on plain rail, or no room for its blocks), the message now offers to pack it up. Sneak and right-click
+  it again within five seconds: every block on it, the contents of its storage and its Train Frames drop as items.
+  Java: `TrainAssembly.packUp(level, train, cars, player)`.
+
+### Track
+
+- **Straight runs are plain rails**: laying track with rails in hand along a straight, level line (north/south or
+  east/west) with solid ground under every block now places ordinary rail blocks, one per block, instead of one
+  long piece. Stations, signals and junctions can go on any of them. Over a gap or on a slope it is still a curve
+  piece.
+- **Curves in sections**: every curve piece is made of as many sections as the rails it cost. Left-click the track
+  to break out one section (one rail drops, trains treat the gap as the end of the line); right-click the gap with
+  that kind of rail to put it back. Breaking the last section removes the piece; breaking an end block drops only
+  the rails still in the piece. Gaps are saved with the piece (`gaps` in the end block's data).
+- The handbook's Laying Curves, Curve Ends and Building a Train entries explain all of this.
+
+## New in 1.6.0: the mod is renamed
 
 **This version does not load old worlds' railway blocks and items.** The mod was called Vanilla Railways up to 1.5.0. It is now **Traveler's Railways**, and its mod id changed from `vanillarailways` to `travelersrailways`. Worlds made with an older version lose every block, item and train of this mod when they are opened with 1.6.0. Start a new world, or remove the railway parts before updating.
 

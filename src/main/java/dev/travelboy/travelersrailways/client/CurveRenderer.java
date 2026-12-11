@@ -45,7 +45,7 @@ public class CurveRenderer implements BlockEntityRenderer<TrackAnchorBlockEntity
         for (int i = 0; i < geos.size() && i < owned.size(); i++) {
             TextureAtlasSprite sprite = sprite(owned.get(i).type().texture);
             Connection c = owned.get(i);
-            drawPiece(be, geos.get(i), c.mine().diagonal(), c.theirs().diagonal(), origin, sprite, pose, vc);
+            drawPiece(be, geos.get(i), c, origin, sprite, pose, vc);
         }
     }
 
@@ -64,15 +64,28 @@ public class CurveRenderer implements BlockEntityRenderer<TrackAnchorBlockEntity
         quad(be, straight, 0, 1, 0, 1, o, sprite, pose, vc);
     }
 
-    private static void drawPiece(TrackAnchorBlockEntity be, CurveGeometry g, boolean diagonalStart, boolean diagonalEnd, BlockPos origin,
+    private static void drawPiece(TrackAnchorBlockEntity be, CurveGeometry g, Connection c, BlockPos origin,
                                   TextureAtlasSprite sprite, PoseStack pose, VertexConsumer vc) {
         // Skip the half block at a straight end: that end block draws its own vanilla rail there.
         // A diagonal joint draws nothing itself, so the piece runs right up to its centre.
-        double start = diagonalStart ? 0 : 0.5, end = g.length - (diagonalEnd ? 0 : 0.5);
+        double[] range = dev.travelboy.travelersrailways.curve.Curves.drawnRange(origin, c);
+        double start = range[0], end = range[1];
         if (end <= start) return;
+        // broken-out sections are left undrawn
+        int n = c.intact() ? 1 : dev.travelboy.travelersrailways.curve.Curves.segments(c, origin);
+        double section = (end - start) / n;
         double s = start;
         while (s < end - 1.0E-6) {
             double next = Math.min(end, Math.min(s + STEP, Math.floor(s - start + 1.0E-9) + 1 + start));
+            if (!c.intact()) {
+                // never draw across a section boundary, so a gap ends cleanly
+                int idx = (int) Math.floor((s - start) / section + 1.0E-9);
+                next = Math.min(next, start + (idx + 1) * section);
+                if (c.hasGap(Math.min(n - 1, idx))) {
+                    s = next;
+                    continue;
+                }
+            }
             double v0 = (s - start) - Math.floor(s - start + 1.0E-9);
             double v1 = v0 + (next - s);
             quad(be, g, s, next, v0, v1, origin, sprite, pose, vc);

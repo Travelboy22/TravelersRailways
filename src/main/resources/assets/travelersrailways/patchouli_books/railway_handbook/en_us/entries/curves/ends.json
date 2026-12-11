@@ -10,6 +10,10 @@
     },
     {
       "type": "patchouli:text",
+      "text": "book.travelersrailways.railway_handbook.entry.curves.ends.p4"
+    },
+    {
+      "type": "patchouli:text",
       "text": "book.travelersrailways.railway_handbook.entry.curves.ends.p2"
     },
     {

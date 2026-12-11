@@ -76,6 +76,20 @@ public final class ModNetwork {
         }
     }
 
+    /** Left-click on a curve piece (break that section) or right-click on a gap with a rail (mend it). */
+    public record CurveSection(BlockPos owner, BlockPos other, int section, boolean mend) {
+        static void encode(CurveSection m, FriendlyByteBuf buf) {
+            buf.writeBlockPos(m.owner);
+            buf.writeBlockPos(m.other);
+            buf.writeVarInt(m.section);
+            buf.writeBoolean(m.mend);
+        }
+
+        static CurveSection decode(FriendlyByteBuf buf) {
+            return new CurveSection(buf.readBlockPos(), buf.readBlockPos(), buf.readVarInt(), buf.readBoolean());
+        }
+    }
+
     public static void register() {
         CHANNEL.registerMessage(0, RenameStation.class, RenameStation::encode, RenameStation::decode, ModNetwork::handleRename,
             Optional.of(NetworkDirection.PLAY_TO_SERVER));
@@ -90,6 +104,23 @@ public final class ModNetwork {
             });
             ctx.get().setPacketHandled(true);
         }, Optional.of(NetworkDirection.PLAY_TO_SERVER));
+        CHANNEL.registerMessage(4, CurveSection.class, CurveSection::encode, CurveSection::decode, ModNetwork::handleCurveSection,
+            Optional.of(NetworkDirection.PLAY_TO_SERVER));
+    }
+
+    private static void handleCurveSection(CurveSection msg, Supplier<NetworkEvent.Context> ctx) {
+        ctx.get().enqueueWork(() -> {
+            ServerPlayer player = ctx.get().getSender();
+            if (player == null) return;
+            var level = player.serverLevel();
+            if (!player.mayBuild() || !level.isLoaded(msg.owner()) || !level.isLoaded(msg.other())) return;
+            var mid = dev.travelboy.travelersrailways.curve.CurveSections.middle(level, msg.owner(), msg.other(), msg.section());
+            if (mid == null || player.getEyePosition().distanceTo(mid) > player.getBlockReach() + 2) return;
+            if (msg.mend()) dev.travelboy.travelersrailways.curve.Curves.mendSection(level, msg.owner(), msg.other(), msg.section(), player,
+                net.minecraft.world.InteractionHand.MAIN_HAND);
+            else dev.travelboy.travelersrailways.curve.Curves.breakSection(level, msg.owner(), msg.other(), msg.section(), player);
+        });
+        ctx.get().setPacketHandled(true);
     }
 
     private static void handlePlaceCurve(PlaceCurve msg, Supplier<NetworkEvent.Context> ctx) {

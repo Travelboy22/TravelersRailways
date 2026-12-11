@@ -127,6 +127,7 @@ public final class CurveRiding {
         double hs = Math.sqrt(v.x * v.x + v.z * v.z);
         if (hs < MIN_SPEED) return;
         for (Connection c : be.connections()) {
+            if (!c.intact()) continue; // a broken-out section: the end of the line
             Direction d = c.mine().cardinal();
             if (d == null) continue;
             double along = v.x * d.getStepX() + v.z * d.getStepZ();
@@ -318,6 +319,46 @@ public final class CurveRiding {
         Ride r = new Ride(from, c, t.getDouble("s"), t.getDouble("speed"));
         r.yawOffset = t.getFloat("yawOffset");
         return r;
+    }
+
+    // ------------------------------------------------------------------ handing a ride to another car
+
+    /**
+     * Puts a car that stands on a curve piece (but is not riding it) onto the piece, heading along {@code heading}.
+     * Used when a train turns round on a curve: its car at the other end becomes the leader and must ride the piece
+     * itself, or it would stand off the rails and the train could never move again.
+     */
+    public static boolean attach(ServerLevel level, AbstractMinecart cart, PieceKey key, Vec3 heading) {
+        BlockPos a = BlockPos.of(key.a()), b = BlockPos.of(key.b());
+        if (!(level.getBlockEntity(a) instanceof TrackAnchorBlockEntity ea) || !(level.getBlockEntity(b) instanceof TrackAnchorBlockEntity eb)) return false;
+        Connection fromA = ea.connectionTo(b), fromB = eb.connectionTo(a);
+        if (fromA == null || fromB == null || !fromA.intact()) return false;
+        CurveGeometry g = fromA.geometry(a);
+        // the point of the piece nearest the car
+        double bestS = 0, bestD = Double.MAX_VALUE;
+        for (double s = 0; s <= g.length; s += 0.05) {
+            double d = g.pointAt(s).distanceToSqr(cart.position());
+            if (d < bestD) { bestD = d; bestS = s; }
+        }
+        if (bestD > 1.5 * 1.5) return false;
+        // over the rail block at a straight end, ordinary rail movement carries the car (and a car that has just
+        // left the piece must not be put back on it)
+        if (bestS < 0.5 && fromA.mine().cardinal() != null) return false;
+        if (bestS > g.length - 0.5 && fromA.theirs().cardinal() != null) return false;
+        Vec3 t = g.tangentAt(bestS);
+        boolean forward = t.x * heading.x + t.z * heading.z >= 0;
+        Ride r = forward ? new Ride(a, fromA, bestS, 0) : new Ride(b, fromB, g.length - bestS, 0);
+        Vec3 travel = forward ? t : t.scale(-1);
+        r.yawOffset = net.minecraft.util.Mth.wrapDegrees(cart.getYRot() - (float) Math.toDegrees(Math.atan2(travel.z, travel.x)));
+        RIDES.put(cart.getUUID(), r);
+        save(cart, r);
+        return true;
+    }
+
+    /** Takes a car off the piece it rides, leaving it where it is (it no longer leads its train). */
+    public static void drop(Entity cart) {
+        RIDES.remove(cart.getUUID());
+        cart.getPersistentData().remove(TAG);
     }
 
     /** A piece was removed: carts on it drop off where they are. */

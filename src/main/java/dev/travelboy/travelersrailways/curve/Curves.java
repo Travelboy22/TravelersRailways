@@ -139,14 +139,140 @@ public final class Curves {
         return level.getBlockEntity(pos) instanceof TrackAnchorBlockEntity be ? be : null;
     }
 
+    // ------------------------------------------------------------------ sections
+
+    /** How many sections a piece has: one per rail it cost. */
+    public static int segments(Connection c, BlockPos self) {
+        return cost(c.geometry(self), c.type());
+    }
+
+    /** Rails still in the piece (what breaking it drops): its cost less the sections already broken out. */
+    public static int railsLeft(Connection c, BlockPos self) {
+        return Math.max(0, segments(c, self) - c.gaps().size());
+    }
+
+    /** The owner end of a piece seen from {@code self}. */
+    public static BlockPos owner(BlockPos self, Connection c) {
+        return c.ownedBy(self) ? self : c.other();
+    }
+
+    /** The part of the piece that is drawn (and split into sections), as distances along it from the owner end. */
+    public static double[] drawnRange(BlockPos owner, Connection fromOwner) {
+        CurveGeometry g = fromOwner.geometry(owner);
+        double start = fromOwner.mine().diagonal() ? 0 : 0.5, end = g.length - (fromOwner.theirs().diagonal() ? 0 : 0.5);
+        if (end <= start) { start = 0; end = g.length; }
+        return new double[] {start, end};
+    }
+
+    /** Distances along the piece (from the owner end) where section {@code i} starts and ends. */
+    public static double[] sectionRange(BlockPos owner, Connection fromOwner, int i) {
+        double[] r = drawnRange(owner, fromOwner);
+        int n = segments(fromOwner, owner);
+        double len = (r[1] - r[0]) / n;
+        return new double[] {r[0] + i * len, r[0] + (i + 1) * len};
+    }
+
+    /**
+     * Breaks one section out of a piece (left-click on the track): it drops one rail and leaves a gap that carts
+     * treat as the end of the line. Breaking the last section left removes the piece. Refused while a train is on it.
+     */
+    public static boolean breakSection(ServerLevel level, BlockPos owner, BlockPos other, int section, net.minecraft.world.entity.player.Player player) {
+        if (!(level.getBlockEntity(owner) instanceof TrackAnchorBlockEntity a)) return false;
+        Connection c = a.connectionTo(other);
+        if (c == null || !c.ownedBy(owner)) return false;
+        int n = segments(c, owner);
+        if (section < 0 || section >= n || c.hasGap(section)) return false;
+        CurveRiding.PieceKey key = CurveRiding.PieceKey.of(owner, other);
+        if (CurveRiding.occupant(key, null, level) != null) {
+            player.displayClientMessage(Component.translatable("travelersrailways.curve.train_on_piece"), true);
+            return false;
+        }
+        double[] r = sectionRange(owner, c, section);
+        Vec3 mid = c.geometry(owner).pointAt((r[0] + r[1]) / 2);
+        if (!player.getAbilities().instabuild) Block.popResource(level, BlockPos.containing(mid), new ItemStack(c.type().item()));
+        level.playSound(null, mid.x, mid.y, mid.z, net.minecraft.sounds.SoundEvents.METAL_BREAK, net.minecraft.sounds.SoundSource.BLOCKS, 1f, 1f);
+        java.util.List<Integer> gaps = new java.util.ArrayList<>(c.gaps());
+        gaps.add(section);
+        if (gaps.size() >= n) {
+            removePiece(level, owner, c, false);
+            return true;
+        }
+        CurveRiding.pieceRemoved(key);
+        a.setGaps(other, gaps);
+        if (level.getBlockEntity(other) instanceof TrackAnchorBlockEntity b) b.setGaps(owner, gaps);
+        dev.travelboy.travelersrailways.rail.RailNetwork.get(level).invalidate();
+        return true;
+    }
+
+    /** Puts a broken-out section back (right-click on the gap with that kind of rail), using up one rail. */
+    public static boolean mendSection(ServerLevel level, BlockPos owner, BlockPos other, int section, net.minecraft.world.entity.player.Player player,
+                                      net.minecraft.world.InteractionHand hand) {
+        if (!(level.getBlockEntity(owner) instanceof TrackAnchorBlockEntity a)) return false;
+        Connection c = a.connectionTo(other);
+        if (c == null || !c.ownedBy(owner) || !c.hasGap(section)) return false;
+        ItemStack held = player.getItemInHand(hand);
+        if (!held.is(c.type().item())) {
+            player.displayClientMessage(Component.translatable("travelersrailways.curve.mend_needs", c.type().item().getDescription()), true);
+            return false;
+        }
+        if (!player.getAbilities().instabuild) held.shrink(1);
+        java.util.List<Integer> gaps = new java.util.ArrayList<>(c.gaps());
+        gaps.remove(Integer.valueOf(section));
+        a.setGaps(other, gaps);
+        if (level.getBlockEntity(other) instanceof TrackAnchorBlockEntity b) b.setGaps(owner, gaps);
+        double[] r = sectionRange(owner, c, section);
+        Vec3 mid = c.geometry(owner).pointAt((r[0] + r[1]) / 2);
+        level.playSound(null, mid.x, mid.y, mid.z, net.minecraft.sounds.SoundEvents.METAL_PLACE, net.minecraft.sounds.SoundSource.BLOCKS, 1f, 1f);
+        dev.travelboy.travelersrailways.rail.RailNetwork.get(level).invalidate();
+        return true;
+    }
+
+    // ------------------------------------------------------------------ straight runs as plain rails
+
+    /**
+     * If a placement from {@code a} to {@code b} is a straight, level line along north/south or east/west with solid
+     * ground under every new rail, the positions that get a plain rail block (start excluded, an empty target
+     * included). Otherwise null: the placement becomes a curve piece.
+     */
+    @Nullable
+    public static java.util.List<BlockPos> straightRun(Level level, BlockPos a, EndDir da, BlockPos b, EndDir db, RailType type) {
+        net.minecraft.core.Direction d = da.cardinal();
+        if (d == null || db != da.opposite() || a.getY() != b.getY()) return null;
+        int dx = b.getX() - a.getX(), dz = b.getZ() - a.getZ();
+        int steps = Math.abs(dx) + Math.abs(dz);
+        if (steps < 1 || dx * d.getStepZ() != 0 || dz * d.getStepX() != 0) return null;
+        if (dx * d.getStepX() + dz * d.getStepZ() != steps) return null; // target lies the other way
+        if (!(type.block() instanceof net.minecraft.world.level.block.BaseRailBlock)) return null;
+        java.util.List<BlockPos> out = new java.util.ArrayList<>();
+        for (int i = 1; i <= steps; i++) {
+            BlockPos p = a.relative(d, i);
+            BlockState s = level.getBlockState(p);
+            if (i == steps && (plainType(s) != null || s.getBlock() instanceof TrackAnchorBlock)) break; // ends on existing track
+            if (!s.canBeReplaced() || !s.getFluidState().isEmpty()) return null;
+            if (!net.minecraft.world.level.block.Block.canSupportRigidBlock(level, p.below())) return null;
+            out.add(p);
+        }
+        return out;
+    }
+
+    /** Lays plain rails along a straight run (from {@link #straightRun}). */
+    public static void layStraight(Level level, java.util.List<BlockPos> run, EndDir dir, RailType type) {
+        BlockState rail = plainRail(type, axisShape(dir));
+        for (BlockPos p : run) level.setBlock(p, rail, Block.UPDATE_ALL);
+        dev.travelboy.travelersrailways.rail.RailNetwork.get(level).invalidate();
+    }
+
+    // ------------------------------------------------------------------ removing
+
     /** An end block was broken: remove its pieces from the other ends, drop their rails, tidy up lone ends. */
     public static void anchorRemoved(ServerLevel level, BlockPos pos, TrackAnchorBlockEntity be) {
         for (Connection c : be.connections()) {
             CurveRiding.pieceRemoved(CurveRiding.PieceKey.of(pos, c.other()));
             CurveGeometry g = c.geometry(pos);
-            if (!be.noDrops) {
+            int rails = railsLeft(c, pos);
+            if (!be.noDrops && rails > 0) {
                 Vec3 mid = g.pointAt(g.length / 2);
-                Block.popResource(level, BlockPos.containing(mid), new ItemStack(c.type().item(), cost(g, c.type())));
+                Block.popResource(level, BlockPos.containing(mid), new ItemStack(c.type().item(), rails));
             }
             if (level.getBlockEntity(c.other()) instanceof TrackAnchorBlockEntity other) {
                 other.removeTo(pos);
@@ -160,7 +286,8 @@ public final class Curves {
     public static void removePiece(ServerLevel level, BlockPos pos, Connection c, boolean drop) {
         CurveRiding.pieceRemoved(CurveRiding.PieceKey.of(pos, c.other()));
         CurveGeometry g = c.geometry(pos);
-        if (drop) Block.popResource(level, BlockPos.containing(g.pointAt(g.length / 2)), new ItemStack(c.type().item(), cost(g, c.type())));
+        if (drop && railsLeft(c, pos) > 0)
+            Block.popResource(level, BlockPos.containing(g.pointAt(g.length / 2)), new ItemStack(c.type().item(), railsLeft(c, pos)));
         if (level.getBlockEntity(pos) instanceof TrackAnchorBlockEntity a) {
             a.removeTo(c.other());
             if (a.connections().isEmpty()) tidyLoneEnd(level, pos);

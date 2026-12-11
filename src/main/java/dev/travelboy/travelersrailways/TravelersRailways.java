@@ -59,6 +59,7 @@ public class TravelersRailways {
         MinecraftForge.EVENT_BUS.addListener(ScheduleItem::onEntityInteract);
         MinecraftForge.EVENT_BUS.addListener((net.minecraftforge.event.AddReloadListenerEvent e) ->
             e.addListener(new dev.travelboy.travelersrailways.stock.LocomotiveFuels()));
+        MinecraftForge.EVENT_BUS.addListener(dev.travelboy.travelersrailways.stock.RailProtection::onBreak);
         MinecraftForge.EVENT_BUS.addListener(dev.travelboy.travelersrailways.curve.CurvePlacement::onRightClickBlock);
         MinecraftForge.EVENT_BUS.addListener(dev.travelboy.travelersrailways.curve.CurvePlacement::onRightClickItem);
         MinecraftForge.EVENT_BUS.addListener(dev.travelboy.travelersrailways.curve.CurvePlacement::onLeftClickBlock);
@@ -77,6 +78,7 @@ public class TravelersRailways {
                 if (e.phase == net.minecraftforge.event.TickEvent.Phase.END) dev.travelboy.travelersrailways.client.LittleLogisticsCurveVisuals.onClientTick();
             });
             MinecraftForge.EVENT_BUS.addListener(dev.travelboy.travelersrailways.client.CurvePreview::onRenderLevel);
+            MinecraftForge.EVENT_BUS.addListener(dev.travelboy.travelersrailways.client.CurveClicks::onInteractionKey);
             MinecraftForge.EVENT_BUS.addListener((net.minecraftforge.event.entity.player.ItemTooltipEvent e) -> {
                 dev.travelboy.travelersrailways.api.RailType type = dev.travelboy.travelersrailways.api.RailTypes.byItem(e.getItemStack());
                 if (type != null) e.getToolTip().addAll(Math.min(1, e.getToolTip().size()), dev.travelboy.travelersrailways.rail.RailTypeInfo.tooltip(type));

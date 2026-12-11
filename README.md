@@ -132,7 +132,13 @@ exactly on the path the leader travelled, so cars can't drift apart, bunch up or
   stonecutters, looms and cartography tables open, furnaces keep cooking and glow while they burn, and cauldrons and
   composters can be used. A built car stands on a wooden underframe with four spoked wheels. Built trains need no
   fuel. Sneak-use a built train with an empty hand to take it apart: it stops centred on its rails and turns back
-  into blocks. Blocks in the tag `travelersrailways:not_train_movable` are never picked up.
+  into blocks. Where that can't be done (off the rails, on a curve, not on plain rail, or no room for the blocks),
+  sneak-use it again within a few seconds to pack it up into items instead: every block, the contents of its
+  storage and its Train Frames drop where it stands. Blocks in the tag `travelersrailways:not_train_movable` are
+  never picked up.
+
+**Rails under trains.** The rail under any car of a Traveler's Railways train can't be broken, and neither can the
+end block of a curve piece while anything rides that piece, so a train is never left hanging in the air.
 
 **Naming.** Use a renamed name tag on any car to name the train. The name shows while driving and on Station Boards.
 
@@ -159,7 +165,13 @@ right-click the air, to cancel.
   out. Each kind of rail has its own limits: plain rail curves down to a radius of 7 (see the
   Kinds of Rail entry in the handbook or the rail's tooltip). A modpack's own rails can have other limits.
 - Drawn with the texture of the rail they were laid with.
-- Costs about one rail per block (free in creative); breaking either end drops the rails. Pick-block on a curve end
+- Costs about one rail per block (free in creative); breaking either end drops the rails that are left.
+- Every piece is made of as many sections as the rails it cost. Left-click the track to break out one section: it
+  drops one rail and leaves a gap that trains stop before. Right-click the gap holding that kind of rail to put the
+  section back. Breaking the last section removes the piece. A section a train is on can't be broken.
+- A straight, level run along north/south or east/west, with solid ground under every block, is laid as ordinary
+  rail blocks instead of a curve piece, one per block. Each can be broken, replaced or turned into a station,
+  signal or junction on its own. Over a gap or on a slope it stays a curve piece. Pick-block on a curve end
   gives its rail.
 - Every minecart rides them: vanilla carts (with riders), furnace carts, Little Logistics and Railcraft Reborn trains.
   Slopes speed carts up or slow them down, powered pieces push, each rail type's top speed applies, and coupled cars
