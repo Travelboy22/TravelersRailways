@@ -60,6 +60,11 @@ public class TravelersRailways {
         MinecraftForge.EVENT_BUS.addListener((net.minecraftforge.event.AddReloadListenerEvent e) ->
             e.addListener(new dev.travelboy.travelersrailways.stock.LocomotiveFuels()));
         MinecraftForge.EVENT_BUS.addListener(dev.travelboy.travelersrailways.stock.RailProtection::onBreak);
+        // A passenger who logs out gets off first: otherwise the game takes their car away with them,
+        // out of the middle of the train, until they come back.
+        MinecraftForge.EVENT_BUS.addListener((net.minecraftforge.event.entity.player.PlayerEvent.PlayerLoggedOutEvent e) -> {
+            if (e.getEntity().getRootVehicle() instanceof dev.travelboy.travelersrailways.stock.TrainCar) e.getEntity().stopRiding();
+        });
         MinecraftForge.EVENT_BUS.addListener(dev.travelboy.travelersrailways.curve.CurvePlacement::onRightClickBlock);
         MinecraftForge.EVENT_BUS.addListener(dev.travelboy.travelersrailways.curve.CurvePlacement::onRightClickItem);
         MinecraftForge.EVENT_BUS.addListener(dev.travelboy.travelersrailways.curve.CurvePlacement::onLeftClickBlock);

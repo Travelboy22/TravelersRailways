@@ -1,4 +1,12 @@
-# Traveler's Railways 1.6.2 (Minecraft 1.21.1 NeoForge and 1.20.1 Forge)
+# Traveler's Railways 1.6.3 (Minecraft 1.21.1 NeoForge and 1.20.1 Forge)
+
+## New in 1.6.3
+
+A multiplayer fix. Worlds from 1.6.2 load as they are.
+
+- **Fixed**: on a server, a passenger who logged out while riding took their coach or car with them: it
+  vanished from the middle of the train for everyone else until they logged back in. A passenger who logs out
+  now gets off first, so the car stays in its train, and they come back standing beside the track.
 
 ## New in 1.6.2
 
