@@ -1,4 +1,19 @@
-# Traveler's Railways 1.6.1 (Minecraft 1.21.1 NeoForge and 1.20.1 Forge)
+# Traveler's Railways 1.6.2 (Minecraft 1.21.1 NeoForge and 1.20.1 Forge)
+
+## New in 1.6.2
+
+Building on the curve sections from 1.6.1. Worlds from 1.6.1 load as they are.
+
+- **Outline**: the curve section you point at is outlined, as blocks are, so you can see which one a click will
+  break or mend. Sneaking outlines the whole piece.
+- **Break a whole curve**: sneak and left-click a curve to break the whole piece at once, dropping the rails still in it.
+- **Cut and branch off**: sneak and right-click a broken-out section holding that kind of rail. An end block goes in
+  the gap and the piece becomes two that meet there. Break away the half you don't want and lay a new curve from
+  the end block, in any direction. No rails are made or lost: if the two halves need more than the old piece, the
+  rest come from your hand (any still missing are left as gaps beside the new end), and any left over drop.
+- **Fixed**: the 1.20.1 Forge build was missing the 1.6.1 messages (laying straight rails, rails under trains,
+  packing trains up, mending), which showed as raw text.
+- The handbook's Curve Ends entry has a new page on cutting curves.
 
 ## New in 1.6.1
 

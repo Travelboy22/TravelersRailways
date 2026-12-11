@@ -79,6 +79,8 @@ public class TravelersRailways {
             });
             MinecraftForge.EVENT_BUS.addListener(dev.travelboy.travelersrailways.client.CurvePreview::onRenderLevel);
             MinecraftForge.EVENT_BUS.addListener(dev.travelboy.travelersrailways.client.CurveClicks::onInteractionKey);
+            MinecraftForge.EVENT_BUS.addListener(dev.travelboy.travelersrailways.client.CurveClicks::onHighlight);
+            MinecraftForge.EVENT_BUS.addListener(dev.travelboy.travelersrailways.client.CurveClicks::onRenderLevel);
             MinecraftForge.EVENT_BUS.addListener((net.minecraftforge.event.entity.player.ItemTooltipEvent e) -> {
                 dev.travelboy.travelersrailways.api.RailType type = dev.travelboy.travelersrailways.api.RailTypes.byItem(e.getItemStack());
                 if (type != null) e.getToolTip().addAll(Math.min(1, e.getToolTip().size()), dev.travelboy.travelersrailways.rail.RailTypeInfo.tooltip(type));

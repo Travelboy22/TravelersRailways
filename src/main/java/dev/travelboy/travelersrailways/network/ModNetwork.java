@@ -77,16 +77,19 @@ public final class ModNetwork {
     }
 
     /** Left-click on a curve piece (break that section) or right-click on a gap with a rail (mend it). */
-    public record CurveSection(BlockPos owner, BlockPos other, int section, boolean mend) {
+    /** A click on a curve section: {@link #BREAK} it, {@link #MEND} a gap, {@link #CUT} the piece at a gap, or {@link #BREAK_PIECE}. */
+    public record CurveSection(BlockPos owner, BlockPos other, int section, int action) {
+        public static final int BREAK = 0, MEND = 1, CUT = 2, BREAK_PIECE = 3;
+
         static void encode(CurveSection m, FriendlyByteBuf buf) {
             buf.writeBlockPos(m.owner);
             buf.writeBlockPos(m.other);
             buf.writeVarInt(m.section);
-            buf.writeBoolean(m.mend);
+            buf.writeVarInt(m.action);
         }
 
         static CurveSection decode(FriendlyByteBuf buf) {
-            return new CurveSection(buf.readBlockPos(), buf.readBlockPos(), buf.readVarInt(), buf.readBoolean());
+            return new CurveSection(buf.readBlockPos(), buf.readBlockPos(), buf.readVarInt(), buf.readVarInt());
         }
     }
 
@@ -116,9 +119,13 @@ public final class ModNetwork {
             if (!player.mayBuild() || !level.isLoaded(msg.owner()) || !level.isLoaded(msg.other())) return;
             var mid = dev.travelboy.travelersrailways.curve.CurveSections.middle(level, msg.owner(), msg.other(), msg.section());
             if (mid == null || player.getEyePosition().distanceTo(mid) > player.getBlockReach() + 2) return;
-            if (msg.mend()) dev.travelboy.travelersrailways.curve.Curves.mendSection(level, msg.owner(), msg.other(), msg.section(), player,
-                net.minecraft.world.InteractionHand.MAIN_HAND);
-            else dev.travelboy.travelersrailways.curve.Curves.breakSection(level, msg.owner(), msg.other(), msg.section(), player);
+            var hand = net.minecraft.world.InteractionHand.MAIN_HAND;
+            switch (msg.action()) {
+                case CurveSection.MEND -> dev.travelboy.travelersrailways.curve.Curves.mendSection(level, msg.owner(), msg.other(), msg.section(), player, hand);
+                case CurveSection.CUT -> dev.travelboy.travelersrailways.curve.Curves.cutAt(level, msg.owner(), msg.other(), msg.section(), player, hand);
+                case CurveSection.BREAK_PIECE -> dev.travelboy.travelersrailways.curve.Curves.breakPiece(level, msg.owner(), msg.other(), player);
+                default -> dev.travelboy.travelersrailways.curve.Curves.breakSection(level, msg.owner(), msg.other(), msg.section(), player);
+            }
         });
         ctx.get().setPacketHandled(true);
     }
