@@ -17,6 +17,10 @@ import net.neoforged.neoforge.network.PacketDistributor;
 public final class CurveClicks {
     private CurveClicks() {}
 
+    /** Game time of the last section broken: holding the button breaks one section at a time, like blocks. */
+    private static long lastBreak = -1000;
+    private static final int BREAK_DELAY = 6;
+
     public static void onInteractionKey(InputEvent.InteractionKeyMappingTriggered event) {
         Minecraft mc = Minecraft.getInstance();
         var player = mc.player;
@@ -32,6 +36,14 @@ public final class CurveClicks {
         if (event.isAttack()) {
             CurveSections.Hit hit = CurveSections.pick(mc.level, eye, look, reach, false);
             if (hit == null) return;
+            long now = mc.level.getGameTime();
+            if (now >= lastBreak && now - lastBreak < BREAK_DELAY) {
+                // still held from the last section: don't start mining the block under the track either
+                event.setSwingHand(false);
+                event.setCanceled(true);
+                return;
+            }
+            lastBreak = now;
             PacketDistributor.sendToServer(new ModNetwork.CurveSection(hit.owner(), hit.other(), hit.section(), false));
             event.setSwingHand(true);
             event.setCanceled(true);
