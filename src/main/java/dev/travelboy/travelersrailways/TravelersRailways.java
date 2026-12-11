@@ -78,6 +78,11 @@ public class TravelersRailways {
         });
         NeoForge.EVENT_BUS.addListener(dev.travelboy.travelersrailways.curve.CurveRiding::onEntityTick);
         NeoForge.EVENT_BUS.addListener(dev.travelboy.travelersrailways.stock.RailProtection::onBreak);
+        // A passenger who logs out gets off first: otherwise the game takes their car away with them,
+        // out of the middle of the train, until they come back.
+        NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerLoggedOutEvent e) -> {
+            if (e.getEntity().getRootVehicle() instanceof dev.travelboy.travelersrailways.stock.TrainCar) e.getEntity().stopRiding();
+        });
         NeoForge.EVENT_BUS.addListener(dev.travelboy.travelersrailways.curve.CurvePlacement::onRightClickBlock);
         NeoForge.EVENT_BUS.addListener(dev.travelboy.travelersrailways.curve.CurvePlacement::onRightClickItem);
         NeoForge.EVENT_BUS.addListener(dev.travelboy.travelersrailways.curve.CurvePlacement::onLeftClickBlock);
