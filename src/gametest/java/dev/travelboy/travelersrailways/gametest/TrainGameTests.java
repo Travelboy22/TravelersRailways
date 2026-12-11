@@ -275,6 +275,39 @@ public class TrainGameTests {
         });
     }
 
+    /** A train that stops on a curve piece and turns round drives back off it (it used to stand there for good). */
+    @GameTest(template = "empty24", timeoutTicks = 600)
+    public static void trainTurnsRoundOnCurve(GameTestHelper h) {
+        floor(h);
+        lineZ(h, 2, 0, 2);
+        BlockPos a = new BlockPos(2, 1, 2), b = new BlockPos(10, 1, 10);
+        h.assertTrue(Curves.create(h.getLevel(), h.absolutePos(a), EndDir.S, h.absolutePos(b), EndDir.W, dev.travelboy.travelersrailways.api.RailTypes.RAIL) != null, "curve not built");
+        lineX(h, 11, 21, 10);
+        List<TrainCar> loco = stock(h, StockKind.STEAM_LOCOMOTIVE, 2, 1, Direction.SOUTH);
+        fuel(loco.get(1));
+        TrainState.apply(loco.get(0), schedule("Nowhere", 1));
+        Train t = train(loco.get(0));
+        boolean[] turned = {false};
+        h.onEachTick(() -> {
+            if (turned[0]) return;
+            TrainCar front = t.resolve(h.getLevel()).get(0);
+            // both cars out on the curve: stop and turn round there
+            if (rz(h, front) > 7 && rx(h, front) > 6) {
+                t.setSpeed(0);
+                h.assertTrue(t.turnRound(), "a standing train should turn round");
+                turned[0] = true;
+            }
+        });
+        h.runAfterDelay(550, () -> {
+            h.assertTrue(turned[0], "the train never reached the middle of the curve");
+            for (TrainCar c : t.resolve(h.getLevel())) {
+                h.assertTrue(rz(h, c) < 4 && Math.abs(rx(h, c) - 2.5) < 0.2, "after turning round the train should drive back off the curve, a car is at "
+                    + rx(h, c) + ", " + rz(h, c));
+            }
+            h.succeed();
+        });
+    }
+
     /** Frames with blocks on them become a train; taking it apart puts every block (and the chest's items) back. */
     @GameTest(template = "empty24", timeoutTicks = 100)
     public static void buildAndTakeApartTrain(GameTestHelper h) {

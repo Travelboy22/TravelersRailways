@@ -55,6 +55,7 @@ public class TravelersRailways {
             NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.client.event.ClientTickEvent.Post e) ->
                 dev.travelboy.travelersrailways.client.LittleLogisticsCurveVisuals.onClientTick());
             NeoForge.EVENT_BUS.addListener(dev.travelboy.travelersrailways.client.CurvePreview::onRenderLevel);
+            NeoForge.EVENT_BUS.addListener(dev.travelboy.travelersrailways.client.CurveClicks::onInteractionKey);
             NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.entity.player.ItemTooltipEvent e) -> {
                 dev.travelboy.travelersrailways.api.RailType type = dev.travelboy.travelersrailways.api.RailTypes.byItem(e.getItemStack());
                 if (type != null) e.getToolTip().addAll(Math.min(1, e.getToolTip().size()), dev.travelboy.travelersrailways.rail.RailTypeInfo.tooltip(type));
@@ -74,6 +75,7 @@ public class TravelersRailways {
             }
         });
         NeoForge.EVENT_BUS.addListener(dev.travelboy.travelersrailways.curve.CurveRiding::onEntityTick);
+        NeoForge.EVENT_BUS.addListener(dev.travelboy.travelersrailways.stock.RailProtection::onBreak);
         NeoForge.EVENT_BUS.addListener(dev.travelboy.travelersrailways.curve.CurvePlacement::onRightClickBlock);
         NeoForge.EVENT_BUS.addListener(dev.travelboy.travelersrailways.curve.CurvePlacement::onRightClickItem);
         NeoForge.EVENT_BUS.addListener(dev.travelboy.travelersrailways.curve.CurvePlacement::onLeftClickBlock);

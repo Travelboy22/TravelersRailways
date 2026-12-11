@@ -19,8 +19,8 @@ import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 
 /**
- * Client-to-server packets: renaming a station, saving a schedule from its editor, and placing or cancelling
- * a curve. The server checks each packet (distance, held item) before it changes anything.
+ * Client-to-server packets: renaming a station, saving a schedule from its editor, placing or cancelling
+ * a curve, and breaking or mending one section of a curve piece. The server checks each packet (distance, held item) before it changes anything.
  */
 public final class ModNetwork {
     private ModNetwork() {}
@@ -58,11 +58,22 @@ public final class ModNetwork {
         @Override public Type<CancelCurve> type() { return TYPE; }
     }
 
+    /** Left-click on a curve piece (break that section) or right-click on a gap with a rail (mend it). */
+    public record CurveSection(BlockPos owner, BlockPos other, int section, boolean mend) implements CustomPacketPayload {
+        public static final Type<CurveSection> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath(TravelersRailways.MODID, "curve_section"));
+        public static final StreamCodec<ByteBuf, CurveSection> CODEC = StreamCodec.composite(
+            BlockPos.STREAM_CODEC, CurveSection::owner, BlockPos.STREAM_CODEC, CurveSection::other,
+            ByteBufCodecs.VAR_INT, CurveSection::section, ByteBufCodecs.BOOL, CurveSection::mend, CurveSection::new);
+
+        @Override public Type<CurveSection> type() { return TYPE; }
+    }
+
     public static void register(RegisterPayloadHandlersEvent event) {
         var reg = event.registrar("1");
         reg.playToServer(RenameStation.TYPE, RenameStation.CODEC, ModNetwork::handleRename);
         reg.playToServer(SaveSchedule.TYPE, SaveSchedule.CODEC, ModNetwork::handleSave);
         reg.playToServer(PlaceCurve.TYPE, PlaceCurve.CODEC, ModNetwork::handlePlaceCurve);
+        reg.playToServer(CurveSection.TYPE, CurveSection.CODEC, ModNetwork::handleCurveSection);
         reg.playToServer(CancelCurve.TYPE, CancelCurve.CODEC, (msg, ctx) -> ctx.enqueueWork(() ->
             dev.travelboy.travelersrailways.curve.CurvePlacement.cancel(ctx.player(), ctx.player().getMainHandItem())));
     }
@@ -95,6 +106,18 @@ public final class ModNetwork {
             if (start == null || dir == null || !player.level().isLoaded(msg.pos())) return;
             dev.travelboy.travelersrailways.curve.CurvePlacement.finish(player.level(), player, stack, start,
                 new dev.travelboy.travelersrailways.curve.CurvePlacement.End(msg.pos(), dir));
+        });
+    }
+
+    private static void handleCurveSection(CurveSection msg, IPayloadContext ctx) {
+        ctx.enqueueWork(() -> {
+            if (!(ctx.player() instanceof net.minecraft.server.level.ServerPlayer player)) return;
+            var level = player.serverLevel();
+            if (!player.mayBuild() || !level.isLoaded(msg.owner()) || !level.isLoaded(msg.other())) return;
+            var mid = dev.travelboy.travelersrailways.curve.CurveSections.middle(level, msg.owner(), msg.other(), msg.section());
+            if (mid == null || player.getEyePosition().distanceTo(mid) > player.blockInteractionRange() + 2) return;
+            if (msg.mend()) dev.travelboy.travelersrailways.curve.Curves.mendSection(level, msg.owner(), msg.other(), msg.section(), player, InteractionHand.MAIN_HAND);
+            else dev.travelboy.travelersrailways.curve.Curves.breakSection(level, msg.owner(), msg.other(), msg.section(), player);
         });
     }
 }

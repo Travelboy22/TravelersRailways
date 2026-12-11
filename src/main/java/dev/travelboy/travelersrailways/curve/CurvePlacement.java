@@ -159,8 +159,17 @@ public final class CurvePlacement {
         if (target.pos().equals(start.pos())) return new Plan(start, target, null, Component.translatable("travelersrailways.curve.same_block"), 0);
         CurveGeometry g = CurveGeometry.of(start.pos(), start.dir(), target.pos(), target.dir());
         var type = heldType(player);
-        Component problem = Curves.check(level, start.pos(), start.dir(), target.pos(), target.dir(), type);
-        int cost = Curves.cost(g, type);
+        var straight = Curves.straightRun(level, start.pos(), start.dir(), target.pos(), target.dir(), type);
+        Component problem;
+        int cost;
+        if (straight != null) {
+            // a straight, level run on solid ground: plain rail blocks, one per block
+            problem = straight.isEmpty() ? Component.translatable("travelersrailways.curve.same_block") : null;
+            cost = straight.size();
+        } else {
+            problem = Curves.check(level, start.pos(), start.dir(), target.pos(), target.dir(), type);
+            cost = Curves.cost(g, type);
+        }
         if (problem == null && !player.getAbilities().instabuild) {
             Item item = type.item();
             int have = player.getInventory().clearOrCountMatchingItems(st -> st.is(item), 0, player.inventoryMenu.getCraftSlots());
@@ -257,6 +266,17 @@ public final class CurvePlacement {
         var type = heldType(player);
         Item item = type.item();
         select(stack, null);
+        var straight = Curves.straightRun(level, start.pos(), start.dir(), plan.target().pos(), plan.target().dir(), type);
+        if (straight != null) {
+            // plain rails: each one can be broken, replaced or turned into a station on its own
+            Curves.layStraight(level, straight, start.dir(), type);
+            if (!player.getAbilities().instabuild) {
+                player.getInventory().clearOrCountMatchingItems(st -> st.is(item), plan.cost(), player.inventoryMenu.getCraftSlots());
+            }
+            level.playSound(null, plan.target().pos(), SoundEvents.METAL_PLACE, SoundSource.BLOCKS, 1f, 1f);
+            player.displayClientMessage(Component.translatable("travelersrailways.curve.built_straight", plan.cost()), true);
+            return true;
+        }
         CurveGeometry g = Curves.create(level, start.pos(), start.dir(), plan.target().pos(), plan.target().dir(), type);
         if (g == null) {
             player.displayClientMessage(Component.translatable("travelersrailways.curve.failed"), true);

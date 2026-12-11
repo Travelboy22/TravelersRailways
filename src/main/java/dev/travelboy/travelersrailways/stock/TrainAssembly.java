@@ -208,8 +208,47 @@ public final class TrainAssembly {
 
     /** Asks a built train to stop with its cars in the middle of their rails, then turns it back into blocks. */
     public static void requestDisassembly(ServerLevel level, Train train, Player player) {
+        if (level.getGameTime() <= train.packOfferUntil) {
+            // the second sneak-use after taking apart failed: pack the train up into items instead
+            List<TrainCar> cars = train.resolve(level);
+            if (cars != null) packUp(level, train, cars, player);
+            return;
+        }
         train.disassembler = player.getUUID();
         player.displayClientMessage(Component.translatable("travelersrailways.train.taking_apart"), true);
+    }
+
+    /**
+     * Turns a built train into items where it stands: every block on it, the contents of its chests and other
+     * storage, and its Train Frames. Used when it can't be put back as blocks (off the rails, on a curve, not on
+     * plain rail, or blocked), so a train is never stuck.
+     */
+    public static boolean packUp(ServerLevel level, Train train, List<TrainCar> cars, @Nullable Player player) {
+        for (TrainCar c : cars) if (c.part() != CarPart.FRAME) return fail(player, "travelersrailways.train.only_built");
+        for (TrainCar c : cars) c.ejectPassengers();
+        for (TrainCar c : cars) {
+            CarWorkstations.flush(c);
+            for (int slot = 0; slot < TrainCar.SLOTS; slot++) {
+                BlockState s = c.block(slot);
+                if (s.isAir()) continue;
+                var item = s.getBlock().asItem();
+                if (item != net.minecraft.world.item.Items.AIR) c.spawnAtLocation(new ItemStack(item));
+            }
+            net.minecraft.world.Containers.dropContents(level, c.blockPosition(), c);
+            c.clearContent();
+            c.spawnAtLocation(new ItemStack(StockRegistry.TRAIN_FRAME.get()));
+        }
+        train.packOfferUntil = 0;
+        TrainRegistry.get(level).dissolve(train, cars);
+        if (player != null) player.displayClientMessage(Component.translatable("travelersrailways.train.packed"), true);
+        level.playSound(null, cars.get(0).blockPosition(), SoundEvents.ITEM_PICKUP, SoundSource.PLAYERS, 1f, 0.8f);
+        return true;
+    }
+
+    /** Taking apart failed for a reason packing up gets round: say why, and offer to pack it up instead. */
+    private static boolean offerPack(ServerLevel level, Train train, @Nullable Player player, Component reason) {
+        train.packOfferUntil = level.getGameTime() + 100;
+        return fail(player, Component.translatable("travelersrailways.train.pack_offer", reason));
     }
 
     public static boolean disassemble(ServerLevel level, Train train, List<TrainCar> cars, @Nullable Player player) {
@@ -218,17 +257,17 @@ public final class TrainAssembly {
         for (TrainCar c : cars) {
             if (c.part() != CarPart.FRAME) return fail(player, "travelersrailways.train.only_built");
             BlockPos rail = TrackScan.railPos(level, c);
-            if (rail == null) return fail(player, "travelersrailways.train.not_on_rail");
+            if (rail == null) return offerPack(level, train, player, Component.translatable("travelersrailways.train.not_on_rail"));
             BlockState rs = level.getBlockState(rail);
-            if (!rs.is(Blocks.RAIL)) return fail(player, Component.translatable("travelersrailways.train.plain_rail", rail.getX(), rail.getY(), rail.getZ()));
+            if (!rs.is(Blocks.RAIL)) return offerPack(level, train, player, Component.translatable("travelersrailways.train.plain_rail", rail.getX(), rail.getY(), rail.getZ()));
             RailShape shape = rs.getValue(RailBlock.SHAPE);
             if (shape != RailShape.NORTH_SOUTH && shape != RailShape.EAST_WEST)
-                return fail(player, Component.translatable("travelersrailways.train.plain_rail", rail.getX(), rail.getY(), rail.getZ()));
+                return offerPack(level, train, player, Component.translatable("travelersrailways.train.plain_rail", rail.getX(), rail.getY(), rail.getZ()));
             if (Math.abs(c.getX() - (rail.getX() + 0.5)) > 0.3 || Math.abs(c.getZ() - (rail.getZ() + 0.5)) > 0.3)
-                return fail(player, "travelersrailways.train.not_aligned");
+                return offerPack(level, train, player, Component.translatable("travelersrailways.train.not_aligned"));
             float turn = Mth.wrapDegrees(c.yaw() - c.baseYaw());
             int quarters = Math.round(turn / 90f);
-            if (Math.abs(turn - quarters * 90f) > 8f) return fail(player, "travelersrailways.train.not_aligned");
+            if (Math.abs(turn - quarters * 90f) > 8f) return offerPack(level, train, player, Component.translatable("travelersrailways.train.not_aligned"));
             Rotation rot = switch (Math.floorMod(quarters, 4)) {
                 case 1 -> Rotation.CLOCKWISE_90;
                 case 2 -> Rotation.CLOCKWISE_180;
@@ -241,7 +280,7 @@ public final class TrainAssembly {
                 BlockPos at = slotPos(rail, slot, right);
                 BlockState there = level.getBlockState(at);
                 if (!there.isAir() && !there.canBeReplaced())
-                    return fail(player, Component.translatable("travelersrailways.train.blocked", at.getX(), at.getY(), at.getZ()));
+                    return offerPack(level, train, player, Component.translatable("travelersrailways.train.blocked", at.getX(), at.getY(), at.getZ()));
             }
             rails.add(rail);
             rotations.add(rot);

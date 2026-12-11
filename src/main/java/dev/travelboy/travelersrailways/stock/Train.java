@@ -56,6 +56,8 @@ public final class Train {
     Steer steer = Steer.STRAIGHT;
     int reverseTicks;
     @Nullable UUID disassembler;
+    /** Game time until which a second sneak-use packs the train up into items (after taking it apart failed). */
+    long packOfferUntil;
     long[] lastChunks = new long[0];
     boolean active;
     /** Set while the train is being taken apart, so removing its cars does not split it. */
@@ -128,6 +130,13 @@ public final class Train {
         heldTick = -10;
     }
 
+    /** Turns a standing train round, as pressing back does for a driver (tests and scripts). False while it moves. */
+    public boolean turnRound() {
+        if (speed > 1.0E-4) return false;
+        reverse();
+        return true;
+    }
+
     /** Sets the train's speed directly (tests and scripts). */
     public void setSpeed(double speed) {
         this.speed = Math.max(0, speed);
@@ -176,7 +185,15 @@ public final class Train {
             return;
         }
         TrainCar leader = list.get(leaderIndex());
+        // Only the leader rides curve pieces; the other cars follow its trail. After the train turns round on a curve
+        // the car now in front must take over the ride (and the old leader give its ride up), or the new leader would
+        // stand off the rails and the train could not move again.
+        for (TrainCar c : list) if (c != leader && CurveRiding.ride(c) != null) CurveRiding.drop(c);
         CurveRiding.Ride ride = CurveRiding.ride(leader);
+        if (ride == null && !trail.isEmpty() && trail.get(0).piece() != null) {
+            CurveRiding.attach(level, leader, trail.get(0).piece(), heading);
+            ride = CurveRiding.ride(leader);
+        }
         trail.push(leader.position(), ride == null ? null : ride.key());
         if (trail.size() >= 2) {
             Vec3 d = trail.get(0).pos().subtract(trail.get(1).pos());

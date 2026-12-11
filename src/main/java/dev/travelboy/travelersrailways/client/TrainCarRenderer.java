@@ -121,8 +121,6 @@ public class TrainCarRenderer extends EntityRenderer<TrainCar> {
             pose.popPose();
         }
 
-        pose.mulPose(Axis.YP.rotationDegrees(car.baseYaw()));
-        pose.translate(-0.5, 0, -0.5);
         CarPart part = car.part();
         double rolled = Mth.lerp(partialTicks, car.wheelDistO, car.wheelDist);
         double dist2 = entityRenderDispatcher.distanceToSqr(car);
@@ -131,9 +129,20 @@ public class TrainCarRenderer extends EntityRenderer<TrainCar> {
         boolean near = dist2 < nearD * nearD;
         // beyond FAR the wheels and rods are a few pixels: leave them out
         boolean far = dist2 > farD * farD;
-        if (!far) for (Wheel w : WHEELS.getOrDefault(part, List.of())) wheels(w, rolled, near, pose, buffers, light);
         if (part == CarPart.FRAME) {
+            // The underframe and wheels run along the track whichever way the car was built; only the blocks on top
+            // keep the layout they were built in (turned by baseYaw). Drawing the wheels after that turn put them
+            // sideways on cars built facing north or south.
+            pose.pushPose();
+            pose.translate(-0.5, 0, -0.5);
+            if (!far) for (Wheel w : WHEELS.getOrDefault(part, List.of())) wheels(w, rolled, near, pose, buffers, light);
             draw(CHASSIS, pose, buffers, light);
+            pose.popPose();
+        }
+        pose.mulPose(Axis.YP.rotationDegrees(car.baseYaw()));
+        pose.translate(-0.5, 0, -0.5);
+        if (part != CarPart.FRAME && !far) for (Wheel w : WHEELS.getOrDefault(part, List.of())) wheels(w, rolled, near, pose, buffers, light);
+        if (part == CarPart.FRAME) {
             pose.translate(0, 1 / 16f + TrainCar.FRAME_RAISE, 0);
             // the car's blocks keep the layout they were built in: side blocks lie along the side it had then
             net.minecraft.core.Direction side = car.side();

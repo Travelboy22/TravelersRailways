@@ -1,0 +1,77 @@
+package dev.travelboy.travelersrailways.curve;
+
+import dev.travelboy.travelersrailways.block.TrackAnchorBlockEntity;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.Vec3;
+import org.jetbrains.annotations.Nullable;
+
+/**
+ * Finds the section of a curve piece the player is looking at. Curve pieces have no blocks in their middle, so
+ * clicks on them are worked out here: the client picks the section under the crosshair (left-click breaks it,
+ * right-click with a rail mends a gap) and sends it to the server, which checks the player can reach it.
+ */
+public final class CurveSections {
+    private CurveSections() {}
+
+    /** A section: the piece's owner end, its other end, the section number, where the ray met it and how far away. */
+    public record Hit(BlockPos owner, BlockPos other, int section, Vec3 point, double distance) {}
+
+    /** Half the width of the track, for picking. */
+    private static final double HALF_WIDTH = 0.55;
+    private static final double SAMPLE = 0.125;
+
+    /**
+     * The nearest section along the ray from {@code eye} in direction {@code look} (unit vector), no further than
+     * {@code reach}. {@code gaps} picks broken-out sections (to mend) instead of sections still there (to break).
+     */
+    @Nullable
+    public static Hit pick(Level level, Vec3 eye, Vec3 look, double reach, boolean gaps) {
+        Hit best = null;
+        if (Math.abs(look.y) < 1.0E-4) return null; // looking dead level: never meets the flat track
+        for (TrackAnchorBlockEntity be : TrackAnchorBlockEntity.loaded(level)) {
+            if (be.isRemoved() || be.getLevel() != level) continue;
+            BlockPos owner = be.getBlockPos();
+            if (owner.distToCenterSqr(eye) > (reach + 40) * (reach + 40)) continue;
+            for (Connection c : be.owned()) {
+                if (!gaps && c.gaps().size() >= Curves.segments(c, owner)) continue;
+                if (gaps && c.intact()) continue;
+                Hit h = pickPiece(owner, c, eye, look, reach, gaps);
+                if (h != null && (best == null || h.distance() < best.distance())) best = h;
+            }
+        }
+        return best;
+    }
+
+    @Nullable
+    private static Hit pickPiece(BlockPos owner, Connection c, Vec3 eye, Vec3 look, double reach, boolean gaps) {
+        CurveGeometry g = c.geometry(owner);
+        double[] range = Curves.drawnRange(owner, c);
+        int n = Curves.segments(c, owner);
+        double sectionLength = (range[1] - range[0]) / n;
+        Hit best = null;
+        for (double s = range[0] + SAMPLE / 2; s < range[1]; s += SAMPLE) {
+            Vec3 p = g.pointAt(s);
+            // where the ray crosses the (locally flat) track at this point's height
+            double t = (p.y - eye.y) / look.y;
+            if (t < 0 || t > reach) continue;
+            Vec3 at = eye.add(look.scale(t));
+            double dx = at.x - p.x, dz = at.z - p.z;
+            if (dx * dx + dz * dz > HALF_WIDTH * HALF_WIDTH) continue;
+            int section = Math.min(n - 1, (int) Math.floor((s - range[0]) / sectionLength));
+            if (c.hasGap(section) != gaps) continue;
+            if (best == null || t < best.distance()) best = new Hit(owner, c.other(), section, at, t);
+        }
+        return best;
+    }
+
+    /** The middle of a section, for checking that a player can reach it. */
+    @Nullable
+    public static Vec3 middle(Level level, BlockPos owner, BlockPos other, int section) {
+        if (!(level.getBlockEntity(owner) instanceof TrackAnchorBlockEntity be)) return null;
+        Connection c = be.connectionTo(other);
+        if (c == null || !c.ownedBy(owner) || section < 0 || section >= Curves.segments(c, owner)) return null;
+        double[] r = Curves.sectionRange(owner, c, section);
+        return c.geometry(owner).pointAt((r[0] + r[1]) / 2);
+    }
+}
