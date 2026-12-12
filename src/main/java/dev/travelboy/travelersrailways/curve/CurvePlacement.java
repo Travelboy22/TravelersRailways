@@ -118,6 +118,7 @@ public final class CurvePlacement {
     public static End targetFrom(Level level, BlockHitResult hit, Player player, End start) {
         // the exact end of a cut-short piece has no rail block to aim at: aiming close to it is enough
         End loose = Curves.looseEndNear(level, hit.getLocation(), 1.5, start.pos());
+        if (loose == null) loose = Curves.joinTarget(level, start, hit.getLocation(), heldType(player));
         if (loose != null) return loose;
         BlockPos pos = hit.getBlockPos();
         BlockState s = level.getBlockState(pos);
@@ -279,6 +280,7 @@ public final class CurvePlacement {
             player.displayClientMessage(Component.translatable("travelersrailways.curve.built_straight", plan.cost()), true);
             return true;
         }
+        boolean joining = Curves.isCutEnd(level, start) && Curves.isCutEnd(level, plan.target());
         CurveGeometry g = Curves.create(level, start.pos(), start.dir(), plan.target().pos(), plan.target().dir(), type);
         if (g == null) {
             player.displayClientMessage(Component.translatable("travelersrailways.curve.failed"), true);
@@ -290,8 +292,8 @@ public final class CurvePlacement {
         dev.travelboy.travelersrailways.book.RailwayTrigger.fire(player, "curve_built");
         if (Math.abs(g.p0.y - g.p3.y) > 0.5) dev.travelboy.travelersrailways.book.RailwayTrigger.fire(player, "slope_built");
         level.playSound(null, plan.target().pos(), SoundEvents.METAL_PLACE, SoundSource.BLOCKS, 1f, 1f);
-        player.displayClientMessage(Component.translatable("travelersrailways.curve.built",
-            String.format(java.util.Locale.ROOT, "%.1f", g.length), plan.cost()), true);
+        player.displayClientMessage(joining ? Component.translatable("travelersrailways.curve.joined", plan.cost())
+            : Component.translatable("travelersrailways.curve.built", String.format(java.util.Locale.ROOT, "%.1f", g.length), plan.cost()), true);
         return true;
     }
 

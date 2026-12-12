@@ -482,6 +482,33 @@ public final class Curves {
     }
 
     /**
+     * Laying a piece from {@code start}: the cut-short loose end it could join up with, if aiming at {@code at} is
+     * anywhere along that joining piece (the gap between them, say). Null if there is none.
+     */
+    @Nullable
+    public static CurvePlacement.End joinTarget(Level level, CurvePlacement.End start, Vec3 at, RailType type) {
+        CurvePlacement.End best = null;
+        double bestD = JOIN_REACH;
+        for (TrackAnchorBlockEntity be : CurveSections.anchorsNear(level, at, JOIN_LONGEST + 2)) {
+            EndDir d = looseFreeEnd(be);
+            BlockPos pos = be.getBlockPos();
+            if (d == null || pos.equals(start.pos()) || Vec3.atCenterOf(pos).distanceTo(at) > JOIN_LONGEST) continue;
+            CurveGeometry g = geometry(level, start.pos(), start.dir(), pos, d);
+            if (g.length > JOIN_LONGEST * 2 || check(level, start.pos(), start.dir(), pos, d, type) != null) continue;
+            for (double s = 0; s <= g.length; s += 0.25) {
+                double dist = g.pointAt(s).distanceTo(at);
+                if (dist < bestD) { bestD = dist; best = new CurvePlacement.End(pos, d); }
+            }
+        }
+        return best;
+    }
+
+    /** True if {@code end} is the exact end of a cut-short piece (no rail block of its own). */
+    public static boolean isCutEnd(net.minecraft.world.level.BlockGetter level, CurvePlacement.End end) {
+        return port(level, end.pos(), end.dir()).free();
+    }
+
+    /**
      * Two cut-short ends, close to {@code at}, that a piece of {@code type} can join again (right-click the gap
      * between them holding rails): the pair whose joining piece passes nearest the click. Null if there is none.
      */

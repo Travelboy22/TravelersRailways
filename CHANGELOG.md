@@ -1,4 +1,19 @@
-# Traveler's Railways 1.6.7 (Minecraft 1.21.1 NeoForge and 1.20.1 Forge)
+# Traveler's Railways 1.6.8 (Minecraft 1.21.1 NeoForge and 1.20.1 Forge)
+
+## New in 1.6.8
+
+Curve clicks that do what you aim at, and messages that fit on the screen. Worlds from 1.6.7 load as they are.
+
+- **Fixed**: holding rails, a click on the ground right beside or under a curve (or a curve's cut end, which has
+  no block to see) counted as putting a rail on that ground block: it outlined the ground block and said "A
+  curve runs through there". It now counts as a click on the curve, and the curve is outlined.
+- **Changed**: sneak-right-clicking anywhere on a half of a split curve carries on from (or joins up) its cut
+  end. A plain right-click on a curve with rails says to sneak instead of "A curve runs through there".
+- **Changed**: joining the two halves of a split curve is clear to see. Aim at the gap between them holding
+  rails (or, having started from one end, aim anywhere near the other) and the joining piece shows in green with
+  "Right-click to join the two ends". Cut ends are marked where they really are, not as a whole block, and a
+  curve that would point the wrong way isn't drawn as a tangle of lines.
+- **Changed**: every message shown above the hotbar is short enough to fit on the screen.
 
 ## New in 1.6.7
 
