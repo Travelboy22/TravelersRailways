@@ -170,6 +170,98 @@ public class TrackPartsGameTests {
         h.succeed();
     }
 
+    /**
+     * A rail put down in a gap in a curve joins the curve: the gap's blocks are free again, the track is rebuilt to run
+     * into the new rail, and no rails are made or lost.
+     */
+    @GameTest(template = "empty24", timeoutTicks = 60)
+    public static void curveRailIntoGap(GameTestHelper h) {
+        floor(h);
+        var level = h.getLevel();
+        BlockPos ra = new BlockPos(2, 1, 2), rb = new BlockPos(10, 1, 10);
+        h.setBlock(ra, Blocks.RAIL.defaultBlockState().setValue(RailBlock.SHAPE, RailShape.NORTH_SOUTH));
+        h.assertTrue(Curves.create(level, h.absolutePos(ra), EndDir.S, h.absolutePos(rb), EndDir.W, RailTypes.RAIL) != null, "curve not built");
+        BlockPos pa = h.absolutePos(ra), pb = h.absolutePos(rb);
+        BlockPos owner = pa.asLong() < pb.asLong() ? pa : pb, other = owner == pa ? pb : pa;
+        TrackAnchorBlockEntity ea = (TrackAnchorBlockEntity) level.getBlockEntity(pa);
+        TrackAnchorBlockEntity eb = (TrackAnchorBlockEntity) level.getBlockEntity(pb);
+        Connection whole = ((TrackAnchorBlockEntity) level.getBlockEntity(owner)).connectionTo(other);
+        int n = Curves.segments(whole, owner);
+        var player = h.makeMockPlayer();
+        // break out two sections in the middle: the blocks between them are free
+        int gap = n / 2;
+        h.assertTrue(Curves.breakSection(level, owner, other, gap, player), "breaking a section failed");
+        h.assertTrue(Curves.breakSection(level, owner, other, gap - 1, player), "breaking a second section failed");
+        double[] r = Curves.sectionRange(owner, whole, gap);
+        var mid = whole.geometry(owner).pointAt(r[0]);
+        BlockPos railAt = BlockPos.containing(mid.x, mid.y + 0.05, mid.z);
+        h.assertTrue(!dev.travelboy.travelersrailways.curve.TrackClearance.trackThrough(level, railAt), "a broken-out stretch should leave its blocks free");
+        Curves.GapAt at = Curves.gapAt(level, railAt);
+        h.assertTrue(at != null, "the block should be found on the gap");
+
+        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.RAIL, 10));
+        h.assertTrue(Curves.railIntoGap(level, at, railAt, player, InteractionHand.MAIN_HAND), "the rail should join the curve");
+        h.assertTrue(level.getBlockEntity(railAt) instanceof TrackAnchorBlockEntity, "the new rail should be an end of the curve");
+        TrackAnchorBlockEntity er = (TrackAnchorBlockEntity) level.getBlockEntity(railAt);
+        boolean bridged = er.connections().size() == 2;
+        // the pieces that now leave the two old ends
+        Connection first = ea.connections().isEmpty() ? null : ea.connections().get(0);
+        Connection second = eb.connections().isEmpty() ? null : eb.connections().get(0);
+        h.assertTrue(first != null && second != null, "both old ends should still have track");
+        h.assertTrue(first.other().equals(railAt) || second.other().equals(railAt), "one side should run into the new rail");
+        if (bridged) h.assertTrue(first.other().equals(railAt) && second.other().equals(railAt), "joined up: both sides run into the rail");
+        int ends = bridged ? 0 : 1;
+        int kept = Curves.railsLeft(first, pa) + Curves.railsLeft(second, pb) + ends + 1 + player.getMainHandItem().getCount() + count(h, Items.RAIL);
+        h.assertTrue(kept == n + 10, "rails should be neither made nor lost: " + kept + " vs " + (n + 10));
+        h.succeed();
+    }
+
+    /** A rail put in any one broken-out section of a curve, tight or wide, joins the curve. */
+    @GameTest(template = "empty24", timeoutTicks = 100)
+    public static void curveRailIntoEveryGap(GameTestHelper h) {
+        everyGap(h, false);
+    }
+
+    /** Sneak-clicking any one broken-out section of a curve, tight or wide, splits it there: never "no room". */
+    @GameTest(template = "empty24", timeoutTicks = 100)
+    public static void curveSplitAtEveryGap(GameTestHelper h) {
+        everyGap(h, true);
+    }
+
+    private static void everyGap(GameTestHelper h, boolean split) {
+        floor(h);
+        var level = h.getLevel();
+        List<String> failed = new java.util.ArrayList<>();
+        int tried = 0;
+        for (int far : new int[] {10, 16}) {
+            BlockPos ra = new BlockPos(2, 1, 2), rb = new BlockPos(far, 1, far);
+            BlockPos pa = h.absolutePos(ra), pb = h.absolutePos(rb);
+            BlockPos owner = pa.asLong() < pb.asLong() ? pa : pb, other = owner == pa ? pb : pa;
+            for (int i = 0; ; i++) {
+                for (int x = 0; x < 23; x++) for (int z = 0; z < 23; z++) h.setBlock(new BlockPos(x, 1, z), Blocks.AIR.defaultBlockState());
+                h.setBlock(ra, Blocks.RAIL.defaultBlockState().setValue(RailBlock.SHAPE, RailShape.NORTH_SOUTH));
+                h.assertTrue(Curves.create(level, pa, EndDir.S, pb, EndDir.W, RailTypes.RAIL) != null, "curve not built");
+                Connection whole = ((TrackAnchorBlockEntity) level.getBlockEntity(owner)).connectionTo(other);
+                int n = Curves.segments(whole, owner);
+                if (i >= n) break;
+                var player = h.makeMockPlayer();
+                h.assertTrue(Curves.breakSection(level, owner, other, i, player), "breaking a section failed");
+                double[] r = Curves.sectionRange(owner, whole, i);
+                var mid = whole.geometry(owner).pointAt((r[0] + r[1]) / 2);
+                BlockPos railAt = BlockPos.containing(mid.x, mid.y + 0.05, mid.z);
+                if (railAt.equals(pa) || railAt.equals(pb)) continue;
+                tried++;
+                Curves.GapAt at = Curves.gapAt(level, railAt);
+                player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.RAIL, 10));
+                boolean ok = split ? Curves.splitAt(level, owner, other, i, player, InteractionHand.MAIN_HAND, i < n / 2)
+                    : at != null && Curves.railIntoGap(level, at, railAt, player, InteractionHand.MAIN_HAND);
+                if (!ok) failed.add(far + "/" + i + "of" + n);
+            }
+        }
+        h.assertTrue(failed.isEmpty(), (split ? "split failed at " : "rail didn't join at ") + failed + " (of " + tried + ")");
+        h.succeed();
+    }
+
     /** Rails under a train can't be broken; a train left off the rails is packed up into items, nothing lost. */
     @GameTest(template = "empty24", timeoutTicks = 100)
     public static void strandedTrainPacksUp(GameTestHelper h) {

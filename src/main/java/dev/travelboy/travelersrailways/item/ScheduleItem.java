@@ -65,7 +65,7 @@ public class ScheduleItem extends Item {
             }
             if (!s.loop()) tooltip.add(Component.translatable("travelersrailways.schedule.no_loop").withStyle(ChatFormatting.DARK_GRAY));
         }
-        tooltip.add(Component.translatable("item.travelersrailways.schedule.hint").withStyle(ChatFormatting.DARK_GRAY, ChatFormatting.ITALIC));
+        Details.add(tooltip, Component.translatable("item.travelersrailways.schedule.hint").withStyle(ChatFormatting.GRAY));
     }
 
     /** Applying to / copying from carts. Runs before the cart's own interaction (riding, opening GUIs). */

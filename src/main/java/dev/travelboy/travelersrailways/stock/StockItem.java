@@ -133,8 +133,8 @@ public class StockItem extends Item {
 
     @Override
     public void appendHoverText(ItemStack stack, @org.jetbrains.annotations.Nullable net.minecraft.world.level.Level ctx, List<Component> tooltip, TooltipFlag flag) {
-        tooltip.add(Component.translatable("item.travelersrailways." + kind.id + ".tooltip").withStyle(ChatFormatting.GRAY));
         StockStyle.tooltip(StockStyle.get(stack), kind, tooltip);
+        dev.travelboy.travelersrailways.item.Details.add(tooltip, Component.translatable("item.travelersrailways." + kind.id + ".tooltip").withStyle(ChatFormatting.GRAY));
     }
 
     @Override

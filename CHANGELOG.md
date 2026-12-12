@@ -1,4 +1,21 @@
-# Traveler's Railways 1.6.4 (Minecraft 1.21.1 NeoForge and 1.20.1 Forge)
+# Traveler's Railways 1.6.5 (Minecraft 1.21.1 NeoForge and 1.20.1 Forge)
+
+## New in 1.6.5
+
+Shorter tooltips, and gaps in curves you can build into. Worlds from 1.6.4 load as they are.
+
+- **Changed**: item tooltips show just the name and "Hold Shift for details". Hold Shift for the full
+  description: what a rail can do on curves, what a signal or sign is for, how to use a locomotive, coupler or
+  Train Frame. A coach's panels and cushions and a schedule's stops still show without Shift.
+- **Changed**: a rail put down in a gap in a curve joins the curve. The track is rebuilt to run into the new
+  rail (from both sides, if they can reach it), and you carry on from it with plain rails or a new curve.
+  Before, the gap still counted as part of the curve and the rail was refused ("A curve runs through there").
+- **Changed**: broken-out sections leave their blocks free, so blocks can go in a gap.
+- **Changed**: sneak-right-clicking a gap to build on from it works anywhere on a curve now. New track ends
+  are looked for inside the gap first, so no more of the curve is lost, and a short stub near a curve's end
+  with no room for an end is taken up and its rails given back. No more "break out another section".
+- **Fixed**: holding rails, right-clicking beside a curve to start a new curve from a rail end, or to finish
+  one, could also show "A curve runs through there".
 
 ## New in 1.6.4
 

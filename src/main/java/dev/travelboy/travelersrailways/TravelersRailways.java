@@ -80,6 +80,7 @@ public class TravelersRailways {
             modBus.addListener(dev.travelboy.travelersrailways.client.ClientSetup::registerItemColors);
             modBus.addListener(dev.travelboy.travelersrailways.client.ClientSetup::registerBlockColors);
             modBus.addListener((net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent e) -> e.enqueueWork(dev.travelboy.travelersrailways.client.ClientSetup::registerItemProperties));
+            dev.travelboy.travelersrailways.item.Details.shiftDown = net.minecraft.client.gui.screens.Screen::hasShiftDown;
             MinecraftForge.EVENT_BUS.addListener(dev.travelboy.travelersrailways.client.CurvePreview::onClientTick);
             MinecraftForge.EVENT_BUS.addListener((net.minecraftforge.event.TickEvent.ClientTickEvent e) -> {
                 if (e.phase == net.minecraftforge.event.TickEvent.Phase.END) dev.travelboy.travelersrailways.client.LittleLogisticsCurveVisuals.onClientTick();
@@ -91,7 +92,10 @@ public class TravelersRailways {
             MinecraftForge.EVENT_BUS.addListener(dev.travelboy.travelersrailways.client.CurveClicks::onRenderLevel);
             MinecraftForge.EVENT_BUS.addListener((net.minecraftforge.event.entity.player.ItemTooltipEvent e) -> {
                 dev.travelboy.travelersrailways.api.RailType type = dev.travelboy.travelersrailways.api.RailTypes.byItem(e.getItemStack());
-                if (type != null) e.getToolTip().addAll(Math.min(1, e.getToolTip().size()), dev.travelboy.travelersrailways.rail.RailTypeInfo.tooltip(type));
+                if (type == null) return;
+                java.util.List<net.minecraft.network.chat.Component> lines = new java.util.ArrayList<>();
+                dev.travelboy.travelersrailways.item.Details.add(lines, dev.travelboy.travelersrailways.rail.RailTypeInfo.tooltip(type));
+                e.getToolTip().addAll(Math.min(1, e.getToolTip().size()), lines);
             });
         }
         MinecraftForge.EVENT_BUS.addListener((ServerStoppedEvent e) -> {
