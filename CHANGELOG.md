@@ -1,4 +1,13 @@
-# Traveler's Railways 1.6.12 (Minecraft 1.21.1 NeoForge and 1.20.1 Forge)
+# Traveler's Railways 1.6.13 (Minecraft 1.21.1 NeoForge and 1.20.1 Forge)
+
+## New in 1.6.13
+
+- **Fixed**: a minecart going backwards along a curve (pushed back the way it came, say) dropped off the track at
+  each joint between two pieces, such as the joints left by splitting a curve and joining it up again. Going
+  forwards it rode on; now it does both ways.
+- **Fixed**: at a dead end with no rail block to roll on to (the cut end of a split curve, or a diagonal joint
+  with nothing after it), a minecart was pushed off the track onto the ground. It now stops on the end of the
+  track, and can be pushed back.
 
 ## New in 1.6.12
 
