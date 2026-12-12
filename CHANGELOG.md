@@ -1,4 +1,12 @@
-# Traveler's Railways 1.6.14 (Minecraft 1.21.1 NeoForge and 1.20.1 Forge)
+# Traveler's Railways 1.6.15 (Minecraft 1.21.1 NeoForge and 1.20.1 Forge)
+
+## New in 1.6.15
+
+- **Fixed**: aiming at the last rail block of a curve outlined the curve section next to it instead, and a click
+  went to that section. Aiming at a rail block now means that rail block.
+- **Fixed**: a curve ending diagonally couldn't be carried on from: its end has no rail block to right-click. Holding
+  rails, right-click the last bit of track before a diagonal end (or a cut end) to carry on from it, as from the end
+  of a plain rail. Sneak-right-clicking anywhere on that curve does the same.
 
 ## New in 1.6.14
 
