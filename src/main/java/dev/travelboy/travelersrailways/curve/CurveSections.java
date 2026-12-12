@@ -54,7 +54,7 @@ public final class CurveSections {
     }
 
     /** Curve end blocks in the loaded chunks within {@code radius} blocks (a piece is drawn and owned by one of its ends). */
-    private static java.util.List<TrackAnchorBlockEntity> anchorsNear(Level level, Vec3 at, double radius) {
+    static java.util.List<TrackAnchorBlockEntity> anchorsNear(Level level, Vec3 at, double radius) {
         java.util.List<TrackAnchorBlockEntity> out = new java.util.ArrayList<>();
         int r = (int) Math.ceil(radius / 16);
         int cx = net.minecraft.core.SectionPos.blockToSectionCoord(at.x), cz = net.minecraft.core.SectionPos.blockToSectionCoord(at.z);

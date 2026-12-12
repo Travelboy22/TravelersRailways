@@ -250,52 +250,42 @@ public final class Curves {
         return true;
     }
 
-    /** How close (blocks) the halves of a cut piece must keep to the old track to be allowed {@link #CUT_RADIUS} of the minimum radius. */
-    private static final double CUT_CLOSE = 0.35;
-    private static final double CUT_RADIUS = 0.8;
+    /** How close (blocks) a split-off part must keep to the old track to be allowed {@link #SPLIT_RADIUS} of the minimum radius. */
+    private static final double SPLIT_CLOSE = 0.35;
+    private static final double SPLIT_RADIUS = 0.8;
 
-    /** Where a new end block would go to cut a piece at a gap, and the way the track runs through it (from the owner end on). */
-    public record Cut(BlockPos at, EndDir through) {}
+    /** A new end block for one side of a split piece, and the way its free side points (into the gap). */
+    public record SplitEnd(BlockPos at, EndDir free) {}
 
     /**
-     * Finds where to put an end block that cuts a piece in two at broken-out section {@code section}: a free block
-     * at or next to the gap, with one of the 8 directions close to the way the track runs there, such that both new
-     * pieces can be built and follow the old one as closely as possible. Null if there is no such place.
+     * Finds where the part of a piece from {@code fixed} (leaving it {@code fixedDir}, geometry {@code g} measured from
+     * there) can end, at or a little before distance {@code edge}: a free block on the old track, facing one of the 8
+     * directions close to the way the track runs there, such that the shortened part can be built and follows the
+     * old track as closely as possible. Null if there is no such place.
      */
     @Nullable
-    public static Cut findCut(Level level, BlockPos owner, Connection c, int section) {
-        CurveGeometry g = c.geometry(owner);
-        double[] r = sectionRange(owner, c, section);
-        RailType type = c.type();
-        java.util.List<Vec3> old = new java.util.ArrayList<>();
-        for (double s = 0; s <= g.length; s += 0.25) old.add(g.pointAt(s));
-        Cut best = null;
+    private static SplitEnd findEnd(Level level, BlockPos fixed, EndDir fixedDir, CurveGeometry g, double edge, RailType type,
+                                    BlockPos farEnd, @Nullable BlockPos avoid, java.util.List<Vec3> old) {
+        SplitEnd best = null;
         double bestScore = Double.MAX_VALUE;
         java.util.Set<BlockPos> tried = new java.util.HashSet<>();
-        double mid = (r[0] + r[1]) / 2;
-        for (double s = r[0] - 1; s <= r[1] + 1 + 1.0E-6; s += 0.25) {
-            if (s <= 0.5 || s >= g.length - 0.5) continue;
+        for (double s = edge + 0.5; s >= edge - 2.5; s -= 0.25) {
+            if (s < 1.0 || s > g.length - 0.5) continue;
             Vec3 p = g.pointAt(s);
             BlockPos at = BlockPos.containing(p.x, p.y + 0.05, p.z);
-            if (at.equals(owner) || at.equals(c.other()) || !tried.add(at)) continue;
-            if (!level.getBlockState(at).canBeReplaced() && plainType(level.getBlockState(at)) == null) continue;
+            if (at.equals(fixed) || at.equals(farEnd) || at.equals(avoid) || !tried.add(at)) continue;
             Vec3 t = g.tangentAt(s);
             EndDir near = EndDir.nearest(t.x, t.z);
             for (int k = -1; k <= 1; k++) {
-                EndDir d = EndDir.values()[(near.ordinal() + k + 8) % 8];
-                if (!canAnchor(level, at, d)) continue;
-                // how far the two new pieces stray from the old one
-                double stray = Math.max(stray(CurveGeometry.of(owner, c.mine(), at, d.opposite()), old),
-                    stray(CurveGeometry.of(at, d, c.other(), c.theirs()), old));
-                // Ends sit at block centres and leave in one of 8 directions, so the halves of a tight curve come
-                // out a little tighter than the whole. If they keep close to the old track, that is allowed.
-                double radiusFactor = stray <= CUT_CLOSE ? CUT_RADIUS : 1;
-                if (shapeProblem(level, owner, c.mine(), at, d.opposite(), type, radiusFactor) != null) continue;
-                if (shapeProblem(level, at, d, c.other(), c.theirs(), type, radiusFactor) != null) continue;
-                double score = stray + 0.1 * Math.abs(s - mid); // and a little for moving away from the gap
+                EndDir d = EndDir.values()[(near.ordinal() + k + 8) % 8]; // the way on, into the gap
+                if (!canAnchor(level, at, d.opposite())) continue;
+                double stray = stray(CurveGeometry.of(fixed, fixedDir, at, d.opposite()), old);
+                double radiusFactor = stray <= SPLIT_CLOSE ? SPLIT_RADIUS : 1;
+                if (shapeProblem(level, fixed, fixedDir, at, d.opposite(), type, radiusFactor) != null) continue;
+                double score = stray + 0.1 * Math.abs(s - edge);
                 if (score < bestScore) {
                     bestScore = score;
-                    best = new Cut(at.immutable(), d);
+                    best = new SplitEnd(at.immutable(), d);
                 }
             }
         }
@@ -314,21 +304,22 @@ public final class Curves {
     }
 
     /**
-     * Cuts a piece in two at a broken-out section (sneak and right-click the gap with that kind of rail): an end
-     * block goes in the gap, and the two halves become pieces of their own that meet there. Either can then be
-     * broken away and a new piece laid from the end block in another direction. The rail count is kept: a rail more
-     * is taken from the player's hand if the halves need it (any still missing are left as gaps beside the new end),
-     * and any left over drop.
+     * Splits a piece in two at a broken-out section (sneak and right-click the end of the track at the gap, holding
+     * rails): each side gets an end block of its own beside the gap, so the track has two loose ends there, the way a
+     * line of plain rails ends. The end on the side the player clicked ({@code ownerSide}: the owner's side) is then
+     * chosen as the start of a new piece, as if the player had right-clicked the end of a plain rail.
+     * Rails are neither made nor lost: a new end block on an empty spot costs a rail (from the hand, if it holds this
+     * kind of rail; any still missing are left as gaps beside the new ends), and rails left over drop.
      */
-    public static boolean cutAt(ServerLevel level, BlockPos owner, BlockPos other, int section, net.minecraft.world.entity.player.Player player,
-                                net.minecraft.world.InteractionHand hand) {
+    public static boolean splitAt(ServerLevel level, BlockPos owner, BlockPos other, int section, net.minecraft.world.entity.player.Player player,
+                                  net.minecraft.world.InteractionHand hand, boolean ownerSide) {
         if (!(level.getBlockEntity(owner) instanceof TrackAnchorBlockEntity a)) return false;
         if (!(level.getBlockEntity(other) instanceof TrackAnchorBlockEntity b)) return false;
         Connection c = a.connectionTo(other);
         if (c == null || !c.ownedBy(owner) || !c.hasGap(section)) return false;
         ItemStack held = player.getItemInHand(hand);
-        if (!held.is(c.type().item())) {
-            player.displayClientMessage(Component.translatable("travelersrailways.curve.cut_needs", c.type().item().getDescription()), true);
+        if (!CurvePlacement.isRailItem(held)) {
+            player.displayClientMessage(Component.translatable("travelersrailways.curve.split_needs"), true);
             return false;
         }
         CurveRiding.PieceKey key = CurveRiding.PieceKey.of(owner, other);
@@ -336,67 +327,101 @@ public final class Curves {
             player.displayClientMessage(Component.translatable("travelersrailways.curve.train_on_piece"), true);
             return false;
         }
-        Cut cut = findCut(level, owner, c, section);
-        if (cut == null) {
-            player.displayClientMessage(Component.translatable("travelersrailways.curve.cut_nowhere"), true);
+        RailType type = c.type();
+        CurveGeometry g = c.geometry(owner);
+        Connection rev = c.reversed(owner); // the piece seen from the other end
+        CurveGeometry gr = rev.geometry(other);
+        double[] r = sectionRange(owner, c, section), drawn = drawnRange(owner, c);
+        java.util.List<Vec3> old = new java.util.ArrayList<>();
+        for (double s = 0; s <= g.length; s += 0.25) old.add(g.pointAt(s));
+        // a side shorter than a block is simply taken up
+        boolean hasA = r[0] - drawn[0] >= 1.0, hasB = drawn[1] - r[1] >= 1.0;
+        SplitEnd ea = hasA ? findEnd(level, owner, c.mine(), g, r[0], type, other, null, old) : null;
+        SplitEnd eb = hasB ? findEnd(level, other, c.theirs(), gr, g.length - r[1], type, owner, ea == null ? null : ea.at(), old) : null;
+        if ((hasA && ea == null) || (hasB && eb == null)) {
+            player.displayClientMessage(Component.translatable("travelersrailways.curve.split_nowhere"), true);
             return false;
         }
-        RailType type = c.type();
-        CurveGeometry oldGeo = c.geometry(owner);
-        int before = railsLeft(c, owner);
-        boolean newBlock = !(level.getBlockState(cut.at()).getBlock() instanceof TrackAnchorBlock) && plainType(level.getBlockState(cut.at())) == null;
-        Connection first = new Connection(cut.at(), c.mine(), cut.through().opposite(), type);
-        Connection second = new Connection(other, cut.through(), c.theirs(), type);
-        // the other broken-out sections stay broken: each goes to whichever new section lies nearest
-        java.util.List<Integer> gaps1 = new java.util.ArrayList<>(), gaps2 = new java.util.ArrayList<>();
+        Connection first = hasA ? new Connection(ea.at(), c.mine(), ea.free().opposite(), type) : null;   // seen from owner
+        Connection second = hasB ? new Connection(eb.at(), c.theirs(), eb.free().opposite(), type) : null; // seen from other
+        // the other broken-out sections stay broken, on whichever side they were
+        java.util.List<Integer> gapsA = new java.util.ArrayList<>(), gapsB = new java.util.ArrayList<>();
         for (int gap : c.gaps()) {
             if (gap == section) continue;
-            double[] r = sectionRange(owner, c, gap);
-            Vec3 p = oldGeo.pointAt((r[0] + r[1]) / 2);
-            int[] i1 = nearestSection(owner, first, p), i2 = nearestSection(cut.at(), second, p);
-            if (i1[1] <= i2[1]) gaps1.add(i1[0]);
-            else gaps2.add(i2[0]);
+            double[] gr2 = sectionRange(owner, c, gap);
+            double m = (gr2[0] + gr2[1]) / 2;
+            Vec3 p = g.pointAt(m);
+            if (m < r[0] && first != null) gapsA.add(nearestSection(owner, first, p)[0]);
+            else if (m > r[1] && second != null) gapsB.add(nearestSection(other, second, p)[0]);
         }
-        int n1 = segments(first, owner), n2 = segments(second, cut.at());
-        gaps1 = new java.util.ArrayList<>(gaps1.stream().distinct().toList());
-        gaps2 = new java.util.ArrayList<>(gaps2.stream().distinct().toList());
-        int after = n1 - gaps1.size() + n2 - gaps2.size() + (newBlock ? 1 : 0);
+        gapsA = new java.util.ArrayList<>(gapsA.stream().distinct().toList());
+        gapsB = new java.util.ArrayList<>(gapsB.stream().distinct().toList());
+        int nA = first == null ? 0 : segments(first, owner), nB = second == null ? 0 : segments(second, other);
+        boolean newA = first != null && isEmptySpot(level, ea.at()), newB = second != null && isEmptySpot(level, eb.at());
+        int before = railsLeft(c, owner);
+        int after = (nA - gapsA.size()) + (nB - gapsB.size()) + (newA ? 1 : 0) + (newB ? 1 : 0);
         int extra = after - before;
         boolean free = player.getAbilities().instabuild;
         if (extra > 0 && !free) {
-            int take = Math.min(extra, held.getCount());
+            int take = held.is(type.item()) ? Math.min(extra, held.getCount()) : 0;
             held.shrink(take);
-            // still short: leave the sections beside the new end out
             int missing = extra - take;
-            // sections are numbered from each piece's owner end, which may or may not be the new end
-            boolean firstFromCut = owner(owner, first).equals(cut.at()), secondFromCut = owner(cut.at(), second).equals(cut.at());
-            for (int i = 0; missing > 0 && i < Math.max(n1, n2); i++) {
-                int s1 = firstFromCut ? i : n1 - 1 - i, s2 = secondFromCut ? i : n2 - 1 - i;
-                if (i < n1 && !gaps1.contains(s1) && gaps1.size() < n1 - 1) { gaps1.add(s1); missing--; }
-                if (missing > 0 && i < n2 && !gaps2.contains(s2) && gaps2.size() < n2 - 1) { gaps2.add(s2); missing--; }
-            }
+            // still short: leave the sections beside the new ends out (sections count from each piece's owner end)
+            if (first != null) missing = gapsNearEnd(gapsA, nA, !owner(owner, first).equals(owner), missing);
+            if (second != null) missing = gapsNearEnd(gapsB, nB, !owner(other, second).equals(other), missing);
         } else if (extra < 0 && !free) {
-            Block.popResource(level, cut.at(), new ItemStack(type.item(), -extra));
+            Block.popResource(level, BlockPos.containing(g.pointAt((r[0] + r[1]) / 2)), new ItemStack(type.item(), -extra));
         }
         CurveRiding.pieceRemoved(key);
         a.removeTo(other);
         b.removeTo(owner);
-        TrackAnchorBlockEntity mid = makeAnchor(level, cut.at(), cut.through(), type);
-        if (mid == null) { // put the old piece back
+        TrackAnchorBlockEntity ma = first == null ? null : makeAnchor(level, ea.at(), ea.free(), type);
+        TrackAnchorBlockEntity mb = second == null ? null : makeAnchor(level, eb.at(), eb.free(), type);
+        if ((first != null && ma == null) || (second != null && mb == null)) { // put the old piece back
+            if (ma != null) tidyLoneEnd(level, ea.at());
+            if (mb != null) tidyLoneEnd(level, eb.at());
             a.add(c);
-            b.add(c.reversed(owner));
+            b.add(rev);
             return false;
         }
-        first = first.withGaps(gaps1);
-        second = second.withGaps(gaps2);
-        a.add(first);
-        mid.add(first.reversed(owner));
-        mid.add(second);
-        b.add(second.reversed(cut.at()));
-        level.playSound(null, cut.at(), net.minecraft.sounds.SoundEvents.METAL_PLACE, net.minecraft.sounds.SoundSource.BLOCKS, 1f, 1f);
-        player.displayClientMessage(Component.translatable("travelersrailways.curve.cut_done"), true);
+        if (first != null) {
+            first = first.withGaps(gapsA);
+            a.add(first);
+            ma.add(first.reversed(owner));
+        } else if (a.connections().isEmpty()) tidyLoneEnd(level, owner);
+        if (second != null) {
+            second = second.withGaps(gapsB);
+            b.add(second);
+            mb.add(second.reversed(other));
+        } else if (b.connections().isEmpty()) tidyLoneEnd(level, other);
         dev.travelboy.travelersrailways.rail.RailNetwork.get(level).invalidate();
+        Vec3 mid = g.pointAt((r[0] + r[1]) / 2);
+        level.playSound(null, mid.x, mid.y, mid.z, net.minecraft.sounds.SoundEvents.METAL_PLACE, net.minecraft.sounds.SoundSource.BLOCKS, 1f, 1f);
+        // start a new piece from the clicked side's end, as from the end of a plain rail
+        CurvePlacement.End start = null;
+        if (ownerSide) start = first != null ? new CurvePlacement.End(ea.at(), ea.free()) : CurvePlacement.startFrom(level, owner, player);
+        else start = second != null ? new CurvePlacement.End(eb.at(), eb.free()) : CurvePlacement.startFrom(level, other, player);
+        if (start != null && CurvePlacement.isRailItem(held)) {
+            CurvePlacement.select(held, start, level.getGameTime());
+            player.displayClientMessage(Component.translatable("travelersrailways.curve.split_started"), true);
+        } else {
+            player.displayClientMessage(Component.translatable("travelersrailways.curve.split_done"), true);
+        }
         return true;
+    }
+
+    private static boolean isEmptySpot(Level level, BlockPos pos) {
+        BlockState s = level.getBlockState(pos);
+        return !(s.getBlock() instanceof TrackAnchorBlock) && plainType(s) == null;
+    }
+
+    /** Adds up to {@code missing} gaps to a piece of {@code n} sections, starting beside its new end; returns how many are still missing. */
+    private static int gapsNearEnd(java.util.List<Integer> gaps, int n, boolean newEndIsOwner, int missing) {
+        for (int i = 0; missing > 0 && i < n && gaps.size() < n - 1; i++) {
+            int s = newEndIsOwner ? i : n - 1 - i;
+            if (!gaps.contains(s)) { gaps.add(s); missing--; }
+        }
+        return missing;
     }
 
     /** The section of {@code c} (seen from {@code self}) whose middle is nearest {@code p}, and the squared distance. */

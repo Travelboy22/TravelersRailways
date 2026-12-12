@@ -111,9 +111,22 @@ public class TrackPartsGameTests {
         h.succeed();
     }
 
-    /** Cutting a curve at a gap puts an end block there; breaking one half away leaves an end a new curve can start from. */
+    /**
+     * Splitting a curve at a gap gives each side an end block of its own, starts a new piece from the clicked side,
+     * and neither makes nor loses rails. Blocks can't be placed where a curve runs.
+     */
     @GameTest(template = "empty24", timeoutTicks = 60)
-    public static void curveCutAtGap(GameTestHelper h) {
+    public static void curveSplitAtGap(GameTestHelper h) {
+        splitAtGap(h, true);
+    }
+
+    /** The same, clicking the far side of the gap: the new piece starts from the far side's end. */
+    @GameTest(template = "empty24", timeoutTicks = 60)
+    public static void curveSplitAtGapFarSide(GameTestHelper h) {
+        splitAtGap(h, false);
+    }
+
+    private static void splitAtGap(GameTestHelper h, boolean ownerSide) {
         floor(h);
         var level = h.getLevel();
         BlockPos ra = new BlockPos(2, 1, 2), rb = new BlockPos(10, 1, 10);
@@ -122,30 +135,38 @@ public class TrackPartsGameTests {
         BlockPos pa = h.absolutePos(ra), pb = h.absolutePos(rb);
         BlockPos owner = pa.asLong() < pb.asLong() ? pa : pb, other = owner == pa ? pb : pa;
         TrackAnchorBlockEntity ea = (TrackAnchorBlockEntity) level.getBlockEntity(pa);
-        int n = Curves.segments(ea.connectionTo(pb), pa);
+        TrackAnchorBlockEntity eb = (TrackAnchorBlockEntity) level.getBlockEntity(pb);
+        Connection whole = ea.connectionTo(pb);
+        int n = Curves.segments(whole, pa);
+        // the blocks the curve runs through are kept clear; one well away from it is not
+        var mid = whole.geometry(pa).pointAt(whole.geometry(pa).length / 2);
+        BlockPos onTrack = BlockPos.containing(mid.x, mid.y + 0.05, mid.z);
+        h.assertTrue(dev.travelboy.travelersrailways.curve.TrackClearance.trackThrough(level, onTrack), "the middle of the curve should be kept clear");
+        h.assertTrue(!dev.travelboy.travelersrailways.curve.TrackClearance.trackThrough(level, h.absolutePos(new BlockPos(20, 1, 2))), "a block away from the curve is free");
+
         var player = h.makeMockPlayer();
         int gap = n / 2;
         h.assertTrue(Curves.breakSection(level, owner, other, gap, player), "breaking a section failed");
         player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.RAIL, 10));
-        h.assertTrue(Curves.cutAt(level, owner, other, gap, player, InteractionHand.MAIN_HAND), "cutting failed");
+        h.assertTrue(Curves.splitAt(level, owner, other, gap, player, InteractionHand.MAIN_HAND, ownerSide), "splitting failed");
 
         Connection first = ea.anyConnection(EndDir.S);
         h.assertTrue(first != null && !first.other().equals(pb), "the first end should now lead to a new end block");
         BlockPos pc = first.other();
-        h.assertTrue(level.getBlockEntity(pc) instanceof TrackAnchorBlockEntity, "there should be an end block at the cut");
-        TrackAnchorBlockEntity ec = (TrackAnchorBlockEntity) level.getBlockEntity(pc);
-        h.assertTrue(ec.connections().size() == 2, "the new end should join both halves");
-        Connection second = ec.connectionTo(pb);
-        h.assertTrue(second != null && ((TrackAnchorBlockEntity) level.getBlockEntity(pb)).connectionTo(pc) != null, "the second half should run on to the far end");
-        int kept = Curves.railsLeft(first, pa) + Curves.railsLeft(second, pc) + 1 + player.getMainHandItem().getCount() + count(h, Items.RAIL);
-        h.assertTrue(kept == n - 1 + 1 + 10, "rails should be neither made nor lost by cutting: " + kept + " vs " + (n + 10));
-        h.assertTrue(Curves.follow(level, pa, EndDir.S) != null, "a cut with nothing missing still carries trains");
+        Connection second = eb.connections().isEmpty() ? null : eb.connections().get(0);
+        h.assertTrue(second != null && !second.other().equals(pa), "the far end should lead to a new end block too");
+        BlockPos pd = second.other();
+        h.assertTrue(!pc.equals(pd), "each side needs an end of its own");
+        TrackAnchorBlockEntity ec = (TrackAnchorBlockEntity) level.getBlockEntity(pc), ed = (TrackAnchorBlockEntity) level.getBlockEntity(pd);
+        h.assertTrue(ec != null && ec.connections().size() == 1 && ed != null && ed.connections().size() == 1, "both new ends should be loose ends");
+        int kept = Curves.railsLeft(first, pa) + Curves.railsLeft(second, pb) + 2 + player.getMainHandItem().getCount() + count(h, Items.RAIL);
+        h.assertTrue(kept == n + 10, "rails should be neither made nor lost by splitting: " + kept + " vs " + (n + 10));
 
-        // break the far half away in one go: the cut end then has a free side to lay a new curve from
-        BlockPos o2 = pc.asLong() < pb.asLong() ? pc : pb;
-        h.assertTrue(Curves.breakPiece(level, o2, o2 == pc ? pb : pc, player), "breaking the whole half failed");
-        h.assertTrue(ec.connections().size() == 1, "the cut end should keep only the first half");
-        h.assertTrue(dev.travelboy.travelersrailways.curve.CurvePlacement.startFrom(level, pc, player) != null, "a new curve should start from the cut end");
+        var start = dev.travelboy.travelersrailways.curve.CurvePlacement.selection(player.getMainHandItem());
+        // the clicked side: pa's side if that is the owner's
+        BlockPos clicked = (owner.equals(pa) == ownerSide) ? pc : pd, unclicked = clicked == pc ? pd : pc;
+        h.assertTrue(start != null && start.pos().equals(clicked), "a new piece should be started from the clicked side's end");
+        h.assertTrue(dev.travelboy.travelersrailways.curve.CurvePlacement.startFrom(level, unclicked, player) != null, "the other side's end can start a piece too");
         h.succeed();
     }
 

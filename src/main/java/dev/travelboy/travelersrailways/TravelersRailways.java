@@ -57,6 +57,8 @@ public class TravelersRailways {
             }
         });
         MinecraftForge.EVENT_BUS.addListener(ScheduleItem::onEntityInteract);
+        MinecraftForge.EVENT_BUS.addListener(dev.travelboy.travelersrailways.curve.TrackClearance::onRightClickBlock);
+        MinecraftForge.EVENT_BUS.addListener(dev.travelboy.travelersrailways.curve.TrackClearance::onPlace);
         MinecraftForge.EVENT_BUS.addListener((net.minecraftforge.event.AddReloadListenerEvent e) ->
             e.addListener(new dev.travelboy.travelersrailways.stock.LocomotiveFuels()));
         MinecraftForge.EVENT_BUS.addListener(dev.travelboy.travelersrailways.stock.RailProtection::onBreak);
@@ -84,6 +86,7 @@ public class TravelersRailways {
             });
             MinecraftForge.EVENT_BUS.addListener(dev.travelboy.travelersrailways.client.CurvePreview::onRenderLevel);
             MinecraftForge.EVENT_BUS.addListener(dev.travelboy.travelersrailways.client.CurveClicks::onInteractionKey);
+            MinecraftForge.EVENT_BUS.addListener(dev.travelboy.travelersrailways.client.CurveClicks::onClientTick);
             MinecraftForge.EVENT_BUS.addListener(dev.travelboy.travelersrailways.client.CurveClicks::onHighlight);
             MinecraftForge.EVENT_BUS.addListener(dev.travelboy.travelersrailways.client.CurveClicks::onRenderLevel);
             MinecraftForge.EVENT_BUS.addListener((net.minecraftforge.event.entity.player.ItemTooltipEvent e) -> {
