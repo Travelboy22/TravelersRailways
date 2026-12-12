@@ -278,19 +278,20 @@ public final class CurveRiding {
             }
         }
         EndDir out = ride.piece.theirs().opposite();
-        finish(cart, end, out, Math.min(overshoot, 0.45), Math.abs(ride.speed), level.getBlockState(end).getBlock() instanceof TrackAnchorBlock && out.cardinal() != null);
+        finish(cart, ride.piece.freeTheirs() ? ride.geometry.p3 : CurveGeometry.endPoint(end), out, Math.min(overshoot, 0.45), Math.abs(ride.speed),
+            !ride.piece.freeTheirs() && level.getBlockState(end).getBlock() instanceof TrackAnchorBlock && out.cardinal() != null);
     }
 
     private static void leaveStart(AbstractMinecart cart, Ride ride, double overshoot) {
         EndDir out = ride.dir.opposite();
-        finish(cart, ride.from, out, Math.min(overshoot, 0.45), Math.abs(ride.speed), out.cardinal() != null);
+        finish(cart, ride.piece.freeMine() ? ride.geometry.p0 : CurveGeometry.endPoint(ride.from), out, Math.min(overshoot, 0.45), Math.abs(ride.speed),
+            !ride.piece.freeMine() && out.cardinal() != null);
     }
 
     /** Back to vanilla rail movement on the end block, heading {@code out}. */
-    private static void finish(AbstractMinecart cart, BlockPos end, EndDir out, double offset, double speed, boolean onRail) {
+    private static void finish(AbstractMinecart cart, Vec3 c, EndDir out, double offset, double speed, boolean onRail) {
         RIDES.remove(cart.getUUID());
         cart.getPersistentData().remove(TAG);
-        Vec3 c = CurveGeometry.endPoint(end);
         Vec3 d = out.vec();
         cart.setPos(c.x + d.x * offset, c.y, c.z + d.z * offset);
         cart.setDeltaMovement(d.scale(speed));

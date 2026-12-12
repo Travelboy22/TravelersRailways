@@ -1,4 +1,20 @@
-# Traveler's Railways 1.6.5 (Minecraft 1.21.1 NeoForge and 1.20.1 Forge)
+# Traveler's Railways 1.6.6 (Minecraft 1.21.1 NeoForge and 1.20.1 Forge)
+
+## New in 1.6.6
+
+Building on from a curve now leaves the curve exactly as it is. Worlds from 1.6.5 load as they are.
+
+- **Changed**: to build on from a curve, break out a section, then hold rails, sneak and right-click the end of
+  the track at the gap. The curve keeps exactly the shape it had: each side simply stops where the gap starts.
+  New track starts from that exact spot and carries straight on, as from the end of a plain rail. Before, both
+  sides were rebuilt to end in the middle of a block, which bent them out of shape.
+- **New**: a curve end made this way has no rail block of its own. To carry on from it later, hold rails, sneak
+  and right-click the last bit of track before it.
+- **Fixed**: holding rails, sneak-right-clicking a curve anywhere but the one section beside the gap tried to put
+  a rail down under it ("A curve runs through there"). Now a click anywhere on a curve with a gap builds on from
+  the nearest gap, and on an unbroken curve it says how to build on from it.
+- **Removed**: putting a rail down in a gap no longer rebuilds the curve to run into it (added in 1.6.5; it bent
+  the curve too). The gap's blocks are still free, so the rail goes down as a plain rail.
 
 ## New in 1.6.5
 
