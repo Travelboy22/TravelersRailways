@@ -1,4 +1,14 @@
-# Traveler's Railways 1.6.10 (Minecraft 1.21.1 NeoForge and 1.20.1 Forge)
+# Traveler's Railways 1.6.11 (Minecraft 1.21.1 NeoForge and 1.20.1 Forge)
+
+## New in 1.6.11
+
+- **Fixed**: laying a curve to the end of existing track (a curve's loose end, or the open end of a straight line
+  of rails) and aiming a little off it built the curve to a new end block right beside it, which looked like a
+  stray rail. Aiming near an existing end now ends the curve on it.
+- **Fixed**: a curve could be laid to end where another curve's track already runs, putting a rail on top of it.
+  That's refused now ("Can't end at ...").
+- **Fixed**: a curve's sleepers didn't line up with the rail blocks at its ends. The rail texture on a curve is now
+  stretched a hair so it holds a whole number of sleepers, and meets the end blocks' own rails evenly at both ends.
 
 ## New in 1.6.10
 

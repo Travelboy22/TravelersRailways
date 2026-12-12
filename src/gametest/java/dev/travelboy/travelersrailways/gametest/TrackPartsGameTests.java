@@ -245,6 +245,34 @@ public class TrackPartsGameTests {
         h.succeed();
     }
 
+    /**
+     * Laying a curve towards an existing loose end, aiming a block off it, still ends on that end (no second end
+     * block beside it); and a new end can't be put where another curve's track runs.
+     */
+    @GameTest(template = "empty24", timeoutTicks = 60)
+    public static void curveSnapsToNearbyEnd(GameTestHelper h) {
+        floor(h);
+        var level = h.getLevel();
+        // an existing curve whose far end (10,1,10) is loose, facing east
+        BlockPos ra = new BlockPos(2, 1, 2), rb = new BlockPos(10, 1, 10);
+        h.setBlock(ra, Blocks.RAIL.defaultBlockState().setValue(RailBlock.SHAPE, RailShape.NORTH_SOUTH));
+        h.assertTrue(Curves.create(level, h.absolutePos(ra), EndDir.S, h.absolutePos(rb), EndDir.W, RailTypes.RAIL) != null, "curve not built");
+        // a straight rail further east to lay from, facing west towards that end
+        BlockPos rs = new BlockPos(18, 1, 10);
+        h.setBlock(rs, Blocks.RAIL.defaultBlockState().setValue(RailBlock.SHAPE, RailShape.EAST_WEST));
+        var start = new dev.travelboy.travelersrailways.curve.CurvePlacement.End(h.absolutePos(rs), EndDir.W);
+        // aim at the ground a block short of the loose end
+        var aim = net.minecraft.world.phys.Vec3.atCenterOf(h.absolutePos(new BlockPos(11, 1, 10))).add(0, -0.5, 0);
+        var near = Curves.endNear(level, aim, start, RailTypes.RAIL);
+        h.assertTrue(near != null && near.pos().equals(h.absolutePos(rb)), "aiming beside the loose end should pick it, got " + near);
+        // the middle of the curve can't take a new end block
+        Connection c = ((TrackAnchorBlockEntity) level.getBlockEntity(h.absolutePos(ra))).anyConnection(EndDir.S);
+        var mid = c.geometry(h.absolutePos(ra)).pointAt(c.geometry(h.absolutePos(ra)).length / 2);
+        BlockPos inCurve = BlockPos.containing(mid.x, mid.y + 0.05, mid.z);
+        h.assertTrue(!Curves.canAnchor(level, inCurve, EndDir.N), "a new end can't go where a curve runs");
+        h.succeed();
+    }
+
     /** Broken-out sections leave their blocks free: a block or rail can go in a gap. */
     @GameTest(template = "empty24", timeoutTicks = 60)
     public static void curveGapIsFree(GameTestHelper h) {

@@ -134,6 +134,9 @@ public final class CurvePlacement {
             EndDir d = shape == RailShape.NORTH_SOUTH ? (back.z < 0 ? EndDir.N : EndDir.S) : (back.x < 0 ? EndDir.W : EndDir.E);
             return new End(pos.immutable(), d);
         }
+        // aiming a little off an existing end of track: that end, not a new end block right beside it
+        End near = Curves.endNear(level, hit.getLocation(), start, heldType(player));
+        if (near != null) return near;
         BlockPos at = s.canBeReplaced() ? pos : pos.relative(hit.getDirection());
         Vec3 look = player.getLookAngle();
         EndDir facing = EndDir.nearest(look.x, look.z);
