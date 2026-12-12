@@ -451,6 +451,81 @@ public final class Curves {
         return true;
     }
 
+    // ------------------------------------------------------------------ joining cut ends again
+
+    /** How far (blocks) from a click two cut ends may be found, and how long the piece joining them may be. */
+    private static final double JOIN_REACH = 1.5, JOIN_LONGEST = 8;
+
+    /** Two cut-short ends that a new piece could join up: from {@code a} leaving in {@code da} to {@code b} leaving in {@code db}. */
+    public record Join(BlockPos a, EndDir da, BlockPos b, EndDir db) {}
+
+    /** A loose end that is the exact end of a cut-short piece (no rail block of its own), and the way a piece would leave it. */
+    @Nullable
+    private static EndDir looseFreeEnd(TrackAnchorBlockEntity be) {
+        if (be.isRemoved() || be.connections().size() != 1 || !be.free()) return null;
+        EndDir d = be.connections().get(0).mine().opposite();
+        return be.canAdd(d) ? d : null;
+    }
+
+    /** The cut-short loose end nearest {@code at} (within {@code reach}), other than {@code except}, or null. */
+    @Nullable
+    public static CurvePlacement.End looseEndNear(Level level, Vec3 at, double reach, @Nullable BlockPos except) {
+        CurvePlacement.End best = null;
+        double bestD = reach * reach;
+        for (TrackAnchorBlockEntity be : CurveSections.anchorsNear(level, at, reach + 2)) {
+            EndDir d = looseFreeEnd(be);
+            if (d == null || be.getBlockPos().equals(except)) continue;
+            double dist = port(level, be.getBlockPos(), d).point().distanceToSqr(at);
+            if (dist < bestD) { bestD = dist; best = new CurvePlacement.End(be.getBlockPos(), d); }
+        }
+        return best;
+    }
+
+    /**
+     * Two cut-short ends, close to {@code at}, that a piece of {@code type} can join again (right-click the gap
+     * between them holding rails): the pair whose joining piece passes nearest the click. Null if there is none.
+     */
+    @Nullable
+    public static Join joinNear(Level level, Vec3 at, RailType type) {
+        java.util.List<TrackAnchorBlockEntity> ends = new java.util.ArrayList<>();
+        for (TrackAnchorBlockEntity be : CurveSections.anchorsNear(level, at, JOIN_LONGEST + 2)) {
+            if (looseFreeEnd(be) != null && Vec3.atCenterOf(be.getBlockPos()).distanceTo(at) <= JOIN_LONGEST) ends.add(be);
+        }
+        Join best = null;
+        double bestD = JOIN_REACH;
+        for (int i = 0; i < ends.size(); i++) for (int j = i + 1; j < ends.size(); j++) {
+            BlockPos a = ends.get(i).getBlockPos(), b = ends.get(j).getBlockPos();
+            EndDir da = looseFreeEnd(ends.get(i)), db = looseFreeEnd(ends.get(j));
+            CurveGeometry g = geometry(level, a, da, b, db);
+            if (g.length > JOIN_LONGEST || check(level, a, da, b, db, type) != null) continue;
+            double near = Double.MAX_VALUE;
+            for (double s = 0; s <= g.length; s += 0.25) near = Math.min(near, g.pointAt(s).distanceTo(at));
+            if (near < bestD) { bestD = near; best = new Join(a, da, b, db); }
+        }
+        return best;
+    }
+
+    /** Joins two cut-short ends with a new piece, paid for with rails of {@code type} from the inventory. */
+    public static boolean join(ServerLevel level, Join j, net.minecraft.world.entity.player.Player player, RailType type) {
+        if (check(level, j.a(), j.da(), j.b(), j.db(), type) != null) return false;
+        int cost = cost(level, j.a(), j.da(), j.b(), j.db(), type);
+        net.minecraft.world.item.Item item = type.item();
+        boolean free = player.getAbilities().instabuild;
+        if (!free) {
+            int have = player.getInventory().clearOrCountMatchingItems(st -> st.is(item), 0, player.inventoryMenu.getCraftSlots());
+            if (have < cost) {
+                player.displayClientMessage(Component.translatable("travelersrailways.curve.not_enough", cost, item.getDescription()), true);
+                return false;
+            }
+        }
+        if (create(level, j.a(), j.da(), j.b(), j.db(), type) == null) return false;
+        if (!free) player.getInventory().clearOrCountMatchingItems(st -> st.is(item), cost, player.inventoryMenu.getCraftSlots());
+        Vec3 mid = Vec3.atCenterOf(j.a()).add(Vec3.atCenterOf(j.b())).scale(0.5);
+        level.playSound(null, mid.x, mid.y, mid.z, net.minecraft.sounds.SoundEvents.METAL_PLACE, net.minecraft.sounds.SoundSource.BLOCKS, 1f, 1f);
+        player.displayClientMessage(Component.translatable("travelersrailways.curve.joined", cost), true);
+        return true;
+    }
+
     /** An end with no block of its own (a cut-short piece's exact end): an invisible end block holding it. */
     private static TrackAnchorBlockEntity makeFreeEnd(Level level, BlockPos pos, RailType type) {
         boolean water = level.getFluidState(pos).is(net.minecraft.tags.FluidTags.WATER);
