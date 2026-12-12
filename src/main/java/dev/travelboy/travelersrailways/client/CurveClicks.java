@@ -208,6 +208,13 @@ public final class CurveClicks {
             return;
         }
         if (!event.isUseItem() || event.getHand() != net.minecraft.world.InteractionHand.MAIN_HAND) return;
+        if (!t.gap() && t.split() < 0 && t.startEnd() < 0 && dev.travelboy.travelersrailways.curve.CurveVehicles.isVehicleItem(mc.player.getMainHandItem())) {
+            // a cart or vehicle put down right here on the curve
+            send(hit, hit.section(), ModNetwork.CurveSection.PLACE_VEHICLE);
+            event.setSwingHand(true);
+            event.setCanceled(true);
+            return;
+        }
         if (t.split() < 0 && !t.gap() && t.startEnd() < 0 && !mc.player.isShiftKeyDown()
             && dev.travelboy.travelersrailways.api.RailTypes.byItem(mc.player.getMainHandItem()) != null) {
             // right-click on the track with rails: a rail can't go there; say how to build on from it instead

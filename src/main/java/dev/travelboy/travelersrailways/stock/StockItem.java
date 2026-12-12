@@ -62,6 +62,54 @@ public class StockItem extends Item {
         return InteractionResult.CONSUME;
     }
 
+    /**
+     * Places the vehicle on a curve piece (seen from {@code from}), its front car at distance {@code s} along it and
+     * the rest behind, facing {@code forward} along the piece (true: the way away from {@code from}). False, with a
+     * message, if it doesn't fit there.
+     */
+    public boolean placeOnCurve(ServerLevel level, BlockPos from, dev.travelboy.travelersrailways.curve.Connection c, double s, boolean forward,
+                                @Nullable Player player, ItemStack stack) {
+        var g = c.geometry(from);
+        int n = kind.parts.size();
+        double step = forward ? -1 : 1; // the cars behind the front one
+        List<Vec3> positions = new ArrayList<>();
+        for (int i = 0; i < n; i++) {
+            double si = s + step * i;
+            if (si < 0.5 || si > g.length - 0.5) {
+                if (player != null) player.displayClientMessage(Component.translatable("travelersrailways.train.place_room", n), true);
+                return false;
+            }
+            Vec3 p = g.pointAt(si);
+            if (!level.getEntitiesOfClass(AbstractMinecart.class, new AABB(p, p).inflate(0.6)).isEmpty()) {
+                if (player != null) player.displayClientMessage(Component.translatable("travelersrailways.train.place_room", n), true);
+                return false;
+            }
+            positions.add(p);
+        }
+        Vec3 t = g.tangentAt(s);
+        Vec3 fwd = new Vec3(t.x, 0, t.z).normalize().scale(forward ? 1 : -1);
+        List<TrainCar> cars = new ArrayList<>();
+        java.util.UUID vehicle = java.util.UUID.randomUUID();
+        int style = StockStyle.get(stack);
+        for (int i = 0; i < n; i++) {
+            Vec3 ti = g.tangentAt(s + step * i);
+            Vec3 dir = new Vec3(ti.x, 0, ti.z).normalize().scale(forward ? 1 : -1);
+            TrainCar car = TrainCar.create(level, kind.parts.get(i), positions.get(i));
+            car.vehicleId = vehicle;
+            car.setStyle(style);
+            car.setOrientation((float) Math.toDegrees(Math.atan2(dir.z, dir.x)), 0);
+            cars.add(car);
+        }
+        TrainRegistry.get(level).create(cars, TrainRegistry.offsetsAlong(positions), Trail.through(positions), fwd);
+        for (TrainCar car : cars) level.addFreshEntity(car);
+        var key = dev.travelboy.travelersrailways.curve.CurveRiding.PieceKey.of(from, c.other());
+        dev.travelboy.travelersrailways.curve.CurveRiding.attach(level, cars.get(0), key, fwd);
+        for (int i = 1; i < cars.size(); i++) dev.travelboy.travelersrailways.curve.CurveRiding.setFollowerPiece(cars.get(i), key);
+        if (player == null || !player.getAbilities().instabuild) stack.shrink(1);
+        if (player != null) dev.travelboy.travelersrailways.book.RailwayTrigger.fire(player, "stock_placed");
+        return true;
+    }
+
     /** Places the vehicle's cars on the given rails (front first) and couples it to a train it touches. */
     public static List<TrainCar> place(ServerLevel level, StockKind kind, List<BlockPos> spots, Direction forward) {
         return place(level, kind, spots, forward, 0);

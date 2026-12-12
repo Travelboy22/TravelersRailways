@@ -275,6 +275,40 @@ public class TrainGameTests {
         });
     }
 
+    /** A locomotive put down in the middle of a curve piece drives on round it and out along the rails after it. */
+    @GameTest(template = "empty24", timeoutTicks = 500)
+    public static void locomotivePlacedOnCurveRuns(GameTestHelper h) {
+        floor(h);
+        lineZ(h, 2, 0, 2);
+        BlockPos a = new BlockPos(2, 1, 2), b = new BlockPos(10, 1, 10);
+        h.assertTrue(Curves.create(h.getLevel(), h.absolutePos(a), EndDir.S, h.absolutePos(b), EndDir.W, dev.travelboy.travelersrailways.api.RailTypes.RAIL) != null, "curve not built");
+        lineX(h, 11, 21, 10);
+        BlockPos pa = h.absolutePos(a), pb = h.absolutePos(b);
+        BlockPos owner = pa.asLong() < pb.asLong() ? pa : pb, other = owner == pa ? pb : pa;
+        var c = ((dev.travelboy.travelersrailways.block.TrackAnchorBlockEntity) h.getLevel().getBlockEntity(owner)).connectionTo(other);
+        int n = Curves.segments(c, owner);
+        var player = h.makeMockPlayer();
+        // looking towards the far end (east): the locomotive faces that way
+        player.setYRot(-90);
+        player.setXRot(0);
+        player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new net.minecraft.world.item.ItemStack(StockKind.STEAM_LOCOMOTIVE.item()));
+        int section = owner.equals(pa) ? n / 2 : n - 1 - n / 2;
+        h.assertTrue(dev.travelboy.travelersrailways.curve.CurveVehicles.place(h.getLevel(), owner, other, section, player, net.minecraft.world.InteractionHand.MAIN_HAND), "placing failed");
+        List<TrainCar> loco = h.getLevel().getEntitiesOfClass(TrainCar.class, new net.minecraft.world.phys.AABB(h.absolutePos(BlockPos.ZERO)).expandTowards(23, 6, 23));
+        h.assertTrue(!loco.isEmpty(), "no locomotive");
+        var t = train(loco.get(0));
+        List<TrainCar> cars = t.resolve(h.getLevel());
+        for (TrainCar car : cars) if (car.part() != dev.travelboy.travelersrailways.stock.CarPart.LOCO_FRONT) fuel(car);
+        TrainState.apply(cars.get(0), schedule("Nowhere", 1));
+        h.runAfterDelay(400, () -> {
+            for (TrainCar car : cars) {
+                h.assertTrue(!car.isRemoved() && rx(h, car) > 14 && Math.abs(rz(h, car) - 10.5) < 0.2,
+                    "car should have come off the curve onto the rails after it, at " + rx(h, car) + ", " + rz(h, car));
+            }
+            h.succeed();
+        });
+    }
+
     /** Breaking the curve a train is on breaks the train: no cars left hanging where the track was, nothing lost. */
     @GameTest(template = "empty24", timeoutTicks = 300)
     public static void trainBreaksWithItsCurve(GameTestHelper h) {

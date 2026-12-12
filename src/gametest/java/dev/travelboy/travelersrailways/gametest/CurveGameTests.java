@@ -190,6 +190,42 @@ public class CurveGameTests {
         });
     }
 
+    /**
+     * A minecart, and a Traveler's Railways locomotive, can be put down anywhere along a curve piece (not only on its
+     * end blocks), and ride the curve from there; nothing is left behind where they were put down.
+     */
+    @GameTest(template = "empty24", timeoutTicks = 60)
+    public static void vehiclesPlaceOnCurve(GameTestHelper h) {
+        floor(h);
+        var level = h.getLevel();
+        BlockPos ra = new BlockPos(2, 1, 2), rb = new BlockPos(12, 1, 12);
+        h.assertTrue(Curves.create(level, h.absolutePos(ra), EndDir.S, h.absolutePos(rb), EndDir.W, dev.travelboy.travelersrailways.api.RailTypes.RAIL) != null, "curve not built");
+        BlockPos pa = h.absolutePos(ra), pb = h.absolutePos(rb);
+        BlockPos owner = pa.asLong() < pb.asLong() ? pa : pb, other = owner == pa ? pb : pa;
+        var c = ((TrackAnchorBlockEntity) level.getBlockEntity(owner)).connectionTo(other);
+        int n = Curves.segments(c, owner);
+        var player = h.makeMockPlayer();
+        // a plain minecart, a third of the way along
+        player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new net.minecraft.world.item.ItemStack(Items.MINECART));
+        h.assertTrue(dev.travelboy.travelersrailways.curve.CurveVehicles.place(level, owner, other, n / 3, player, net.minecraft.world.InteractionHand.MAIN_HAND),
+            "a minecart should go down on the curve");
+        var carts = level.getEntitiesOfClass(net.minecraft.world.entity.vehicle.Minecart.class, new net.minecraft.world.phys.AABB(h.absolutePos(BlockPos.ZERO)).expandTowards(23, 6, 23));
+        h.assertTrue(carts.size() == 1 && dev.travelboy.travelersrailways.curve.CurveRiding.ride(carts.get(0)) != null, "the minecart should be riding the curve");
+        h.assertTrue(player.getMainHandItem().isEmpty(), "the minecart should be used up");
+        for (int x = 0; x < 23; x++) for (int z = 0; z < 23; z++) {
+            BlockPos p = h.absolutePos(new BlockPos(x, 1, z));
+            if (!p.equals(pa) && !p.equals(pb)) h.assertTrue(!level.getBlockState(p).is(net.minecraft.tags.BlockTags.RAILS), "a rail was left at " + p);
+        }
+        // a locomotive, two thirds of the way along
+        player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new net.minecraft.world.item.ItemStack(dev.travelboy.travelersrailways.stock.StockKind.STEAM_LOCOMOTIVE.item()));
+        h.assertTrue(dev.travelboy.travelersrailways.curve.CurveVehicles.place(level, owner, other, 2 * n / 3, player, net.minecraft.world.InteractionHand.MAIN_HAND),
+            "a locomotive should go down on the curve");
+        var locos = level.getEntitiesOfClass(dev.travelboy.travelersrailways.stock.TrainCar.class, new net.minecraft.world.phys.AABB(h.absolutePos(BlockPos.ZERO)).expandTowards(23, 6, 23));
+        h.assertTrue(!locos.isEmpty() && locos.get(0).train() != null, "the locomotive's cars should be a train");
+        h.assertTrue(locos.stream().anyMatch(dev.travelboy.travelersrailways.curve.CurveRiding::riding), "the locomotive should be on the curve");
+        h.succeed();
+    }
+
     /** A plain minecart rolls round a (powered) 90-degree curve piece and carries on along the rails after it. */
     @GameTest(template = "empty24", timeoutTicks = 200)
     public static void cartRidesCurve(GameTestHelper h) {
