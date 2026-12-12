@@ -275,6 +275,39 @@ public class TrainGameTests {
         });
     }
 
+    /** Breaking the curve a train is on breaks the train: no cars left hanging where the track was, nothing lost. */
+    @GameTest(template = "empty24", timeoutTicks = 300)
+    public static void trainBreaksWithItsCurve(GameTestHelper h) {
+        floor(h);
+        lineZ(h, 2, 0, 2);
+        BlockPos a = new BlockPos(2, 1, 2), b = new BlockPos(10, 1, 10);
+        h.assertTrue(Curves.create(h.getLevel(), h.absolutePos(a), EndDir.S, h.absolutePos(b), EndDir.W, dev.travelboy.travelersrailways.api.RailTypes.RAIL) != null, "curve not built");
+        lineX(h, 11, 21, 10);
+        List<TrainCar> loco = stock(h, StockKind.STEAM_LOCOMOTIVE, 2, 1, Direction.SOUTH);
+        fuel(loco.get(1));
+        TrainState.apply(loco.get(0), schedule("Nowhere", 1));
+        List<TrainCar> cars = train(loco.get(0)).resolve(h.getLevel());
+        BlockPos pa = h.absolutePos(a), pb = h.absolutePos(b);
+        BlockPos owner = pa.asLong() < pb.asLong() ? pa : pb, other = owner == pa ? pb : pa;
+        var key = dev.travelboy.travelersrailways.curve.CurveRiding.PieceKey.of(pa, pb);
+        boolean[] broke = {false};
+        h.onEachTick(() -> {
+            if (broke[0] || dev.travelboy.travelersrailways.curve.CurveRiding.occupant(key, null, h.getLevel()) == null) return;
+            broke[0] = true;
+            var player = h.makeMockPlayer();
+            h.assertTrue(Curves.breakSection(h.getLevel(), owner, other, 3, player), "breaking the curve under a train should be allowed");
+        });
+        h.succeedWhen(() -> {
+            h.assertTrue(broke[0], "the train never got onto the curve");
+            for (TrainCar c : cars) h.assertTrue(c.isRemoved(), "a car is still there after its track broke");
+            var items = h.getLevel().getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, new net.minecraft.world.phys.AABB(h.absolutePos(BlockPos.ZERO)).expandTowards(23, 6, 23));
+            int locos = 0;
+            for (var it : items) if (it.getItem().is(StockKind.STEAM_LOCOMOTIVE.item())) locos += it.getItem().getCount();
+            h.assertTrue(locos == 1, "the locomotive should drop as one item, got " + locos);
+            h.assertTrue(h.getLevel().getEntitiesOfClass(TrainCar.class, new net.minecraft.world.phys.AABB(h.absolutePos(BlockPos.ZERO)).expandTowards(23, 6, 23)).isEmpty(), "no train cars should be left");
+        });
+    }
+
     /** A train that stops on a curve piece and turns round drives back off it (it used to stand there for good). */
     @GameTest(template = "empty24", timeoutTicks = 600)
     public static void trainTurnsRoundOnCurve(GameTestHelper h) {

@@ -362,6 +362,25 @@ public final class CurveRiding {
         cart.getPersistentData().remove(TAG);
     }
 
+    /**
+     * The track of a piece is going (broken, or its end block removed): every train on it breaks where it is, so
+     * nothing is left hanging in the air. A Traveler's Railways train breaks whole (see
+     * {@link dev.travelboy.travelersrailways.stock.TrainAssembly#wreck}); any other cart breaks as if hit hard.
+     */
+    public static void wreckTrains(ServerLevel level, PieceKey key) {
+        java.util.Set<UUID> carts = new java.util.HashSet<>();
+        for (Map.Entry<UUID, Ride> e : RIDES.entrySet()) if (e.getValue().key().equals(key)) carts.add(e.getKey());
+        for (Map.Entry<UUID, PieceKey> e : FOLLOWERS.entrySet()) if (e.getValue().equals(key)) carts.add(e.getKey());
+        for (UUID id : carts) {
+            RIDES.remove(id);
+            FOLLOWERS.remove(id);
+            if (!(level.getEntity(id) instanceof AbstractMinecart cart) || cart.isRemoved()) continue;
+            cart.getPersistentData().remove(TAG);
+            if (cart instanceof dev.travelboy.travelersrailways.stock.TrainCar car) dev.travelboy.travelersrailways.stock.TrainAssembly.wreck(level, car);
+            else cart.hurt(cart.damageSources().generic(), 1000f);
+        }
+    }
+
     /** A piece was removed: carts on it drop off where they are. */
     public static void pieceRemoved(PieceKey key) {
         RIDES.entrySet().removeIf(e -> e.getValue().key().equals(key));

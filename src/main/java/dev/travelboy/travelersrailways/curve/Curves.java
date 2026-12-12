@@ -236,10 +236,7 @@ public final class Curves {
         int n = segments(c, owner);
         if (section < 0 || section >= n || c.hasGap(section)) return false;
         CurveRiding.PieceKey key = CurveRiding.PieceKey.of(owner, other);
-        if (CurveRiding.occupant(key, null, level) != null) {
-            player.displayClientMessage(Component.translatable("travelersrailways.curve.train_on_piece"), true);
-            return false;
-        }
+        CurveRiding.wreckTrains(level, key); // the track under them is going: trains on it break
         double[] r = sectionRange(owner, c, section);
         Vec3 mid = c.geometry(owner).pointAt((r[0] + r[1]) / 2);
         if (!player.getAbilities().instabuild) Block.popResource(level, BlockPos.containing(mid), new ItemStack(c.type().item()));
@@ -285,10 +282,6 @@ public final class Curves {
         if (!(level.getBlockEntity(owner) instanceof TrackAnchorBlockEntity a)) return false;
         Connection c = a.connectionTo(other);
         if (c == null || !c.ownedBy(owner)) return false;
-        if (CurveRiding.occupant(CurveRiding.PieceKey.of(owner, other), null, level) != null) {
-            player.displayClientMessage(Component.translatable("travelersrailways.curve.train_on_piece"), true);
-            return false;
-        }
         Vec3 mid = c.geometry(owner).pointAt(c.geometry(owner).length / 2);
         level.playSound(null, mid.x, mid.y, mid.z, net.minecraft.sounds.SoundEvents.METAL_BREAK, net.minecraft.sounds.SoundSource.BLOCKS, 1f, 0.8f);
         removePiece(level, owner, c, !player.getAbilities().instabuild);
@@ -621,6 +614,7 @@ public final class Curves {
     /** An end block was broken: remove its pieces from the other ends, drop their rails, tidy up lone ends. */
     public static void anchorRemoved(ServerLevel level, BlockPos pos, TrackAnchorBlockEntity be) {
         for (Connection c : be.connections()) {
+            CurveRiding.wreckTrains(level, CurveRiding.PieceKey.of(pos, c.other()));
             CurveRiding.pieceRemoved(CurveRiding.PieceKey.of(pos, c.other()));
             CurveGeometry g = c.geometry(pos);
             int rails = railsLeft(c, pos);
@@ -638,6 +632,7 @@ public final class Curves {
 
     /** Removes one piece (both ends stay, turning back into plain rails if nothing else uses them). */
     public static void removePiece(ServerLevel level, BlockPos pos, Connection c, boolean drop) {
+        CurveRiding.wreckTrains(level, CurveRiding.PieceKey.of(pos, c.other()));
         CurveRiding.pieceRemoved(CurveRiding.PieceKey.of(pos, c.other()));
         CurveGeometry g = c.geometry(pos);
         if (drop && railsLeft(c, pos) > 0)
