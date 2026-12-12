@@ -4,8 +4,6 @@ import dev.travelboy.travelersrailways.block.TrackAnchorBlockEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.InteractionResult;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
@@ -21,7 +19,7 @@ import org.jetbrains.annotations.Nullable;
 /**
  * Curve pieces have no blocks in their middle, so nothing stops a player putting a block, or a plain rail, right
  * where a piece runs. This keeps the blocks a piece runs through clear: placing a block there is refused. Where
- * sections are broken out the blocks are free again, and a rail put there joins the curve.
+ * sections are broken out the blocks are free again.
  */
 public final class TrackClearance {
     private TrackClearance() {}
@@ -57,32 +55,17 @@ public final class TrackClearance {
 
     /**
      * Right-clicking with a block that would go where a curve runs: the block isn't placed (the clicked block can still
-     * be used). A rail put down in a gap in a curve joins the curve instead: the track is rebuilt to run into it.
+     * be used). Broken-out sections leave their blocks free.
      */
     public static void onRightClickBlock(PlayerInteractEvent.RightClickBlock event) {
         ItemStack stack = event.getItemStack();
-        if (!(stack.getItem() instanceof BlockItem item)) return;
+        if (!(stack.getItem() instanceof BlockItem)) return;
         Player player = event.getEntity();
         Level level = event.getLevel();
-        boolean rail = CurvePlacement.isRailItem(stack);
         // laying a curve, or starting one from a rail end, is the curve tools' business
-        if (rail && (CurvePlacement.selection(stack) != null || CurvePlacement.startFrom(level, event.getPos(), player) != null)) return;
+        if (CurvePlacement.isRailItem(stack) && (CurvePlacement.selection(stack) != null || CurvePlacement.startFrom(level, event.getPos(), player) != null)) return;
         BlockPlaceContext ctx = new BlockPlaceContext(new UseOnContext(player, event.getHand(), event.getHitVec()));
-        BlockPos pos = ctx.getClickedPos();
-        if (rail && ctx.canPlace()) {
-            Curves.GapAt gap = Curves.gapAt(level, pos);
-            if (gap != null && !trackThrough(level, pos, gap.owner(), gap.other())) {
-                event.setCanceled(true);
-                event.setCancellationResult(InteractionResult.sidedSuccess(level.isClientSide));
-                if (level instanceof ServerLevel server && !Curves.railIntoGap(server, gap, pos, player, event.getHand())) {
-                    // it can't join: if the spot is clear it's just a rail, as anywhere else
-                    if (trackThrough(level, pos)) player.displayClientMessage(Component.translatable("travelersrailways.curve.in_the_way"), true);
-                    else item.place(ctx);
-                }
-                return;
-            }
-        }
-        if (!trackThrough(level, pos)) return;
+        if (!trackThrough(level, ctx.getClickedPos())) return;
         event.setUseItem(Event.Result.DENY);
         if (!level.isClientSide) player.displayClientMessage(Component.translatable("travelersrailways.curve.in_the_way"), true);
     }

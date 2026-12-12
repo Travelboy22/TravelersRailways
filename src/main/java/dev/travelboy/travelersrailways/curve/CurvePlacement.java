@@ -156,7 +156,7 @@ public final class CurvePlacement {
     public static Plan planTo(Level level, Player player, End start, @Nullable End target) {
         if (target == null) return new Plan(start, null, null, Component.translatable("travelersrailways.curve.bad_target"), 0);
         if (target.pos().equals(start.pos())) return new Plan(start, target, null, Component.translatable("travelersrailways.curve.same_block"), 0);
-        CurveGeometry g = CurveGeometry.of(start.pos(), start.dir(), target.pos(), target.dir());
+        CurveGeometry g = Curves.geometry(level, start.pos(), start.dir(), target.pos(), target.dir());
         var type = heldType(player);
         var straight = Curves.straightRun(level, start.pos(), start.dir(), target.pos(), target.dir(), type);
         Component problem;
@@ -167,7 +167,7 @@ public final class CurvePlacement {
             cost = straight.size();
         } else {
             problem = Curves.check(level, start.pos(), start.dir(), target.pos(), target.dir(), type);
-            cost = Curves.cost(g, type);
+            cost = Curves.cost(level, start.pos(), start.dir(), target.pos(), target.dir(), type);
         }
         if (problem == null && !player.getAbilities().instabuild) {
             Item item = type.item();

@@ -80,6 +80,12 @@ public class TrackAnchorBlockEntity extends BlockEntity {
         changed();
     }
 
+    /** True if this is the exact end of a piece cut short at a gap (rather than the middle of a block, facing one of 8 ways). */
+    public boolean free() {
+        for (Connection c : connections) if (c.freeMine()) return true;
+        return false;
+    }
+
     /** True if a piece can leave this block in {@code dir}: that way is free and in line with any other piece here. */
     public boolean canAdd(EndDir dir) {
         if (connections.size() >= MAX_CONNECTIONS) return false;

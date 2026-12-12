@@ -49,7 +49,11 @@ public final class CurveClicks {
      * for a sneak and right-click with rails, the gap to split the track at ({@code split}, -1 if none) and whether
      * the new piece starts on the owner's side of it.
      */
-    private record Target(CurveSections.Hit hit, boolean gap, boolean wholePiece, int split, boolean ownerSide) {}
+    private record Target(CurveSections.Hit hit, boolean gap, boolean wholePiece, int split, boolean ownerSide, int startEnd) {
+        Target(CurveSections.Hit hit, boolean gap, boolean wholePiece, int split, boolean ownerSide) {
+            this(hit, gap, wholePiece, split, ownerSide, -1);
+        }
+    }
 
     @Nullable
     private static Target target() {
@@ -81,14 +85,31 @@ public final class CurveClicks {
         }
         if (section == null) return null;
         if (splitting) {
-            // the end of the track beside a gap
             Connection c = connection(section);
-            if (c != null && !c.intact()) {
-                if (c.hasGap(section.section() + 1)) return new Target(section, false, false, section.section() + 1, true);
-                if (c.hasGap(section.section() - 1)) return new Target(section, false, false, section.section() - 1, false);
+            if (c == null) return null;
+            int sec = section.section(), n = Curves.segments(c, section.owner());
+            // the last section before an exact end (where a piece was cut short): carry on from that end
+            if (sec == 0 && c.freeMine() && loose(section.owner()))
+                return new Target(section, false, false, -1, true, ModNetwork.CurveSection.START_OWNER_END);
+            if (sec == n - 1 && c.freeTheirs() && loose(section.other()))
+                return new Target(section, false, false, -1, false, ModNetwork.CurveSection.START_OTHER_END);
+            // anywhere on a piece with a gap: carry on from the end of the track at the nearest gap, on this side of it
+            if (!c.intact()) {
+                int best = -1;
+                for (int gap : c.gaps()) if (best < 0 || Math.abs(gap - sec) < Math.abs(best - sec)) best = gap;
+                return new Target(section, false, false, best, sec < best);
             }
+            // an unbroken piece: say how (and don't let the click put a rail down under it)
+            return new Target(section, false, false, -1, false, HINT);
         }
         return new Target(section, false, player.isShiftKeyDown(), -1, false);
+    }
+
+    /** {@link Target#startEnd} for a click that only shows how to build on from a curve. */
+    private static final int HINT = -2;
+
+    private static boolean loose(net.minecraft.core.BlockPos end) {
+        return Minecraft.getInstance().level.getBlockEntity(end) instanceof TrackAnchorBlockEntity be && be.connections().size() == 1;
     }
 
     @Nullable
@@ -130,7 +151,14 @@ public final class CurveClicks {
             return;
         }
         if (!event.isUseItem() || event.getHand() != net.minecraft.world.InteractionHand.MAIN_HAND) return;
-        if (t.split() >= 0) {
+        if (t.startEnd() == HINT) {
+            mc.player.displayClientMessage(net.minecraft.network.chat.Component.translatable("travelersrailways.curve.split_hint"), true);
+            event.setSwingHand(false);
+            event.setCanceled(true);
+            return;
+        } else if (t.startEnd() >= 0) {
+            send(hit, hit.section(), t.startEnd());
+        } else if (t.split() >= 0) {
             send(hit, t.split(), t.ownerSide() ? ModNetwork.CurveSection.SPLIT_OWNER_SIDE : ModNetwork.CurveSection.SPLIT_OTHER_SIDE);
         } else if (t.gap()) {
             send(hit, hit.section(), ModNetwork.CurveSection.MEND);

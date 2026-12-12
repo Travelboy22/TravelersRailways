@@ -37,16 +37,49 @@ public final class CurveGeometry {
 
     /** The piece from {@code a} (leaving in {@code da}) to {@code b} (leaving b in {@code db}, i.e. pointing back into the piece). */
     public static CurveGeometry of(BlockPos a, EndDir da, BlockPos b, EndDir db) {
-        Vec3 p0 = endPoint(a), p3 = endPoint(b);
+        return of(endPoint(a), da.vec(), endPoint(b), db.vec());
+    }
+
+    /**
+     * The piece from point {@code p0} (leaving along the level unit vector {@code da}) to {@code p3} (leaving it
+     * along {@code db}, pointing back into the piece).
+     */
+    public static CurveGeometry of(Vec3 p0, Vec3 da, Vec3 p3, Vec3 db) {
         double h = Math.sqrt(sq(p3.x - p0.x) + sq(p3.z - p0.z));
         // Handle length of a Bezier that best follows a circular arc turning through the angle between the ends
         // (k = 4/3 tan(angle/4) R with chord h = 2R sin(angle/2)); h/3 for straight and S-shaped pieces.
-        Vec3 in = da.vec(), out = db.vec().scale(-1);
+        Vec3 in = da, out = db.scale(-1);
         double angle = Math.acos(Math.max(-1, Math.min(1, in.dot(out))));
         double k = angle < 1.0E-3 ? h / 3 : (4.0 / 3.0) * Math.tan(angle / 4) * h / (2 * Math.sin(angle / 2));
-        Vec3 p1 = p0.add(da.vec().scale(k));
-        Vec3 p2 = p3.add(db.vec().scale(k));
+        Vec3 p1 = p0.add(da.scale(k));
+        Vec3 p2 = p3.add(db.scale(k));
         return new CurveGeometry(p0, p1, p2, p3);
+    }
+
+    /** Exactly the part of this piece between curve parameters {@code t0} and {@code t1} (de Casteljau). */
+    public CurveGeometry part(double t0, double t1) {
+        Vec3[] a = split(new Vec3[] {p0, p1, p2, p3}, t1)[0];       // 0..t1
+        double u = t1 <= 1.0E-9 ? 0 : t0 / t1;
+        Vec3[] b = split(a, u)[1];                                     // t0..t1
+        return new CurveGeometry(b[0], b[1], b[2], b[3]);
+    }
+
+    private static Vec3[][] split(Vec3[] q, double t) {
+        Vec3 a = lerp(q[0], q[1], t), b = lerp(q[1], q[2], t), c = lerp(q[2], q[3], t);
+        Vec3 d = lerp(a, b, t), e = lerp(b, c, t);
+        Vec3 f = lerp(d, e, t);
+        return new Vec3[][] {{q[0], a, d, f}, {f, e, c, q[3]}};
+    }
+
+    private static Vec3 lerp(Vec3 a, Vec3 b, double t) {
+        return a.add(b.subtract(a).scale(t));
+    }
+
+    /** The level unit vector along which the piece leaves its start, or {@code fallback} if it is vertical there. */
+    public Vec3 startHeading(Vec3 fallback) {
+        Vec3 d = derivative(0);
+        double h = Math.sqrt(d.x * d.x + d.z * d.z);
+        return h < 1.0E-6 ? fallback : new Vec3(d.x / h, 0, d.z / h);
     }
 
     private static double sq(double v) {

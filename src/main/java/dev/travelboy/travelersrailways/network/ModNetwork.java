@@ -79,7 +79,7 @@ public final class ModNetwork {
     /** Left-click on a curve piece (break that section) or right-click on a gap with a rail (mend it). */
     /** A click on a curve section: {@link #BREAK} it, {@link #MEND} a gap, {@link #SPLIT_OWNER_SIDE split} the piece at a gap (starting a new piece from that side), or {@link #BREAK_PIECE}. */
     public record CurveSection(BlockPos owner, BlockPos other, int section, int action) {
-        public static final int BREAK = 0, MEND = 1, SPLIT_OWNER_SIDE = 2, BREAK_PIECE = 3, SPLIT_OTHER_SIDE = 4;
+        public static final int BREAK = 0, MEND = 1, SPLIT_OWNER_SIDE = 2, BREAK_PIECE = 3, SPLIT_OTHER_SIDE = 4, START_OWNER_END = 5, START_OTHER_END = 6;
 
         static void encode(CurveSection m, FriendlyByteBuf buf) {
             buf.writeBlockPos(m.owner);
@@ -124,6 +124,8 @@ public final class ModNetwork {
                 case CurveSection.MEND -> dev.travelboy.travelersrailways.curve.Curves.mendSection(level, msg.owner(), msg.other(), msg.section(), player, hand);
                 case CurveSection.SPLIT_OWNER_SIDE, CurveSection.SPLIT_OTHER_SIDE -> dev.travelboy.travelersrailways.curve.Curves.splitAt(level, msg.owner(), msg.other(), msg.section(), player,
                     hand, msg.action() == CurveSection.SPLIT_OWNER_SIDE);
+                case CurveSection.START_OWNER_END -> dev.travelboy.travelersrailways.curve.Curves.startFromEnd(level, msg.owner(), player, InteractionHand.MAIN_HAND);
+                case CurveSection.START_OTHER_END -> dev.travelboy.travelersrailways.curve.Curves.startFromEnd(level, msg.other(), player, InteractionHand.MAIN_HAND);
                 case CurveSection.BREAK_PIECE -> dev.travelboy.travelersrailways.curve.Curves.breakPiece(level, msg.owner(), msg.other(), player);
                 default -> dev.travelboy.travelersrailways.curve.Curves.breakSection(level, msg.owner(), msg.other(), msg.section(), player);
             }
