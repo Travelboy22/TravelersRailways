@@ -1,4 +1,11 @@
-# Traveler's Railways 1.6.15 (Minecraft 1.21.1 NeoForge and 1.20.1 Forge)
+# Traveler's Railways 1.6.16 (Minecraft 1.21.1 NeoForge and 1.20.1 Forge)
+
+## New in 1.6.16
+
+- **Fixed**: carrying on from a curve that ends diagonally, the preview marked the start as a whole square block,
+  as if the new track started from a rail on the block grid. A diagonal end (like a cut end) is now marked where it
+  really is: a bar across the track at the end, turned the way the track goes. So is a new curve's end that will
+  be diagonal.
 
 ## New in 1.6.15
 
