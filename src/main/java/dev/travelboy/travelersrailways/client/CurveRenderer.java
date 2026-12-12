@@ -74,9 +74,13 @@ public class CurveRenderer implements BlockEntityRenderer<TrackAnchorBlockEntity
         // broken-out sections are left undrawn
         int n = c.intact() ? 1 : dev.travelboy.travelersrailways.curve.Curves.segments(c, origin);
         double section = (end - start) / n;
+        // The rail texture repeats every quarter block (a sleeper every 4 pixels). Stretch it a hair so the piece
+        // holds a whole number of repeats: then the sleepers meet the end blocks' own rails at both ends.
+        double k = Math.max(1, Math.round((end - start) * 4)) / 4.0 / (end - start);
         double s = start;
         while (s < end - 1.0E-6) {
-            double next = Math.min(end, Math.min(s + STEP, Math.floor(s - start + 1.0E-9) + 1 + start));
+            double v = (s - start) * k;
+            double next = Math.min(end, Math.min(s + STEP, start + (Math.floor(v + 1.0E-9) + 1) / k));
             if (!c.intact()) {
                 // never draw across a section boundary, so a gap ends cleanly
                 int idx = (int) Math.floor((s - start) / section + 1.0E-9);
@@ -86,8 +90,8 @@ public class CurveRenderer implements BlockEntityRenderer<TrackAnchorBlockEntity
                     continue;
                 }
             }
-            double v0 = (s - start) - Math.floor(s - start + 1.0E-9);
-            double v1 = v0 + (next - s);
+            double v0 = v - Math.floor(v + 1.0E-9);
+            double v1 = v0 + (next - s) * k;
             quad(be, g, s, next, v0, v1, origin, sprite, pose, vc);
             s = next;
         }

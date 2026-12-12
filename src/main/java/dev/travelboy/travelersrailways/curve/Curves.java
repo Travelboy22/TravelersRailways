@@ -136,7 +136,8 @@ public final class Curves {
         if (type != null) {
             return !dir.diagonal() && plainShape(s) == axisShape(dir);
         }
-        return s.canBeReplaced();
+        // a new end block: not where another curve's track already runs
+        return s.canBeReplaced() && !TrackClearance.trackThrough(level, pos);
     }
 
     static RailShape axisShape(EndDir dir) {
@@ -492,6 +493,39 @@ public final class Curves {
                 double dist = g.pointAt(s).distanceTo(at);
                 if (dist < bestD) { bestD = dist; best = new CurvePlacement.End(pos, d); }
             }
+        }
+        return best;
+    }
+
+    /**
+     * Laying a piece from {@code start}, aiming at {@code at} just beside an existing end of track (a curve's loose
+     * end, or the open end of a straight plain rail): that end, if the piece can be built to it. Aiming a little off
+     * an end means that end; it must not leave a new end block of its own right next to it. Null if there is none.
+     */
+    @Nullable
+    public static CurvePlacement.End endNear(Level level, Vec3 at, CurvePlacement.End start, RailType type) {
+        CurvePlacement.End best = null;
+        double bestD = 1.6 * 1.6;
+        BlockPos c = BlockPos.containing(at);
+        for (BlockPos pos : BlockPos.betweenClosed(c.offset(-2, -1, -2), c.offset(2, 1, 2))) {
+            if (pos.equals(start.pos())) continue;
+            Vec3 mid = CurveGeometry.endPoint(pos);
+            double dx = mid.x - at.x, dz = mid.z - at.z, d = dx * dx + dz * dz;
+            if (d >= bestD || Math.abs(mid.y - at.y) > 1.1) continue;
+            EndDir dir = null;
+            BlockState s = level.getBlockState(pos);
+            if (s.getBlock() instanceof TrackAnchorBlock && level.getBlockEntity(pos) instanceof TrackAnchorBlockEntity be) {
+                if (be.connections().size() == 1) dir = be.connections().get(0).mine().opposite();
+            } else if (plainType(s) != null) {
+                // the end of a straight line of rails, facing the way the new piece comes in
+                Vec3 back = Vec3.atCenterOf(start.pos()).subtract(Vec3.atCenterOf(pos));
+                dir = plainShape(s) == RailShape.NORTH_SOUTH ? (back.z < 0 ? EndDir.N : EndDir.S) : (back.x < 0 ? EndDir.W : EndDir.E);
+                net.minecraft.core.Direction side = dir.cardinal();
+                if (side == null || dev.travelboy.travelersrailways.rail.RailGeometry.next(level, pos, side, false) != null) dir = null; // not an open end
+            }
+            if (dir == null || check(level, start.pos(), start.dir(), pos, dir, type) != null) continue;
+            bestD = d;
+            best = new CurvePlacement.End(pos.immutable(), dir);
         }
         return best;
     }
