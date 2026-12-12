@@ -61,7 +61,7 @@ public final class ModNetwork {
     /** Left-click on a curve piece (break that section) or right-click on a gap with a rail (mend it). */
     /** A click on a curve section: {@link #BREAK} it, {@link #MEND} a gap, {@link #SPLIT_OWNER_SIDE split} the piece at a gap (starting a new piece from that side), or {@link #BREAK_PIECE}. */
     public record CurveSection(BlockPos owner, BlockPos other, int section, int action) implements CustomPacketPayload {
-        public static final int BREAK = 0, MEND = 1, SPLIT_OWNER_SIDE = 2, BREAK_PIECE = 3, SPLIT_OTHER_SIDE = 4, START_OWNER_END = 5, START_OTHER_END = 6;
+        public static final int BREAK = 0, MEND = 1, SPLIT_OWNER_SIDE = 2, BREAK_PIECE = 3, SPLIT_OTHER_SIDE = 4, START_OWNER_END = 5, START_OTHER_END = 6, JOIN = 7;
         public static final Type<CurveSection> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath(TravelersRailways.MODID, "curve_section"));
         public static final StreamCodec<ByteBuf, CurveSection> CODEC = StreamCodec.composite(
             BlockPos.STREAM_CODEC, CurveSection::owner, BlockPos.STREAM_CODEC, CurveSection::other,
@@ -116,6 +116,12 @@ public final class ModNetwork {
             if (!(ctx.player() instanceof net.minecraft.server.level.ServerPlayer player)) return;
             var level = player.serverLevel();
             if (!player.mayBuild() || !level.isLoaded(msg.owner()) || !level.isLoaded(msg.other())) return;
+            if (msg.action() == CurveSection.JOIN) { // two cut ends, not a piece
+                var at = net.minecraft.world.phys.Vec3.atCenterOf(msg.owner()).add(net.minecraft.world.phys.Vec3.atCenterOf(msg.other())).scale(0.5);
+                if (player.getEyePosition().distanceTo(at) <= player.blockInteractionRange() + 8)
+                    dev.travelboy.travelersrailways.curve.Curves.joinEnds(level, msg.owner(), msg.other(), player);
+                return;
+            }
             var mid = dev.travelboy.travelersrailways.curve.CurveSections.middle(level, msg.owner(), msg.other(), msg.section());
             if (mid == null || player.getEyePosition().distanceTo(mid) > player.blockInteractionRange() + 2) return;
             switch (msg.action()) {
