@@ -63,7 +63,7 @@ public final class CurvePlacement {
     /** Clicks this soon after choosing the start are ignored (a held or double click must not build or cancel). */
     private static final int SETTLE_TICKS = 6;
 
-    private static boolean settling(ItemStack stack, Level level) {
+    public static boolean settling(ItemStack stack, Level level) {
         CompoundTag t = stack.getTag() == null || !stack.getTag().contains("curve_start") ? null : stack.getTag().getCompound("curve_start");
         return t != null && level.getGameTime() - t.getLong("time") < SETTLE_TICKS;
     }

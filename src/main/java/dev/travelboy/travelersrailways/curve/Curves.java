@@ -559,6 +559,16 @@ public final class Curves {
         return best;
     }
 
+    /** Joins cut-short ends {@code a} and {@code b} (the join offered to the client), with the rails in the main hand. */
+    public static boolean joinEnds(ServerLevel level, BlockPos a, BlockPos b, net.minecraft.world.entity.player.Player player) {
+        RailType type = RailTypes.byItem(player.getMainHandItem());
+        if (type == null || !type.curves) return false;
+        if (!(level.getBlockEntity(a) instanceof TrackAnchorBlockEntity ea) || !(level.getBlockEntity(b) instanceof TrackAnchorBlockEntity eb)) return false;
+        EndDir da = looseFreeEnd(ea), db = looseFreeEnd(eb);
+        if (da == null || db == null) return false;
+        return join(level, new Join(a, da, b, db), player, type);
+    }
+
     /** Joins two cut-short ends with a new piece, paid for with rails of {@code type} from the inventory. */
     public static boolean join(ServerLevel level, Join j, net.minecraft.world.entity.player.Player player, RailType type) {
         if (check(level, j.a(), j.da(), j.b(), j.db(), type) != null) return false;

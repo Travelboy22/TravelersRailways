@@ -138,9 +138,13 @@ public final class CurveClicks {
         return c != null && c.ownedBy(hit.owner()) ? c : null;
     }
 
+    /** When a click last did something to a curve (game time): a held right-click doesn't then put a rail down. */
+    private static long lastCurveAction = Long.MIN_VALUE / 2;
+
     public static void onInteractionKey(InputEvent.InteractionKeyMappingTriggered event) {
         Minecraft mc = Minecraft.getInstance();
         if (mc.level == null || mc.player == null) return;
+        if (event.isUseItem() && event.getHand() == net.minecraft.world.InteractionHand.MAIN_HAND && previewClick(mc, event)) return;
         if (event.isAttack() && breaking != null) {
             // still holding the button on the section being broken: the tick handler does the work (and swings the
             // arm; letting the game swing it would also spray bits of the block under the track)
@@ -211,7 +215,42 @@ public final class CurveClicks {
     }
 
     private static void send(CurveSections.Hit hit, int section, int action) {
+        lastCurveAction = Minecraft.getInstance().level.getGameTime();
         ModNetwork.CHANNEL.sendToServer(new ModNetwork.CurveSection(hit.owner(), hit.other(), section, action));
+    }
+
+    /**
+     * A right-click holding rails while a curve preview shows (a curve being laid, or the offer to join two cut ends):
+     * the click is the preview's, never a rail put down as a block wherever the crosshair happens to be. Also, for a
+     * moment after any curve click, a held right-click repeating doesn't put rails down. True if the click was taken.
+     */
+    private static boolean previewClick(Minecraft mc, InputEvent.InteractionKeyMappingTriggered event) {
+        var player = mc.player;
+        var stack = player.getMainHandItem();
+        if (dev.travelboy.travelersrailways.api.RailTypes.byItem(stack) == null) return false;
+        long now = mc.level.getGameTime();
+        CurvePlacement.Plan plan = CurvePreview.current();
+        CurvePlacement.End start = CurvePlacement.selection(stack);
+        if (plan == null) {
+            if (now >= lastCurveAction && now - lastCurveAction < 8) {
+                event.setSwingHand(false);
+                event.setCanceled(true);
+                return true;
+            }
+            return false;
+        }
+        // sneak-right-click at the sky cancels a curve being laid: that's the item's own click
+        if (start != null && player.isShiftKeyDown() && CurvePlacement.pick(player, 1f) == null) return false;
+        event.setCanceled(true);
+        lastCurveAction = now;
+        if (start != null) {
+            event.setSwingHand(true);
+            if (!CurvePlacement.settling(stack, mc.level)) ClientHooks.placePreviewedCurve();
+        } else if (plan.target() != null && plan.problem() == null) {
+            event.setSwingHand(true);
+            ModNetwork.CHANNEL.sendToServer(new ModNetwork.CurveSection(plan.start().pos(), plan.target().pos(), 0, ModNetwork.CurveSection.JOIN));
+        }
+        return true;
     }
 
     // ------------------------------------------------------------------ breaking over time, like a block

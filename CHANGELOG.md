@@ -1,4 +1,12 @@
-# Traveler's Railways 1.6.11 (Minecraft 1.21.1 NeoForge and 1.20.1 Forge)
+# Traveler's Railways 1.6.12 (Minecraft 1.21.1 NeoForge and 1.20.1 Forge)
+
+## New in 1.6.12
+
+- **Fixed**: with rails in hand, a right-click while the green (or red) curve preview showed could also put a plain
+  rail down as a block wherever the crosshair was, for instance when joining two cut ends again or laying a curve
+  with the crosshair a little off. While a preview shows, the right-click is the preview's and nothing else: it
+  builds the previewed curve or join (or says why it can't). For a moment after a curve click, a held right-click
+  doesn't put rails down either. Rails can still be put down anywhere else, gaps in curves included.
 
 ## New in 1.6.11
 
