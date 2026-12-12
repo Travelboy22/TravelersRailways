@@ -48,6 +48,6 @@ public class TrainFrameItem extends Item {
 
     @Override
     public void appendHoverText(ItemStack stack, TooltipContext ctx, List<Component> tooltip, TooltipFlag flag) {
-        tooltip.add(Component.translatable("item.travelersrailways.train_frame.tooltip").withStyle(ChatFormatting.GRAY));
+        dev.travelboy.travelersrailways.item.Details.add(tooltip, Component.translatable("item.travelersrailways.train_frame.tooltip").withStyle(ChatFormatting.GRAY));
     }
 }

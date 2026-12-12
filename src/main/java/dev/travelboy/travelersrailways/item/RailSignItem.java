@@ -161,7 +161,9 @@ public class RailSignItem extends Item {
     public void appendHoverText(ItemStack stack, TooltipContext ctx, List<Component> tooltip, TooltipFlag flag) {
         String key = kind == Kind.SIGNAL ? "item.travelersrailways.signal." + signalType.getSerializedName() + ".hint"
             : "item.travelersrailways." + kind.name().toLowerCase(java.util.Locale.ROOT) + "_sign.hint";
-        tooltip.add(Component.translatable(key).withStyle(ChatFormatting.GRAY));
-        if (kind == Kind.SIGNAL) tooltip.add(Component.translatable("item.travelersrailways.signal.place_hint").withStyle(ChatFormatting.DARK_GRAY));
+        List<Component> details = new java.util.ArrayList<>();
+        details.add(Component.translatable(key).withStyle(ChatFormatting.GRAY));
+        if (kind == Kind.SIGNAL) details.add(Component.translatable("item.travelersrailways.signal.place_hint").withStyle(ChatFormatting.DARK_GRAY));
+        Details.add(tooltip, details);
     }
 }

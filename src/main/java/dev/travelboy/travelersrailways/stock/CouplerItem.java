@@ -50,6 +50,6 @@ public class CouplerItem extends Item {
 
     @Override
     public void appendHoverText(ItemStack stack, TooltipContext ctx, List<Component> tooltip, TooltipFlag flag) {
-        tooltip.add(Component.translatable("item.travelersrailways.coupler.tooltip").withStyle(ChatFormatting.GRAY));
+        dev.travelboy.travelersrailways.item.Details.add(tooltip, Component.translatable("item.travelersrailways.coupler.tooltip").withStyle(ChatFormatting.GRAY));
     }
 }
