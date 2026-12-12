@@ -300,6 +300,7 @@ public final class CurveRiding {
             ride.speed = Math.max(-max, Math.min(max, ride.speed));
             if (!powered && !inTrain && Math.abs(ride.speed) < 0.003) ride.speed = 0;
         }
+        keepClear(level, cart, ride);
         ride.s += ride.speed;
 
         if (ride.s >= g.length) {
@@ -325,6 +326,59 @@ public final class CurveRiding {
             if (e instanceof AbstractMinecart other && Trains.trainId(other).equals(Trains.trainId(cart))) continue;
             e.push(cart);
         }
+    }
+
+    /** Centre to centre, how close a cart on a curve may come to the next cart on the track: carts are a block long. */
+    private static final double MIN_GAP = 1.0;
+
+    /**
+     * A cart on a curve never runs into or through the cart in front of it on the track (riding the curve or on the
+     * rails beyond it): it moves up to a cart length behind it and stops there, and the rest of its speed goes into
+     * the cart in front, as when carts meet on ordinary rails. Without this a crowded train pressed together where
+     * it left the curve, carts piling into one spot (where a mod like Railcraft blows up crammed carts).
+     */
+    private static void keepClear(ServerLevel level, AbstractMinecart cart, Ride ride) {
+        CurveGeometry g = ride.geometry;
+        double speed = Math.abs(ride.speed);
+        double way = ride.speed < 0 ? -1 : 1; // a cart standing still looks ahead along the track
+        Vec3 here = cart.position();
+        Vec3 t = g.tangentAt(ride.s);
+        Vec3 dir = new Vec3(t.x, 0, t.z);
+        if (dir.lengthSqr() < 1.0E-6) return;
+        dir = dir.normalize().scale(way);
+        boolean coupled = Trains.cars(cart).size() > 1;
+        double allowed = speed;
+        AbstractMinecart blocker = null;
+        for (AbstractMinecart other : level.getEntitiesOfClass(AbstractMinecart.class, cart.getBoundingBox().inflate(speed + MIN_GAP, 1, speed + MIN_GAP),
+            o -> o != cart && o.isAlive())) {
+            if (coupled && Trains.trainId(other).equals(Trains.trainId(cart))) continue; // coupled cars keep their own gap
+            Vec3 rel = other.position().subtract(here);
+            if (Math.abs(rel.y) > 0.9) continue;
+            double ahead = rel.x * dir.x + rel.z * dir.z;
+            if (ahead <= 0.05) continue; // behind or beside
+            double side = Math.abs(rel.x * dir.z - rel.z * dir.x);
+            if (side > 0.75) continue; // on another track
+            // closer than a cart length already (the cart in front was stopped and put back on its block, say): room
+            // is less than nothing, and this cart eases back
+            double room = ahead - MIN_GAP;
+            if (room < allowed) {
+                allowed = room;
+                blocker = other;
+            }
+        }
+        if (blocker == null) return;
+        // the cart in front takes up the speed this one can't use, along this one's way (a cart on a curve picks a
+        // push up along its own track next tick)
+        Vec3 bv = blocker.getDeltaMovement();
+        double theirs = bv.x * dir.x + bv.z * dir.z;
+        if (speed > 0 && theirs < speed) blocker.setDeltaMovement(bv.add(dir.scale(speed - Math.max(0, theirs))));
+        if (allowed >= 0) {
+            ride.speed = way * allowed;
+            return;
+        }
+        // too close: stand still, a little further back along the track (a step back, not a roll back)
+        ride.speed = 0;
+        ride.s = Math.max(0, Math.min(g.length, ride.s + way * Math.max(allowed, -0.05)));
     }
 
     /** Puts the cart on the curve at the ride's distance, facing along the track. */

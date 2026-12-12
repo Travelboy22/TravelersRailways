@@ -1,4 +1,11 @@
-# Traveler's Railways 1.6.20 (Minecraft 1.21.1 NeoForge and 1.20.1 Forge)
+# Traveler's Railways 1.6.21 (Minecraft 1.21.1 NeoForge and 1.20.1 Forge)
+
+## New in 1.6.21
+
+- **Fixed**: carts on a curve now keep a cart length behind the cart in front, as on ordinary rails, instead of
+  sliding into it. In a crowded train (a furnace cart pushing a long line of minecarts) the carts used to press into
+  one spot where the curve met the rails; with Railcraft installed, its rule against crammed carts then blew them
+  up, scattering the train and leaving a crater. Now a blocked cart stops and passes its push on to the cart ahead.
 
 ## New in 1.6.20
 

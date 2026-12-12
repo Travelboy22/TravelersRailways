@@ -264,6 +264,71 @@ public class CurveGameTests {
         h.succeedWhen(() -> h.assertTrue(cart.position().distanceTo(cartStart) > 1, "the furnace cart should have bumped the minecart along"));
     }
 
+    /**
+     * A furnace cart driving a crowd of carts into the end of the line: they bunch up nose to tail but never into or
+     * through each other (crammed carts are what Railcraft blows up).
+     */
+    @GameTest(template = "empty24", timeoutTicks = 400)
+    public static void crowdedCartsKeepApartOnCurve(GameTestHelper h) {
+        floor(h);
+        var level = h.getLevel();
+        BlockPos ra = new BlockPos(2, 1, 2), rb = new BlockPos(18, 1, 18);
+        h.assertTrue(Curves.create(level, h.absolutePos(ra), EndDir.S, h.absolutePos(rb), EndDir.W, dev.travelboy.travelersrailways.api.RailTypes.RAIL) != null, "curve not built");
+        BlockPos pa = h.absolutePos(ra), pb = h.absolutePos(rb);
+        BlockPos owner = pa.asLong() < pb.asLong() ? pa : pb, other = owner == pa ? pb : pa;
+        var c = ((TrackAnchorBlockEntity) level.getBlockEntity(owner)).connectionTo(other);
+        int n = Curves.segments(c, owner);
+        var player = h.makeMockPlayer(net.minecraft.world.level.GameType.SURVIVAL);
+        var hand = net.minecraft.world.InteractionHand.MAIN_HAND;
+        var all = new net.minecraft.world.phys.AABB(h.absolutePos(BlockPos.ZERO)).expandTowards(23, 6, 23);
+        // a furnace cart near the start, and a row of minecarts ahead of it, every other section
+        int first = owner.equals(pa) ? 3 : n - 4, step = owner.equals(pa) ? 2 : -2;
+        player.setItemInHand(hand, new net.minecraft.world.item.ItemStack(Items.FURNACE_MINECART));
+        h.assertTrue(dev.travelboy.travelersrailways.curve.CurveVehicles.place(level, owner, other, first, player, hand), "furnace cart not placed");
+        for (int i = 1; i <= 8; i++) {
+            player.setItemInHand(hand, new net.minecraft.world.item.ItemStack(Items.MINECART));
+            h.assertTrue(dev.travelboy.travelersrailways.curve.CurveVehicles.place(level, owner, other, first + step * (i + 1), player, hand), "minecart " + i + " not placed");
+        }
+        var furnace = level.getEntitiesOfClass(net.minecraft.world.entity.vehicle.MinecartFurnace.class, all).get(0);
+        h.runAfterDelay(5, () -> {
+            player.setPos(net.minecraft.world.phys.Vec3.atBottomCenterOf(pa).add(0, 0, -1));
+            player.setItemInHand(hand, new net.minecraft.world.item.ItemStack(Items.COAL, 8));
+            furnace.interact(player, hand);
+        });
+        double[] closest = {Double.MAX_VALUE};
+        String[] where = {""};
+        long[] tick = {0};
+        BlockPos o = h.absolutePos(BlockPos.ZERO);
+        h.onEachTick(() -> {
+            tick[0]++;
+            var carts = level.getEntitiesOfClass(net.minecraft.world.entity.vehicle.AbstractMinecart.class, all);
+            for (int i = 0; i < carts.size(); i++)
+                for (int j = i + 1; j < carts.size(); j++) {
+                    var a = carts.get(i);
+                    var b = carts.get(j);
+                    double d = a.position().distanceTo(b.position());
+                    if (d < closest[0]) {
+                        closest[0] = d;
+                        where[0] = "tick " + tick[0] + " at " + a.position().subtract(o.getX(), o.getY(), o.getZ()) + (dev.travelboy.travelersrailways.curve.CurveRiding.riding(a) ? " riding" : " not riding")
+                            + " / " + b.position().subtract(o.getX(), o.getY(), o.getZ()) + (dev.travelboy.travelersrailways.curve.CurveRiding.riding(b) ? " riding" : " not riding");
+                    }
+                }
+        });
+        h.runAfterDelay(380, () -> {
+            var carts = level.getEntitiesOfClass(net.minecraft.world.entity.vehicle.AbstractMinecart.class, all);
+            h.assertTrue(carts.size() == 9, "carts lost: " + carts.size());
+            // a cart stopped at the end of the line is put back on its block, and can briefly come up close to the
+            // one behind, which then steps back: never into it, and a cart length apart once settled
+            h.assertTrue(closest[0] > 0.6, "carts ran into each other: " + closest[0] + " apart, " + where[0]);
+            for (int i = 0; i < carts.size(); i++)
+                for (int j = i + 1; j < carts.size(); j++)
+                    h.assertTrue(carts.get(i).position().distanceTo(carts.get(j).position()) > 0.9, "carts left crammed together: "
+                        + carts.get(i).position().subtract(o.getX(), o.getY(), o.getZ()) + " / " + carts.get(j).position().subtract(o.getX(), o.getY(), o.getZ()));
+            h.assertTrue(furnace.position().distanceTo(net.minecraft.world.phys.Vec3.atBottomCenterOf(pa)) > 6, "the furnace cart never pushed the crowd along");
+            h.succeed();
+        });
+    }
+
     /** A plain minecart rolls round a (powered) 90-degree curve piece and carries on along the rails after it. */
     @GameTest(template = "empty24", timeoutTicks = 200)
     public static void cartRidesCurve(GameTestHelper h) {
