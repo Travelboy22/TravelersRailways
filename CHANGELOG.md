@@ -1,4 +1,19 @@
-# Traveler's Railways 1.6.3 (Minecraft 1.21.1 NeoForge and 1.20.1 Forge)
+# Traveler's Railways 1.6.4 (Minecraft 1.21.1 NeoForge and 1.20.1 Forge)
+
+## New in 1.6.4
+
+Curves handle more like rail blocks. Worlds from 1.6.3 load as they are.
+
+- **Changed**: breaking a curve section takes time, like breaking a rail block. Hold left-click: cracks show on
+  the section, and it breaks as fast as a rail would with what you're holding. Creative still breaks at once.
+  Sneak and hold left-click to break the whole curve.
+- **Changed**: to build on from a curve, break out a section, then hold rails, sneak and right-click the end
+  of the track at the gap (or the gap itself). Each side of the gap gets an end block of its own, and new
+  track starts from the end you clicked, just as from the end of a plain rail. Before, this put one end block
+  in the gap joining both sides, and you then had to break one side away.
+- **Fixed**: that sneak-right-click could put a plain rail down inside the curve instead.
+- **Fixed**: blocks, plain rails included, could be placed where a curve runs, clipping into it. Nothing can
+  be placed in a block a curve passes through now ("A curve runs through there").
 
 ## New in 1.6.3
 

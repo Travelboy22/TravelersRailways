@@ -12,6 +12,12 @@ import dev.travelboy.travelersrailways.network.ModNetwork;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
+import net.minecraft.core.BlockPos;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.state.BlockState;
+import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.client.event.InputEvent;
@@ -24,21 +30,27 @@ import org.jetbrains.annotations.Nullable;
  * Clicks on curve pieces. Pieces have no blocks in their middle, so before the game handles a left or right click
  * this checks whether the crosshair is on a piece in front of whatever block it points at:
  * <ul>
- *   <li>left-click breaks the section there out of the piece; sneak and left-click breaks the whole piece;</li>
- *   <li>right-click with a rail on a broken-out section puts it back; sneak and right-click cuts the piece there,
- *       putting an end block in the gap that a new piece can be laid from.</li>
+ *   <li>holding left-click breaks the section there out of the piece, cracking like a block as it goes (at once in
+ *       creative); sneak and hold left-click to break the whole piece;</li>
+ *   <li>right-click with a rail on a broken-out section puts it back;</li>
+ *   <li>sneak and right-click the end of the track at a gap (or the gap itself) with rails in hand: the track gets
+ *       a loose end there, and a new piece is started from it, as from the end of a line of plain rails.</li>
  * </ul>
  * Whatever a click would act on is outlined, the way the game outlines the block under the crosshair.
  */
 public final class CurveClicks {
     private CurveClicks() {}
 
-    /** Game time of the last section broken: holding the button breaks one section at a time, like blocks. */
+    /** Game time of the last section broken: the next one starts no sooner than this many ticks later, like blocks. */
     private static long lastBreak = -1000;
-    private static final int BREAK_DELAY = 6;
+    private static final int BREAK_DELAY = 5;
 
-    /** What the crosshair is on: a section (or a gap, {@code gap}), and whether a click acts on the whole piece. */
-    private record Target(CurveSections.Hit hit, boolean gap, boolean wholePiece) {}
+    /**
+     * What the crosshair is on: a section (or a gap, {@code gap}), whether a left-click acts on the whole piece, and
+     * for a sneak and right-click with rails, the gap to split the track at ({@code split}, -1 if none) and whether
+     * the new piece starts on the owner's side of it.
+     */
+    private record Target(CurveSections.Hit hit, boolean gap, boolean wholePiece, int split, boolean ownerSide) {}
 
     @Nullable
     private static Target target() {
@@ -54,38 +66,167 @@ public final class CurveClicks {
         HitResult hr = mc.hitResult;
         if (hr != null && hr.getType() != HitResult.Type.MISS) reach = Math.min(reach, hr.getLocation().distanceTo(eye) + 0.2);
         CurveSections.Hit section = CurveSections.pick(mc.level, eye, look, reach, false);
+        boolean splitting = player.isShiftKeyDown() && CurvePlacement.isRailItem(stack);
         if (dev.travelboy.travelersrailways.api.RailTypes.byItem(stack) != null) {
             CurveSections.Hit gap = CurveSections.pick(mc.level, eye, look, reach, true);
-            if (gap != null && gap.before(section)) return new Target(gap, true, false);
+            if (gap != null && gap.before(section)) {
+                if (!splitting) return new Target(gap, true, false, -1, false);
+                Connection c = connection(gap);
+                if (c == null) return null;
+                // the side of the gap the crosshair is on
+                double[] r = Curves.sectionRange(gap.owner(), c, gap.section());
+                CurveGeometry g = c.geometry(gap.owner());
+                boolean ownerSide = gap.point().distanceToSqr(g.pointAt(r[0])) <= gap.point().distanceToSqr(g.pointAt(r[1]));
+                return new Target(gap, true, false, gap.section(), ownerSide);
+            }
         }
-        return section == null ? null : new Target(section, false, player.isShiftKeyDown());
+        if (section == null) return null;
+        if (splitting) {
+            // the end of the track beside a gap
+            Connection c = connection(section);
+            if (c != null && !c.intact()) {
+                if (c.hasGap(section.section() + 1)) return new Target(section, false, false, section.section() + 1, true);
+                if (c.hasGap(section.section() - 1)) return new Target(section, false, false, section.section() - 1, false);
+            }
+        }
+        return new Target(section, false, player.isShiftKeyDown(), -1, false);
+    }
+
+    @Nullable
+    private static Connection connection(CurveSections.Hit hit) {
+        Minecraft mc = Minecraft.getInstance();
+        if (!(mc.level.getBlockEntity(hit.owner()) instanceof TrackAnchorBlockEntity be)) return null;
+        Connection c = be.connectionTo(hit.other());
+        return c != null && c.ownedBy(hit.owner()) ? c : null;
     }
 
     public static void onInteractionKey(InputEvent.InteractionKeyMappingTriggered event) {
         Minecraft mc = Minecraft.getInstance();
+        if (mc.level == null || mc.player == null) return;
+        if (event.isAttack() && breaking != null) {
+            // still holding the button on the section being broken: the tick handler does the work (and swings the
+            // arm; letting the game swing it would also spray bits of the block under the track)
+            event.setSwingHand(false);
+            event.setCanceled(true);
+            return;
+        }
         Target t = target();
-        if (t == null || mc.level == null || mc.player == null) return;
+        if (t == null) return;
         CurveSections.Hit hit = t.hit();
-        int action;
         if (event.isAttack()) {
             if (t.gap()) return;
+            event.setSwingHand(false);
+            event.setCanceled(true);
             long now = mc.level.getGameTime();
-            if (now >= lastBreak && now - lastBreak < BREAK_DELAY) {
-                // still held from the last section: don't start mining the block under the track either
-                event.setSwingHand(false);
-                event.setCanceled(true);
-                return;
+            if (now >= lastBreak && now - lastBreak < BREAK_DELAY) return; // just broke one: don't start mining the block under the track either
+            mc.player.swing(net.minecraft.world.InteractionHand.MAIN_HAND);
+            if (mc.player.getAbilities().instabuild) {
+                lastBreak = now;
+                send(hit, hit.section(), t.wholePiece() ? ModNetwork.CurveSection.BREAK_PIECE : ModNetwork.CurveSection.BREAK);
+            } else {
+                breaking = new Breaking(hit.owner(), hit.other(), hit.section(), t.wholePiece());
+                progress = 0;
+                breakTicks = 0;
             }
-            lastBreak = now;
-            action = t.wholePiece() ? ModNetwork.CurveSection.BREAK_PIECE : ModNetwork.CurveSection.BREAK;
-        } else if (event.isUseItem() && event.getHand() == net.minecraft.world.InteractionHand.MAIN_HAND && t.gap()) {
-            action = mc.player.isShiftKeyDown() ? ModNetwork.CurveSection.CUT : ModNetwork.CurveSection.MEND;
+            return;
+        }
+        if (!event.isUseItem() || event.getHand() != net.minecraft.world.InteractionHand.MAIN_HAND) return;
+        if (t.split() >= 0) {
+            send(hit, t.split(), t.ownerSide() ? ModNetwork.CurveSection.SPLIT_OWNER_SIDE : ModNetwork.CurveSection.SPLIT_OTHER_SIDE);
+        } else if (t.gap()) {
+            send(hit, hit.section(), ModNetwork.CurveSection.MEND);
         } else {
             return;
         }
-        PacketDistributor.sendToServer(new ModNetwork.CurveSection(hit.owner(), hit.other(), hit.section(), action));
         event.setSwingHand(true);
         event.setCanceled(true);
+    }
+
+    private static void send(CurveSections.Hit hit, int section, int action) {
+        PacketDistributor.sendToServer(new ModNetwork.CurveSection(hit.owner(), hit.other(), section, action));
+    }
+
+    // ------------------------------------------------------------------ breaking over time, like a block
+
+    /** The section (or whole piece) being broken by holding left-click. */
+    private record Breaking(BlockPos owner, BlockPos other, int section, boolean wholePiece) {}
+
+    @Nullable private static Breaking breaking;
+    private static float progress;
+    private static int breakTicks;
+
+    public static void onClientTick(ClientTickEvent.Post event) {
+        if (breaking == null) return;
+        Minecraft mc = Minecraft.getInstance();
+        var player = mc.player;
+        if (player == null || mc.level == null || mc.screen != null || !mc.options.keyAttack.isDown()) {
+            breaking = null;
+            return;
+        }
+        Target t = target();
+        if (t == null || t.gap() || !t.hit().owner().equals(breaking.owner()) || !t.hit().other().equals(breaking.other())
+            || t.wholePiece() != breaking.wholePiece() || (!t.wholePiece() && t.hit().section() != breaking.section())) {
+            breaking = null; // looked away, or let go of sneak: start again
+            return;
+        }
+        // as fast as a rail block breaks with what is in hand; a whole piece takes twice as long
+        BlockState rail = Blocks.RAIL.defaultBlockState();
+        float speed = rail.getDestroyProgress(player, mc.level, BlockPos.containing(t.hit().point()));
+        if (breaking.wholePiece()) speed /= 2;
+        progress += speed;
+        player.swing(net.minecraft.world.InteractionHand.MAIN_HAND);
+        Vec3 hitAt = t.hit().point();
+        mc.level.addParticle(new net.minecraft.core.particles.BlockParticleOption(net.minecraft.core.particles.ParticleTypes.BLOCK, rail),
+            hitAt.x, hitAt.y + 0.1, hitAt.z, 0, 0, 0);
+        if (breakTicks++ % 4 == 0) {
+            SoundType sound = rail.getSoundType();
+            Vec3 p = hitAt;
+            mc.level.playLocalSound(p.x, p.y, p.z, sound.getHitSound(), SoundSource.BLOCKS, (sound.getVolume() + 1) / 8f, sound.getPitch() * 0.5f, false);
+        }
+        if (progress >= 1) {
+            send(t.hit(), breaking.section(), breaking.wholePiece() ? ModNetwork.CurveSection.BREAK_PIECE : ModNetwork.CurveSection.BREAK);
+            lastBreak = mc.level.getGameTime();
+            breaking = null;
+        }
+    }
+
+    /** Draws the cracks on the section (or piece) being broken, the way the game cracks a block being mined. */
+    private static void renderCracks(RenderLevelStageEvent event) {
+        Minecraft mc = Minecraft.getInstance();
+        if (breaking == null || mc.level == null) return;
+        int stage = Math.min(9, (int) (progress * 10));
+        if (stage < 0) return;
+        if (!(mc.level.getBlockEntity(breaking.owner()) instanceof TrackAnchorBlockEntity be)) return;
+        Connection c = be.connectionTo(breaking.other());
+        if (c == null || !c.ownedBy(breaking.owner())) return;
+        double[] r = breaking.wholePiece() ? Curves.drawnRange(breaking.owner(), c) : Curves.sectionRange(breaking.owner(), c, breaking.section());
+        CurveGeometry g = c.geometry(breaking.owner());
+        PoseStack pose = event.getPoseStack();
+        Vec3 cam = event.getCamera().getPosition();
+        MultiBufferSource.BufferSource buffers = mc.renderBuffers().crumblingBufferSource();
+        RenderType type = RenderType.crumbling(net.minecraft.client.resources.model.ModelBakery.BREAKING_LOCATIONS.get(stage));
+        VertexConsumer vc = buffers.getBuffer(type);
+        pose.pushPose();
+        pose.translate(-cam.x, -cam.y, -cam.z);
+        final double step = 0.125;
+        for (double s = r[0]; s < r[1] - 1.0E-6; s += step) {
+            double s1 = Math.min(r[1], s + step);
+            Vec3 c0 = g.pointAt(s), c1 = g.pointAt(s1);
+            Vec3 t0 = g.tangentAt(s), t1 = g.tangentAt(s1);
+            Vec3 r0 = new Vec3(-t0.z, 0, t0.x).normalize().scale(0.5), r1 = new Vec3(-t1.z, 0, t1.x).normalize().scale(0.5);
+            float v0 = (float) ((s - r[0]) % 1.0), v1 = v0 + (float) (s1 - s);
+            crackVertex(vc, pose, c0.subtract(r0), 0, v0);
+            crackVertex(vc, pose, c0.add(r0), 1, v0);
+            crackVertex(vc, pose, c1.add(r1), 1, v1);
+            crackVertex(vc, pose, c1.subtract(r1), 0, v1);
+        }
+        pose.popPose();
+        buffers.endBatch(type);
+    }
+
+    private static void crackVertex(VertexConsumer vc, PoseStack pose, Vec3 p, float u, float v) {
+        vc.addVertex(pose.last(), (float) p.x, (float) (p.y + 0.002), (float) p.z).setColor(255, 255, 255, 255).setUv(u, v)
+            .setOverlay(net.minecraft.client.renderer.texture.OverlayTexture.NO_OVERLAY).setLight(0xF000F0).setNormal(pose.last(), 0, 1, 0);
     }
 
     // ------------------------------------------------------------------ outline
@@ -102,7 +243,9 @@ public final class CurveClicks {
             shown = target(); // worked out once a frame, before the block outline is drawn
             return;
         }
-        if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_TRANSLUCENT_BLOCKS || shown == null) return;
+        if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_TRANSLUCENT_BLOCKS) return;
+        renderCracks(event);
+        if (shown == null) return;
         Minecraft mc = Minecraft.getInstance();
         CurveSections.Hit hit = shown.hit();
         if (!(mc.level.getBlockEntity(hit.owner()) instanceof TrackAnchorBlockEntity be)) return;

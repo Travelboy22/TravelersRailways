@@ -56,6 +56,7 @@ public class TravelersRailways {
                 dev.travelboy.travelersrailways.client.LittleLogisticsCurveVisuals.onClientTick());
             NeoForge.EVENT_BUS.addListener(dev.travelboy.travelersrailways.client.CurvePreview::onRenderLevel);
             NeoForge.EVENT_BUS.addListener(dev.travelboy.travelersrailways.client.CurveClicks::onInteractionKey);
+            NeoForge.EVENT_BUS.addListener(dev.travelboy.travelersrailways.client.CurveClicks::onClientTick);
             NeoForge.EVENT_BUS.addListener(dev.travelboy.travelersrailways.client.CurveClicks::onHighlight);
             NeoForge.EVENT_BUS.addListener(dev.travelboy.travelersrailways.client.CurveClicks::onRenderLevel);
             NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.entity.player.ItemTooltipEvent e) -> {
@@ -68,6 +69,8 @@ public class TravelersRailways {
             if (e.getLevel() instanceof ServerLevel level) RailNetwork.get(level).onBlockChanged(e.getPos(), e.getState());
         });
         NeoForge.EVENT_BUS.addListener(ScheduleItem::onEntityInteract);
+        NeoForge.EVENT_BUS.addListener(dev.travelboy.travelersrailways.curve.TrackClearance::onRightClickBlock);
+        NeoForge.EVENT_BUS.addListener(dev.travelboy.travelersrailways.curve.TrackClearance::onPlace);
         NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.AddReloadListenerEvent e) ->
             e.addListener(new dev.travelboy.travelersrailways.stock.LocomotiveFuels()));
         NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.tick.LevelTickEvent.Post e) -> {
