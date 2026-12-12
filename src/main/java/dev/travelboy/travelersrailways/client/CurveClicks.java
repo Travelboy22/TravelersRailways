@@ -69,10 +69,24 @@ public final class CurveClicks {
         // the piece must be in front of the block or entity under the crosshair (it lies just above the ground)
         HitResult hr = mc.hitResult;
         if (hr != null && hr.getType() != HitResult.Type.MISS) reach = Math.min(reach, hr.getLocation().distanceTo(eye) + 0.2);
+        // holding rails at the gap between two cut ends: that click joins them (and its preview shows it)
+        if (CurvePreview.joinAt(mc.level, player) != null) return null;
         CurveSections.Hit section = CurveSections.pick(mc.level, eye, look, reach, false);
+        boolean holdingRail = dev.travelboy.travelersrailways.api.RailTypes.byItem(stack) != null;
+        // holding rails, the crosshair on the ground right beside or under the track (or on a cut end, which has no
+        // rail block to see): that means the track, not a rail put down on the ground there
+        boolean nearby = false;
+        if (section == null && holdingRail && hr instanceof net.minecraft.world.phys.BlockHitResult bh && bh.getType() == HitResult.Type.BLOCK) {
+            section = CurveSections.nearest(mc.level, bh.getLocation(), 0.9, false);
+            nearby = true;
+        }
         boolean splitting = player.isShiftKeyDown() && CurvePlacement.isRailItem(stack);
-        if (dev.travelboy.travelersrailways.api.RailTypes.byItem(stack) != null) {
+        if (holdingRail) {
             CurveSections.Hit gap = CurveSections.pick(mc.level, eye, look, reach, true);
+            if (gap == null && nearby && hr != null) {
+                CurveSections.Hit g2 = CurveSections.nearest(mc.level, hr.getLocation(), 0.9, true);
+                if (g2 != null && (section == null || g2.offset() < section.offset())) gap = g2;
+            }
             if (gap != null && gap.before(section)) {
                 if (!splitting) return new Target(gap, true, false, -1, false);
                 Connection c = connection(gap);
@@ -89,17 +103,18 @@ public final class CurveClicks {
             Connection c = connection(section);
             if (c == null) return null;
             int sec = section.section(), n = Curves.segments(c, section.owner());
-            // the last section before an exact end (where a piece was cut short): carry on from that end
-            if (sec == 0 && c.freeMine() && loose(section.owner()))
-                return new Target(section, false, false, -1, true, ModNetwork.CurveSection.START_OWNER_END);
-            if (sec == n - 1 && c.freeTheirs() && loose(section.other()))
-                return new Target(section, false, false, -1, false, ModNetwork.CurveSection.START_OTHER_END);
             // anywhere on a piece with a gap: carry on from the end of the track at the nearest gap, on this side of it
             if (!c.intact()) {
                 int best = -1;
                 for (int gap : c.gaps()) if (best < 0 || Math.abs(gap - sec) < Math.abs(best - sec)) best = gap;
                 return new Target(section, false, false, best, sec < best);
             }
+            // anywhere on a piece cut short at a gap: carry on from (or join up) its cut end, the nearer if both are
+            boolean ownerFree = c.freeMine() && loose(section.owner()), otherFree = c.freeTheirs() && loose(section.other());
+            if (ownerFree && (!otherFree || sec <= n - 1 - sec))
+                return new Target(section, false, false, -1, true, ModNetwork.CurveSection.START_OWNER_END);
+            if (otherFree)
+                return new Target(section, false, false, -1, false, ModNetwork.CurveSection.START_OTHER_END);
             // an unbroken piece: say how (and don't let the click put a rail down under it)
             return new Target(section, false, false, -1, false, HINT);
         }
@@ -152,6 +167,14 @@ public final class CurveClicks {
             return;
         }
         if (!event.isUseItem() || event.getHand() != net.minecraft.world.InteractionHand.MAIN_HAND) return;
+        if (t.split() < 0 && !t.gap() && t.startEnd() < 0 && !mc.player.isShiftKeyDown()
+            && dev.travelboy.travelersrailways.api.RailTypes.byItem(mc.player.getMainHandItem()) != null) {
+            // right-click on the track with rails: a rail can't go there; say how to build on from it instead
+            mc.player.displayClientMessage(net.minecraft.network.chat.Component.translatable("travelersrailways.curve.use_sneak"), true);
+            event.setSwingHand(false);
+            event.setCanceled(true);
+            return;
+        }
         if (t.startEnd() == HINT) {
             mc.player.displayClientMessage(net.minecraft.network.chat.Component.translatable("travelersrailways.curve.split_hint"), true);
             event.setSwingHand(false);

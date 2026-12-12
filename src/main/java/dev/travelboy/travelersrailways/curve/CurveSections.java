@@ -94,6 +94,37 @@ public final class CurveSections {
         return best;
     }
 
+    /**
+     * The section (or, with {@code gaps}, the broken-out section) whose track passes nearest {@code at}, if one passes
+     * within {@code max} blocks of it (level distance, about the same height). For a click that landed on the
+     * ground right beside or under the track rather than on the track itself.
+     */
+    @Nullable
+    public static Hit nearest(Level level, Vec3 at, double max, boolean gaps) {
+        Hit best = null;
+        double bestD = max * max;
+        for (TrackAnchorBlockEntity be : anchorsNear(level, at, CurvePlacement.range())) {
+            if (be.isRemoved()) continue;
+            BlockPos owner = be.getBlockPos();
+            for (Connection c : be.owned()) {
+                if (!new net.minecraft.world.phys.AABB(owner).minmax(new net.minecraft.world.phys.AABB(c.other())).inflate(2).contains(at)) continue;
+                CurveGeometry g = c.geometry(owner);
+                double[] range = Curves.drawnRange(owner, c);
+                int n = Curves.segments(c, owner);
+                double len = (range[1] - range[0]) / n;
+                for (double s = range[0] + SAMPLE / 2; s < range[1]; s += SAMPLE) {
+                    int section = Math.min(n - 1, (int) Math.floor((s - range[0]) / len));
+                    if (c.hasGap(section) != gaps) continue;
+                    Vec3 p = g.pointAt(s);
+                    if (Math.abs(p.y - at.y) > 1.1) continue;
+                    double dx = p.x - at.x, dz = p.z - at.z, d = dx * dx + dz * dz;
+                    if (d < bestD) { bestD = d; best = new Hit(owner, c.other(), section, p, at.distanceTo(p), d); }
+                }
+            }
+        }
+        return best;
+    }
+
     /** The middle of a section, for checking that a player can reach it. */
     @Nullable
     public static Vec3 middle(Level level, BlockPos owner, BlockPos other, int section) {
