@@ -135,6 +135,11 @@ public final class CurveClicks {
         return new Target(section, false, player.isShiftKeyDown(), -1, false);
     }
 
+    private static boolean onRailBlock(Minecraft mc) {
+        return mc.hitResult instanceof net.minecraft.world.phys.BlockHitResult bh && bh.getType() == HitResult.Type.BLOCK
+            && mc.level.getBlockState(bh.getBlockPos()).is(net.minecraft.tags.BlockTags.RAILS);
+    }
+
     /** A loose end with no rail block of its own to click (a cut end, or a diagonal end): one to carry on from. */
     private static boolean openEnd(net.minecraft.core.BlockPos end, boolean cut) {
         return loose(end) && (cut || dev.travelboy.travelersrailways.block.TrackAnchorBlock.isJoint(Minecraft.getInstance().level.getBlockState(end)));
@@ -208,7 +213,8 @@ public final class CurveClicks {
             return;
         }
         if (!event.isUseItem() || event.getHand() != net.minecraft.world.InteractionHand.MAIN_HAND) return;
-        if (!t.gap() && t.split() < 0 && t.startEnd() < 0 && dev.travelboy.travelersrailways.curve.CurveVehicles.isVehicleItem(mc.player.getMainHandItem())) {
+        if (!t.gap() && t.split() < 0 && t.startEnd() < 0 && dev.travelboy.travelersrailways.curve.CurveVehicles.isVehicleItem(mc.player.getMainHandItem())
+            && !onRailBlock(mc)) { // a rail block (a curve's end block, say) takes the cart as any rail does
             // a cart or vehicle put down right here on the curve
             send(hit, hit.section(), ModNetwork.CurveSection.PLACE_VEHICLE);
             event.setSwingHand(true);

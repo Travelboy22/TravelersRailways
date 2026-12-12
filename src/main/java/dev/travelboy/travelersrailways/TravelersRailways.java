@@ -58,6 +58,7 @@ public class TravelersRailways {
         });
         MinecraftForge.EVENT_BUS.addListener(ScheduleItem::onEntityInteract);
         MinecraftForge.EVENT_BUS.addListener(dev.travelboy.travelersrailways.curve.TrackClearance::onRightClickBlock);
+        MinecraftForge.EVENT_BUS.addListener(dev.travelboy.travelersrailways.curve.CurveVehicles::onJoin);
         MinecraftForge.EVENT_BUS.addListener(dev.travelboy.travelersrailways.curve.TrackClearance::onPlace);
         MinecraftForge.EVENT_BUS.addListener((net.minecraftforge.event.AddReloadListenerEvent e) ->
             e.addListener(new dev.travelboy.travelersrailways.stock.LocomotiveFuels()));
