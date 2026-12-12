@@ -146,6 +146,50 @@ public class CurveGameTests {
         return cart;
     }
 
+    /**
+     * A cart pushed back the way it came across a joint between two pieces (here, a curve split at a gap and joined
+     * up again) rides on to the piece before it, as it does going forwards; it doesn't drop off the track there.
+     */
+    @GameTest(template = "empty24", timeoutTicks = 300)
+    public static void cartReversesThroughJoint(GameTestHelper h) {
+        floor(h);
+        var level = h.getLevel();
+        BlockPos ra = new BlockPos(2, 1, 2), rb = new BlockPos(12, 1, 12);
+        for (int z = 0; z <= 1; z++) h.setBlock(new BlockPos(2, 1, z), Blocks.RAIL.defaultBlockState().setValue(RailBlock.SHAPE, RailShape.NORTH_SOUTH));
+        h.setBlock(ra, Blocks.RAIL.defaultBlockState().setValue(RailBlock.SHAPE, RailShape.NORTH_SOUTH));
+        h.assertTrue(Curves.create(level, h.absolutePos(ra), EndDir.S, h.absolutePos(rb), EndDir.W, dev.travelboy.travelersrailways.api.RailTypes.RAIL) != null, "curve not built");
+        BlockPos pa = h.absolutePos(ra), pb = h.absolutePos(rb);
+        BlockPos owner = pa.asLong() < pb.asLong() ? pa : pb, other = owner == pa ? pb : pa;
+        var whole = ((TrackAnchorBlockEntity) level.getBlockEntity(owner)).connectionTo(other);
+        int gap = Curves.segments(whole, owner) / 2;
+        var player = h.makeMockPlayer(net.minecraft.world.level.GameType.CREATIVE);
+        h.assertTrue(Curves.breakSection(level, owner, other, gap, player), "breaking a section failed");
+        player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new net.minecraft.world.item.ItemStack(Items.RAIL, 10));
+        h.assertTrue(Curves.splitAt(level, owner, other, gap, player, net.minecraft.world.InteractionHand.MAIN_HAND, true), "split failed");
+        double[] r = Curves.sectionRange(owner, whole, gap);
+        Curves.Join join = Curves.joinNear(level, whole.geometry(owner).pointAt((r[0] + r[1]) / 2), dev.travelboy.travelersrailways.api.RailTypes.RAIL);
+        h.assertTrue(join != null && Curves.join(level, join, player, dev.travelboy.travelersrailways.api.RailTypes.RAIL), "join failed");
+        var c = cart(h, 2, 1, 2, 0, 0.6);
+        int[] phase = {0};
+        h.onEachTick(() -> {
+            var ride = dev.travelboy.travelersrailways.curve.CurveRiding.ride(c);
+            // once well past the first joint, push it back the way it came
+            if (phase[0] == 0 && ride != null && !ride.key().equals(dev.travelboy.travelersrailways.curve.CurveRiding.PieceKey.of(pa, ride.piece.other()))
+                && ride.s > 0.3) {
+                phase[0] = 1;
+                c.setDeltaMovement(c.getDeltaMovement().scale(-3));
+            }
+            if (phase[0] == 1) {
+                boolean onRail = level.getBlockState(c.blockPosition()).is(net.minecraft.tags.BlockTags.RAILS);
+                h.assertTrue(ride != null || onRail, "the cart dropped off the track going backwards at " + c.position().subtract(net.minecraft.world.phys.Vec3.atLowerCornerOf(h.absolutePos(BlockPos.ZERO))));
+            }
+        });
+        h.succeedWhen(() -> {
+            h.assertTrue(phase[0] == 1, "the cart never got past the first joint");
+            h.assertTrue(c.getZ() - h.absolutePos(BlockPos.ZERO).getZ() < 2.6, "the cart should have come all the way back off the curve");
+        });
+    }
+
     /** A plain minecart rolls round a (powered) 90-degree curve piece and carries on along the rails after it. */
     @GameTest(template = "empty24", timeoutTicks = 200)
     public static void cartRidesCurve(GameTestHelper h) {

@@ -237,7 +237,7 @@ public final class CurveRiding {
             return;
         }
         if (ride.s <= 0 && ride.speed < 0) {
-            leaveStart(cart, ride, -ride.s);
+            leaveStart(level, cart, ride, -ride.s);
             return;
         }
         place(cart, ride);
@@ -263,29 +263,49 @@ public final class CurveRiding {
 
     private static void leaveFar(ServerLevel level, AbstractMinecart cart, Ride ride, double overshoot) {
         BlockPos end = ride.piece.other();
-        // a piece continuing straight on from the far end: keep riding without touching vanilla movement
-        if (level.getBlockEntity(end) instanceof TrackAnchorBlockEntity be) {
-            Connection next = be.connection(ride.piece.theirs().opposite());
-            if (next != null) {
-                Ride r = new Ride(end, next, Math.min(overshoot, 0.5), Math.abs(ride.speed));
-                r.yawOffset = ride.yawOffset;
-                r.ahead = ride.ahead;
-                r.gap = ride.gap;
-                RIDES.put(cart.getUUID(), r);
-                place(cart, r);
-                save(cart, r);
-                return;
-            }
-        }
         EndDir out = ride.piece.theirs().opposite();
-        finish(cart, ride.piece.freeTheirs() ? ride.geometry.p3 : CurveGeometry.endPoint(end), out, Math.min(overshoot, 0.45), Math.abs(ride.speed),
-            !ride.piece.freeTheirs() && level.getBlockState(end).getBlock() instanceof TrackAnchorBlock && out.cardinal() != null);
+        // a piece continuing straight on from the far end: keep riding without touching vanilla movement
+        if (carryOn(level, cart, ride, end, out, overshoot)) return;
+        if (ride.piece.freeTheirs() || out.cardinal() == null) {
+            stopAtEnd(cart, ride, ride.geometry.length); // no rail block to go on to: the end of the line
+            return;
+        }
+        finish(cart, CurveGeometry.endPoint(end), out, Math.min(overshoot, 0.45), Math.abs(ride.speed),
+            level.getBlockState(end).getBlock() instanceof TrackAnchorBlock);
     }
 
-    private static void leaveStart(AbstractMinecart cart, Ride ride, double overshoot) {
+    private static void leaveStart(ServerLevel level, AbstractMinecart cart, Ride ride, double overshoot) {
         EndDir out = ride.dir.opposite();
-        finish(cart, ride.piece.freeMine() ? ride.geometry.p0 : CurveGeometry.endPoint(ride.from), out, Math.min(overshoot, 0.45), Math.abs(ride.speed),
-            !ride.piece.freeMine() && out.cardinal() != null);
+        // going backwards through a joint: on to the piece on the other side of it, as going forwards does
+        if (carryOn(level, cart, ride, ride.from, out, overshoot)) return;
+        if (ride.piece.freeMine() || out.cardinal() == null) {
+            stopAtEnd(cart, ride, 0);
+            return;
+        }
+        finish(cart, CurveGeometry.endPoint(ride.from), out, Math.min(overshoot, 0.45), Math.abs(ride.speed), true);
+    }
+
+    /** Rides on from end block {@code end} onto the unbroken piece leaving it in {@code out}, if there is one. */
+    private static boolean carryOn(ServerLevel level, AbstractMinecart cart, Ride ride, BlockPos end, EndDir out, double overshoot) {
+        if (!(level.getBlockEntity(end) instanceof TrackAnchorBlockEntity be)) return false;
+        Connection next = be.connection(out);
+        if (next == null || !next.intact()) return false;
+        Ride r = new Ride(end, next, Math.min(overshoot, 0.5), Math.abs(ride.speed));
+        r.yawOffset = ride.yawOffset; // the direction of travel carries on, so the cart keeps facing the same way
+        r.ahead = ride.ahead;
+        r.gap = ride.gap;
+        RIDES.put(cart.getUUID(), r);
+        place(cart, r);
+        save(cart, r);
+        return true;
+    }
+
+    /** The track ends here with nothing to roll on to (no rail block): the cart stops on the end of the piece. */
+    private static void stopAtEnd(AbstractMinecart cart, Ride ride, double s) {
+        ride.s = s;
+        ride.speed = 0;
+        place(cart, ride);
+        save(cart, ride);
     }
 
     /** Back to vanilla rail movement on the end block, heading {@code out}. */
@@ -295,7 +315,7 @@ public final class CurveRiding {
         Vec3 d = out.vec();
         cart.setPos(c.x + d.x * offset, c.y, c.z + d.z * offset);
         cart.setDeltaMovement(d.scale(speed));
-        if (!onRail) cart.setDeltaMovement(d.scale(speed * 0.5)); // a diagonal end with nothing after it: the cart rolls off
+
     }
 
     // ------------------------------------------------------------------ saving
