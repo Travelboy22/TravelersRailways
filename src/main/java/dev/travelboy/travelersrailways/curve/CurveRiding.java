@@ -145,7 +145,7 @@ public final class CurveRiding {
             hs = Math.max(along, MIN_SPEED);
             Ride r = new Ride(pos.immutable(), c, Math.max(0, offset), hs);
             float travelAngle = (float) Math.toDegrees(Math.atan2(d.getStepZ(), d.getStepX()));
-            r.yawOffset = net.minecraft.util.Mth.wrapDegrees(cart.getYRot() - travelAngle);
+            r.yawOffset = facing(cart, cart.getYRot() - travelAngle);
             findAhead(cart, r, new Vec3(d.getStepX(), 0, d.getStepZ()));
             start(cart, r);
             return;
@@ -172,6 +172,16 @@ public final class CurveRiding {
             return true;
         }
         return false;
+    }
+
+    /**
+     * The cart's yaw less its direction of travel, as measured, put right: a cart that has only just been put down
+     * hasn't been turned along the track yet, and could be measured sideways. Each kind of cart faces its way of
+     * travel one way (see {@link CurveVehicles#facingOffset}), front or back: the nearer of those two.
+     */
+    static float facing(AbstractMinecart cart, float measured) {
+        float m = net.minecraft.util.Mth.wrapDegrees(measured), a = CurveVehicles.facingOffset(cart), b = a + 180;
+        return net.minecraft.util.Mth.wrapDegrees(Math.abs(net.minecraft.util.Mth.wrapDegrees(m - a)) <= Math.abs(net.minecraft.util.Mth.wrapDegrees(m - b)) ? a : b);
     }
 
     /** Remembers the nearest car of the same train ahead of this one, and the gap to it. */
@@ -379,7 +389,7 @@ public final class CurveRiding {
         Connection c = be.connection(dir);
         if (c == null) return null;
         Ride r = new Ride(from, c, t.getDouble("s"), t.getDouble("speed"));
-        r.yawOffset = t.getFloat("yawOffset");
+        r.yawOffset = facing(cart, t.getFloat("yawOffset")); // (carts put down sideways by 1.6.17 straighten out)
         return r;
     }
 
@@ -411,10 +421,7 @@ public final class CurveRiding {
         boolean forward = t.x * heading.x + t.z * heading.z >= 0;
         Ride r = forward ? new Ride(a, fromA, bestS, 0) : new Ride(b, fromB, g.length - bestS, 0);
         Vec3 travel = forward ? t : t.scale(-1);
-        // a cart just put down hasn't been turned along any track yet: every mod faces its carts a whole quarter turn
-        // (or none) from the way they go, so round to that
-        float offset = net.minecraft.util.Mth.wrapDegrees(cart.getYRot() - (float) Math.toDegrees(Math.atan2(travel.z, travel.x)));
-        r.yawOffset = net.minecraft.util.Mth.wrapDegrees(Math.round(offset / 90f) * 90f);
+        r.yawOffset = facing(cart, cart.getYRot() - (float) Math.toDegrees(Math.atan2(travel.z, travel.x)));
         RIDES.put(cart.getUUID(), r);
         save(cart, r);
         return true;

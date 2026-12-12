@@ -1,4 +1,15 @@
-# Traveler's Railways 1.6.17 (Minecraft 1.21.1 NeoForge and 1.20.1 Forge)
+# Traveler's Railways 1.6.18 (Minecraft 1.21.1 NeoForge and 1.20.1 Forge)
+
+## New in 1.6.18
+
+- **Fixed**: a minecart put down on a curve appeared where a rail block would have held it and then slid over onto
+  the track. It now appears on the track straight away.
+- **Fixed**: about half the minecarts put down on a curve stood sideways across it. Every kind of cart now faces
+  along the track (vanilla carts and those built on them, Railcraft locomotives, Little Logistics). Carts already
+  standing sideways on a curve straighten out when their area loads.
+- **Fixed**: holding a minecart, the end block of a curve (a real rail block) didn't take it: the click went to the
+  curve next to it. A rail block takes a cart as any rail does.
+- **Fixed**: where a curve runs through a joint (two pieces meeting), a minecart couldn't be put down at all.
 
 ## New in 1.6.17
 

@@ -65,34 +65,74 @@ public final class CurveVehicles {
     }
 
     /**
-     * Any other cart item: it is used on a rail block made for the moment where the track runs (seen by nobody, gone
-     * again the same tick), the way it would be used on a real rail; the cart it puts down is then set on the curve.
+     * Which way round a kind of cart faces the way it goes, as the difference between its yaw and the angle of its
+     * direction of travel: vanilla carts (and the many carts built on them) +180, Railcraft locomotives 0, Little
+     * Logistics +90. A cart just put down hasn't been turned along any track yet, so this decides how it faces.
+     */
+    static float facingOffset(AbstractMinecart cart) {
+        String cls = cart.getClass().getName().toLowerCase(java.util.Locale.ROOT);
+        if (cls.contains("littlelogistics") || cls.contains("murad")) return 90;
+        if (cls.contains("railcraft") && cls.contains("locomotive")) return 0;
+        return 180;
+    }
+
+    /** A cart being put down on a curve this moment: where it goes, and the way it goes. */
+    private record Pending(Vec3 at, Vec3 travel) {}
+    @org.jetbrains.annotations.Nullable private static Pending pending;
+
+    /**
+     * A cart joining the world while one is being put down on a curve: it starts out right there on the track,
+     * facing along it, before any player is told about it (it doesn't slide over from where the item put it).
+     */
+    public static void onJoin(net.neoforged.neoforge.event.entity.EntityJoinLevelEvent event) {
+        Pending p = pending;
+        if (p == null || event.getLevel().isClientSide() || !(event.getEntity() instanceof AbstractMinecart cart)) return;
+        if (cart.position().distanceToSqr(p.at()) > 9) return;
+        float yaw = (float) Math.toDegrees(Math.atan2(p.travel().z, p.travel().x)) + facingOffset(cart);
+        cart.moveTo(p.at().x, p.at().y, p.at().z, net.minecraft.util.Mth.wrapDegrees(yaw), 0);
+        cart.setDeltaMovement(Vec3.ZERO);
+    }
+
+    /**
+     * Any other cart item: it is used on a rail where the track runs (the end block itself, near a curve's end, or
+     * else a rail block made for the moment, seen by nobody and gone again the same tick), the way it would be used
+     * on any rail; the cart it puts down starts out on the curve and rides it.
      */
     private static boolean placeAnyCart(ServerLevel level, BlockPos owner, BlockPos other, CurveGeometry g, double s, Player player,
                                         InteractionHand hand, Vec3 look) {
         Vec3 p = g.pointAt(s), t = g.tangentAt(s);
+        Vec3 travel = new Vec3(t.x, 0, t.z).normalize();
+        if (travel.dot(look) < 0) travel = travel.scale(-1);
         BlockPos at = BlockPos.containing(p.x, p.y + 0.05, p.z);
         BlockState was = level.getBlockState(at);
-        if (!was.isAir()) return false;
+        boolean rail = was.is(net.minecraft.tags.BlockTags.RAILS);
+        if (!rail && !was.isAir()) {
+            // the track runs through a block that is taken (a joint of the curve, say): the passing rail can go just
+            // above it, since the cart starts out on the track wherever the item would put it
+            at = at.above();
+            was = level.getBlockState(at);
+            if (!was.isAir()) return false;
+        }
         RailShape shape = Math.abs(t.x) > Math.abs(t.z) ? RailShape.EAST_WEST : RailShape.NORTH_SOUTH;
         AABB around = new AABB(at).inflate(2);
         Set<UUID> before = new HashSet<>();
         for (AbstractMinecart m : level.getEntitiesOfClass(AbstractMinecart.class, around)) before.add(m.getUUID());
         // no neighbour updates, nothing sent to players: the rail is never seen
-        level.setBlock(at, Blocks.RAIL.defaultBlockState().setValue(RailBlock.SHAPE, shape), Block.UPDATE_KNOWN_SHAPE);
+        if (!rail) level.setBlock(at, Blocks.RAIL.defaultBlockState().setValue(RailBlock.SHAPE, shape), Block.UPDATE_KNOWN_SHAPE);
+        pending = new Pending(p, travel);
         try {
             ItemStack stack = player.getItemInHand(hand);
             stack.useOn(new UseOnContext(player, hand, new BlockHitResult(Vec3.atCenterOf(at), Direction.UP, at, false)));
         } finally {
-            level.setBlock(at, was, Block.UPDATE_KNOWN_SHAPE);
+            pending = null;
+            if (!rail) level.setBlock(at, was, Block.UPDATE_KNOWN_SHAPE);
         }
         boolean placed = false;
         CurveRiding.PieceKey key = CurveRiding.PieceKey.of(owner, other);
         for (AbstractMinecart m : level.getEntitiesOfClass(AbstractMinecart.class, around)) {
             if (before.contains(m.getUUID())) continue;
-            m.setPos(p.x, p.y, p.z);
             m.setDeltaMovement(Vec3.ZERO);
-            CurveRiding.attach(level, m, key, look);
+            CurveRiding.attach(level, m, key, travel);
             placed = true;
         }
         return placed;
