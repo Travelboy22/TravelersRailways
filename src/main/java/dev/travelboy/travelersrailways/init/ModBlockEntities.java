@@ -23,5 +23,5 @@ public final class ModBlockEntities {
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<SignalBlockEntity>> SIGNAL = BLOCK_ENTITIES.register("signal",
         () -> BlockEntityType.Builder.of(SignalBlockEntity::new, ModBlocks.SIGNAL_RAIL.get()).build(null));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<TrackAnchorBlockEntity>> TRACK_ANCHOR = BLOCK_ENTITIES.register("track_anchor",
-        () -> BlockEntityType.Builder.of(TrackAnchorBlockEntity::new, ModBlocks.TRACK_ANCHOR.get()).build(null));
+        () -> BlockEntityType.Builder.of(TrackAnchorBlockEntity::new, ModBlocks.TRACK_ANCHOR.get(), ModBlocks.TRACK_JOINT.get()).build(null));
 }

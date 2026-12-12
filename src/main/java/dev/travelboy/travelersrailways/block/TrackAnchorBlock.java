@@ -58,6 +58,16 @@ public class TrackAnchorBlock extends BaseRailBlock implements EntityBlock {
         return state.getValue(DIAGONAL) ? net.minecraft.world.phys.shapes.Shapes.empty() : super.getShape(state, level, pos, ctx);
     }
 
+    /** True for any block holding curve pieces: a rail end block, or a joint / cut end with no rail of its own. */
+    public static boolean isTrackEnd(BlockState s) {
+        return s.getBlock() instanceof TrackAnchorBlock || s.getBlock() instanceof TrackJointBlock;
+    }
+
+    /** True for a block holding curve pieces with no rail of its own: a diagonal joint, or a cut-short curve's exact end. */
+    public static boolean isJoint(BlockState s) {
+        return s.getBlock() instanceof TrackJointBlock || (s.getBlock() instanceof TrackAnchorBlock && s.getValue(DIAGONAL));
+    }
+
     @Override
     public Property<RailShape> getShapeProperty() {
         return SHAPE;
@@ -107,7 +117,9 @@ public class TrackAnchorBlock extends BaseRailBlock implements EntityBlock {
 
     @Override
     protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean moved) {
-        if (!state.is(newState.getBlock()) && level instanceof ServerLevel server && level.getBlockEntity(pos) instanceof TrackAnchorBlockEntity be) {
+        // (turning into a joint block keeps the pieces: see TrackAnchorBlockEntity#onLoad)
+        if (!state.is(newState.getBlock()) && !(newState.getBlock() instanceof TrackJointBlock)
+            && level instanceof ServerLevel server && level.getBlockEntity(pos) instanceof TrackAnchorBlockEntity be) {
             Curves.anchorRemoved(server, pos, be);
         }
         super.onRemove(state, level, pos, newState, moved);

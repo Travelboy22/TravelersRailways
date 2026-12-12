@@ -27,4 +27,8 @@ public final class ModBlocks {
         () -> new SignalRailBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.DETECTOR_RAIL).lightLevel(s -> 3)));
     public static final DeferredBlock<TrackAnchorBlock> TRACK_ANCHOR = BLOCKS.register("track_anchor",
         () -> new TrackAnchorBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.RAIL)));
+    /** A joint inside a curve, or a cut-short curve's exact end: no rail of its own (see {@link dev.travelboy.travelersrailways.block.TrackJointBlock}). */
+    public static final DeferredBlock<dev.travelboy.travelersrailways.block.TrackJointBlock> TRACK_JOINT = BLOCKS.register("track_joint",
+        () -> new dev.travelboy.travelersrailways.block.TrackJointBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.RAIL).noCollission().noLootTable()
+            .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK)));
 }

@@ -5,6 +5,7 @@ import dev.travelboy.travelersrailways.block.TrackAnchorBlockEntity;
 import dev.travelboy.travelersrailways.train.Trains;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
@@ -27,6 +28,8 @@ public final class CurveRiding {
     private CurveRiding() {}
 
     private static final String TAG = "travelersrailways_ride";
+    /** How hard a rider's movement keys push a plain cart along a curve (per tick), and up to what speed. */
+    private static final double RIDER_PUSH = 0.01, RIDER_TOP_SPEED = 0.15;
     private static final double SLOPE_ACCEL = 0.0078125 / Math.sqrt(0.5); // vanilla slope pull, per unit of rise
     private static final double MIN_SPEED = 0.01;
 
@@ -125,6 +128,7 @@ public final class CurveRiding {
         if (riding(cart) || Trains.ignored(cart)) return;
         if (!(level.getBlockEntity(pos) instanceof TrackAnchorBlockEntity be)) return;
         Vec3 v = cart.getDeltaMovement();
+        if (bufferStop(level, pos, be, cart, v)) return;
         double hs = Math.sqrt(v.x * v.x + v.z * v.z);
         if (hs < MIN_SPEED) return;
         for (Connection c : be.connections()) {
@@ -146,6 +150,28 @@ public final class CurveRiding {
             start(cart, r);
             return;
         }
+    }
+
+    /**
+     * A curve's end block with no track beyond it (no piece that way, no rail in the next block) is the end of the
+     * line: a cart rolling out that way stops on it, instead of running off the end onto the ground. True if stopped.
+     */
+    private static boolean bufferStop(ServerLevel level, BlockPos pos, TrackAnchorBlockEntity be, AbstractMinecart cart, Vec3 v) {
+        BlockState state = level.getBlockState(pos);
+        if (!(state.getBlock() instanceof TrackAnchorBlock) || state.getValue(TrackAnchorBlock.DIAGONAL)) return false;
+        net.minecraft.world.level.block.state.properties.RailShape shape = state.getValue(TrackAnchorBlock.SHAPE);
+        for (Direction d : shape == net.minecraft.world.level.block.state.properties.RailShape.NORTH_SOUTH
+            ? new Direction[] {Direction.NORTH, Direction.SOUTH} : new Direction[] {Direction.EAST, Direction.WEST}) {
+            if (v.x * d.getStepX() + v.z * d.getStepZ() <= 1.0E-4) continue; // not heading that way
+            if (be.connection(EndDir.of(d)) != null) continue; // a curve piece goes on that way
+            if (dev.travelboy.travelersrailways.rail.RailGeometry.next(level, pos, d, false) != null) continue; // rails go on
+            double offset = (cart.getX() - (pos.getX() + 0.5)) * d.getStepX() + (cart.getZ() - (pos.getZ() + 0.5)) * d.getStepZ();
+            if (offset < 0) return false; // not yet at the middle: let it roll up to it
+            cart.setPos(pos.getX() + 0.5, cart.getY(), pos.getZ() + 0.5);
+            cart.setDeltaMovement(Vec3.ZERO);
+            return true;
+        }
+        return false;
     }
 
     /** Remembers the nearest car of the same train ahead of this one, and the gap to it. */
@@ -208,6 +234,20 @@ public final class CurveRiding {
             if (!powered && !inTrain) {
                 Vec3 push = cart.getDeltaMovement().subtract(ride.lastVelocity);
                 if (push.lengthSqr() > 1.0E-8) ride.speed += push.dot(ride.speed < 0 ? t.scale(-1) : t) * Math.signum(ride.speed == 0 ? 1 : ride.speed);
+            }
+            // a player riding a plain cart nudges it along with the movement keys, as on ordinary rails: only up to a
+            // walking pace, and only along the track
+            if (!powered && !inTrain && cart.getFirstPassenger() instanceof net.minecraft.world.entity.player.Player rider
+                && (rider.zza != 0 || rider.xxa != 0)) {
+                double yaw = Math.toRadians(rider.getYRot());
+                Vec3 forward = new Vec3(-Math.sin(yaw), 0, Math.cos(yaw)), left = new Vec3(Math.cos(yaw), 0, Math.sin(yaw));
+                Vec3 wish = forward.scale(rider.zza).add(left.scale(rider.xxa));
+                Vec3 flat = new Vec3(t.x, 0, t.z);
+                if (wish.lengthSqr() > 1.0E-6 && flat.lengthSqr() > 1.0E-6) {
+                    double along = wish.normalize().dot(flat.normalize());
+                    boolean slow = Math.abs(ride.speed) < RIDER_TOP_SPEED;
+                    if (slow || Math.signum(along) != Math.signum(ride.speed)) ride.speed += RIDER_PUSH * along;
+                }
             }
             // slopes: rising track slows, falling track speeds up (in the direction of travel)
             ride.speed -= SLOPE_ACCEL * t.y * Math.signum(ride.speed == 0 ? 1 : ride.speed);

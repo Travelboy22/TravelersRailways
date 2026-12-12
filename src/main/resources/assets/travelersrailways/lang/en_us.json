@@ -49,6 +49,7 @@
   "travelersrailways.message.straight_rail": "Stations and signals go on straight rails",
   "travelersrailways.message.signal_full": "This signal already guards both directions",
   "block.travelersrailways.track_anchor": "Curve End",
+  "block.travelersrailways.track_joint": "Curve Joint",
   "travelersrailways.curve.same_block": "The two ends are the same block",
   "travelersrailways.curve.wrong_way": "The ends don't face each other",
   "travelersrailways.curve.too_long": "Too long (longest piece: %s blocks)",
