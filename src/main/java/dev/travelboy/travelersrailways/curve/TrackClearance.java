@@ -64,6 +64,17 @@ public final class TrackClearance {
         Level level = event.getLevel();
         // laying a curve, or starting one from a rail end, is the curve tools' business
         if (CurvePlacement.isRailItem(stack) && (CurvePlacement.selection(stack) != null || CurvePlacement.startFrom(level, event.getPos(), player) != null)) return;
+        // holding rails, right-clicking the gap between two cut-short ends: join them up again
+        var railType = dev.travelboy.travelersrailways.api.RailTypes.byItem(stack);
+        if (railType != null && railType.curves) {
+            Curves.Join join = Curves.joinNear(level, event.getHitVec().getLocation(), railType);
+            if (join != null) {
+                event.setCanceled(true);
+                event.setCancellationResult(net.minecraft.world.InteractionResult.sidedSuccess(level.isClientSide));
+                if (level instanceof net.minecraft.server.level.ServerLevel server) Curves.join(server, join, player, railType);
+                return;
+            }
+        }
         BlockPlaceContext ctx = new BlockPlaceContext(new UseOnContext(player, event.getHand(), event.getHitVec()));
         if (!trackThrough(level, ctx.getClickedPos())) return;
         event.setUseItem(TriState.FALSE);

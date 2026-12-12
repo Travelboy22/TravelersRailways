@@ -195,6 +195,56 @@ public class TrackPartsGameTests {
         h.succeed();
     }
 
+    /**
+     * The two halves of a curve split at a gap can be joined again (right-click the gap holding rails): the new piece
+     * follows the old track, and the track runs through from end to end once more.
+     */
+    @GameTest(template = "empty24", timeoutTicks = 60)
+    public static void curveRejoinAfterSplit(GameTestHelper h) {
+        floor(h);
+        var level = h.getLevel();
+        BlockPos ra = new BlockPos(2, 1, 2), rb = new BlockPos(12, 1, 12);
+        h.setBlock(ra, Blocks.RAIL.defaultBlockState().setValue(RailBlock.SHAPE, RailShape.NORTH_SOUTH));
+        h.assertTrue(Curves.create(level, h.absolutePos(ra), EndDir.S, h.absolutePos(rb), EndDir.W, RailTypes.RAIL) != null, "curve not built");
+        BlockPos pa = h.absolutePos(ra), pb = h.absolutePos(rb);
+        BlockPos owner = pa.asLong() < pb.asLong() ? pa : pb, other = owner == pa ? pb : pa;
+        Connection whole = ((TrackAnchorBlockEntity) level.getBlockEntity(owner)).connectionTo(other);
+        var old = whole.geometry(owner);
+        int n = Curves.segments(whole, owner), gap = n / 2;
+        var player = h.makeMockPlayer(GameType.SURVIVAL);
+        h.assertTrue(Curves.breakSection(level, owner, other, gap, player), "breaking a section failed");
+        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.RAIL, 10));
+        h.assertTrue(Curves.splitAt(level, owner, other, gap, player, InteractionHand.MAIN_HAND, true), "splitting failed");
+        dev.travelboy.travelersrailways.curve.CurvePlacement.cancel(player, player.getMainHandItem());
+        h.assertTrue(Curves.follow(level, pa, EndDir.S) == null, "split: the track should stop at the gap");
+
+        double[] r = Curves.sectionRange(owner, whole, gap);
+        var click = old.pointAt((r[0] + r[1]) / 2);
+        Curves.Join join = Curves.joinNear(level, click, RailTypes.RAIL);
+        h.assertTrue(join != null, "the two cut ends should be found from the gap");
+        // aiming a new curve near a cut end picks that end
+        h.assertTrue(Curves.looseEndNear(level, old.pointAt(r[0]), 1.5, null) != null, "a cut end should be found near it");
+        int before = player.getInventory().countItem(Items.RAIL);
+        h.assertTrue(Curves.join(level, join, player, RailTypes.RAIL), "joining failed");
+        h.assertTrue(player.getInventory().countItem(Items.RAIL) < before, "joining should use rails");
+        // the track runs through again, along the old line
+        var through = Curves.follow(level, pa, EndDir.S);
+        h.assertTrue(through != null && through.end().equals(pb), "joined: the track should run from end to end");
+        h.assertTrue(Math.abs(through.length() - old.length) < 0.1, "joined: the track should be as long as before, " + through.length() + " vs " + old.length);
+        for (var key : through.pieces()) {
+            BlockPos from = BlockPos.of(key.a());
+            Connection c = ((TrackAnchorBlockEntity) level.getBlockEntity(from)).connectionTo(BlockPos.of(key.b()));
+            var g = c.geometry(from);
+            for (double s = 0; s <= g.length; s += 0.25) {
+                var p = g.pointAt(s);
+                double best = Double.MAX_VALUE;
+                for (double t = 0; t <= old.length; t += 0.02) best = Math.min(best, old.pointAt(t).distanceTo(p));
+                h.assertTrue(best < 0.05, "joined track strays from the old line by " + best);
+            }
+        }
+        h.succeed();
+    }
+
     /** Broken-out sections leave their blocks free: a block or rail can go in a gap. */
     @GameTest(template = "empty24", timeoutTicks = 60)
     public static void curveGapIsFree(GameTestHelper h) {

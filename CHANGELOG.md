@@ -1,4 +1,15 @@
-# Traveler's Railways 1.6.6 (Minecraft 1.21.1 NeoForge and 1.20.1 Forge)
+# Traveler's Railways 1.6.7 (Minecraft 1.21.1 NeoForge and 1.20.1 Forge)
+
+## New in 1.6.7
+
+The two halves of a split curve can be joined again. Worlds from 1.6.6 load as they are.
+
+- **New**: once a curve has been split at a gap (sneak-right-click with rails), its two halves end facing each
+  other across the gap. Hold rails and right-click the gap to join them again: the new piece follows the line
+  the old track took, and trains run through from end to end once more. It costs rails like any other piece.
+- **New**: when laying a new curve, aiming close to the end of a split curve picks that end, so you can also
+  join the halves (or run a new curve into either one) by sneak-right-clicking one end and right-clicking the
+  other.
 
 ## New in 1.6.6
 

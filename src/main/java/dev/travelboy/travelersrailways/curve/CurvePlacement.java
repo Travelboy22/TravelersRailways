@@ -117,6 +117,9 @@ public final class CurvePlacement {
     /** Where the second click points: the end of another rail, or a free spot with the direction the player faces. */
     @Nullable
     public static End targetFrom(Level level, BlockHitResult hit, Player player, End start) {
+        // the exact end of a cut-short piece has no rail block to aim at: aiming close to it is enough
+        End loose = Curves.looseEndNear(level, hit.getLocation(), 1.5, start.pos());
+        if (loose != null) return loose;
         BlockPos pos = hit.getBlockPos();
         BlockState s = level.getBlockState(pos);
         if (s.getBlock() instanceof TrackAnchorBlock && level.getBlockEntity(pos) instanceof TrackAnchorBlockEntity be) {
