@@ -46,6 +46,8 @@ public final class CurvePreview {
         }
         CurvePlacement.End start = selection(player);
         if (start == null) {
+            Curves.Join raw = rawJoin(mc.level, player);
+            if (raw == null || !raw.equals(dismissed)) dismissed = null; // looked away: the next one shows again
             current = joinAt(mc.level, player);
             if (current != null && ++ticks % 4 == 0)
                 player.displayClientMessage(Component.translatable("travelersrailways.curve.preview_join", current.cost()).withStyle(ChatFormatting.GREEN), true);
@@ -68,14 +70,44 @@ public final class CurvePreview {
      */
     @Nullable
     public static CurvePlacement.Plan joinAt(net.minecraft.world.level.Level level, net.minecraft.world.entity.player.Player player) {
+        Curves.Join j = rawJoin(level, player);
+        if (j == null || j.equals(dismissed)) return null;
+        var type = dev.travelboy.travelersrailways.api.RailTypes.byItem(player.getMainHandItem());
+        return new CurvePlacement.Plan(new CurvePlacement.End(j.a(), j.da()), new CurvePlacement.End(j.b(), j.db()),
+            Curves.geometry(level, j.a(), j.da(), j.b(), j.db()), null, Curves.cost(level, j.a(), j.da(), j.b(), j.db(), type));
+    }
+
+    /** The join a left-click put away: not offered again until the player looks away from it. */
+    @Nullable private static Curves.Join dismissed;
+
+    /** The two cut ends the player is aiming between, holding rails with no curve started, or null. */
+    @Nullable
+    public static Curves.Join rawJoin(net.minecraft.world.level.Level level, net.minecraft.world.entity.player.Player player) {
         ItemStack stack = player.getMainHandItem();
         var type = dev.travelboy.travelersrailways.api.RailTypes.byItem(stack);
         if (type == null || !type.curves || player.isShiftKeyDown() || CurvePlacement.selection(stack) != null) return null;
         if (!(Minecraft.getInstance().hitResult instanceof net.minecraft.world.phys.BlockHitResult bh) || bh.getType() != net.minecraft.world.phys.HitResult.Type.BLOCK) return null;
-        Curves.Join j = Curves.joinNear(level, bh.getLocation(), type);
-        if (j == null) return null;
-        return new CurvePlacement.Plan(new CurvePlacement.End(j.a(), j.da()), new CurvePlacement.End(j.b(), j.db()),
-            Curves.geometry(level, j.a(), j.da(), j.b(), j.db()), null, Curves.cost(level, j.a(), j.da(), j.b(), j.db(), type));
+        return Curves.joinNear(level, bh.getLocation(), type);
+    }
+
+    /**
+     * Left-click: put away the join being offered (and the one that would be offered once a started curve is
+     * cancelled). True if there was one showing, so the click does nothing else.
+     */
+    public static boolean dismiss(net.minecraft.world.level.Level level, net.minecraft.world.entity.player.Player player) {
+        boolean showing = current != null && CurvePlacement.selection(player.getMainHandItem()) == null;
+        // the join the crosshair is on, worked out as if no curve were started (left-click cancels that too)
+        var type = dev.travelboy.travelersrailways.api.RailTypes.byItem(player.getMainHandItem());
+        if (type != null && type.curves && Minecraft.getInstance().hitResult instanceof net.minecraft.world.phys.BlockHitResult bh
+            && bh.getType() == net.minecraft.world.phys.HitResult.Type.BLOCK) {
+            Curves.Join j = Curves.joinNear(level, bh.getLocation(), type);
+            if (j != null) dismissed = j;
+        }
+        if (showing) {
+            current = null;
+            player.displayClientMessage(Component.empty(), true);
+        }
+        return showing;
     }
 
     /** Problems where the shape drawn would only confuse (it points the wrong way, or nowhere): just the ends are shown. */

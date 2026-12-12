@@ -42,6 +42,15 @@ public class TrackAnchorBlock extends BaseRailBlock implements EntityBlock {
         builder.add(SHAPE, DIAGONAL, CUSTOM, WATERLOGGED);
     }
 
+    /**
+     * A joint inside a curve, or the exact end of a cut-short curve, has nothing to see: nothing to aim at either,
+     * so the crosshair goes on to the track or the ground (no floating outline, no breaking it by accident).
+     */
+    @Override
+    public net.minecraft.world.phys.shapes.VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, net.minecraft.world.phys.shapes.CollisionContext ctx) {
+        return state.getValue(DIAGONAL) ? net.minecraft.world.phys.shapes.Shapes.empty() : super.getShape(state, level, pos, ctx);
+    }
+
     @Override
     public Property<RailShape> getShapeProperty() {
         return SHAPE;

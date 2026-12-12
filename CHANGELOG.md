@@ -1,4 +1,14 @@
-# Traveler's Railways 1.6.8 (Minecraft 1.21.1 NeoForge and 1.20.1 Forge)
+# Traveler's Railways 1.6.9 (Minecraft 1.21.1 NeoForge and 1.20.1 Forge)
+
+## New in 1.6.9
+
+- **Fixed**: a left-click didn't put away the offer to join two cut curve ends ("Right-click to join the two
+  ends"). It does now, and the offer stays away until you look somewhere else; looking back at the gap offers
+  it again. Left-click still cancels a curve you have started, and the join offer doesn't pop up straight after.
+- **Fixed**: the green join preview had the outline of the ground block drawn under it as well; now only the
+  preview shows.
+- **Fixed**: the invisible block at a curve's cut end (and at a joint inside a curve) could be aimed at, showing a
+  floating outline, and broken by accident. The crosshair now goes straight through to the track or the ground.
 
 ## New in 1.6.8
 

@@ -120,6 +120,9 @@ public final class CurveClicks {
         return new Target(section, false, player.isShiftKeyDown(), -1, false);
     }
 
+    /** When a left-click last put away a join offer (game time). */
+    private static long dismissedAt = Long.MIN_VALUE / 2;
+
     /** {@link Target#startEnd} for a click that only shows how to build on from a curve. */
     private static final int HINT = -2;
 
@@ -144,6 +147,21 @@ public final class CurveClicks {
             event.setSwingHand(false);
             event.setCanceled(true);
             return;
+        }
+        if (event.isAttack()) {
+            long now = mc.level.getGameTime();
+            if (CurvePreview.dismiss(mc.level, mc.player)) {
+                // left-click puts away the offer to join two cut ends (and doesn't dig the ground under it)
+                dismissedAt = now;
+                event.setSwingHand(false);
+                event.setCanceled(true);
+                return;
+            }
+            if (now >= dismissedAt && now - dismissedAt < 10) { // the same click, still held
+                event.setSwingHand(false);
+                event.setCanceled(true);
+                return;
+            }
         }
         Target t = target();
         if (t == null) return;
@@ -285,7 +303,8 @@ public final class CurveClicks {
 
     /** Hides the block outline when the crosshair is on a curve section in front of that block. */
     public static void onHighlight(RenderHighlightEvent.Block event) {
-        if (shown != null) event.setCanceled(true);
+        // the curve section under the crosshair is outlined instead; while a curve or join is previewed, its own lines show
+        if (shown != null || CurvePreview.current() != null) event.setCanceled(true);
     }
 
     public static void onRenderLevel(RenderLevelStageEvent event) {
