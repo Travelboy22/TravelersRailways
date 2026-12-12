@@ -90,7 +90,7 @@ public final class CurvePlacement {
     @Nullable
     public static End startFrom(Level level, BlockPos pos, Player player) {
         BlockState s = level.getBlockState(pos);
-        if (s.getBlock() instanceof TrackAnchorBlock && level.getBlockEntity(pos) instanceof TrackAnchorBlockEntity be) {
+        if (TrackAnchorBlock.isTrackEnd(s) && level.getBlockEntity(pos) instanceof TrackAnchorBlockEntity be) {
             var list = be.connections();
             if (list.size() != 1) return null;
             EndDir free = list.get(0).mine().opposite();
@@ -122,7 +122,7 @@ public final class CurvePlacement {
         if (loose != null) return loose;
         BlockPos pos = hit.getBlockPos();
         BlockState s = level.getBlockState(pos);
-        if (s.getBlock() instanceof TrackAnchorBlock && level.getBlockEntity(pos) instanceof TrackAnchorBlockEntity be) {
+        if (TrackAnchorBlock.isTrackEnd(s) && level.getBlockEntity(pos) instanceof TrackAnchorBlockEntity be) {
             var list = be.connections();
             if (list.size() != 1) return null;
             return new End(pos.immutable(), list.get(0).mine().opposite());

@@ -34,6 +34,31 @@ public class TrackAnchorBlockEntity extends BlockEntity {
         super(ModBlockEntities.TRACK_ANCHOR.get(), pos, state);
     }
 
+    /**
+     * Joints and cut ends made before 1.6.14 were rail end blocks drawn as nothing. Minecarts took them for rails
+     * (and were drawn snapped to them, half off the curve): turn them into joint blocks, keeping their pieces.
+     */
+    @Override
+    public void onLoad() {
+        super.onLoad();
+        if (!(level instanceof net.minecraft.server.level.ServerLevel server)) return;
+        BlockState s = getBlockState();
+        if (!(s.getBlock() instanceof TrackAnchorBlock) || !s.getValue(TrackAnchorBlock.DIAGONAL)) return;
+        BlockPos pos = worldPosition;
+        server.getServer().execute(() -> {
+            if (!(server.getBlockEntity(pos) instanceof TrackAnchorBlockEntity old) || !(old.getBlockState().getBlock() instanceof TrackAnchorBlock)
+                || !old.getBlockState().getValue(TrackAnchorBlock.DIAGONAL)) return;
+            CompoundTag data = old.saveWithoutMetadata();
+            boolean water = old.getBlockState().getValue(TrackAnchorBlock.WATERLOGGED);
+            server.setBlock(pos, dev.travelboy.travelersrailways.init.ModBlocks.TRACK_JOINT.get().defaultBlockState()
+                .setValue(TrackJointBlock.WATERLOGGED, water), Block.UPDATE_ALL);
+            if (server.getBlockEntity(pos) instanceof TrackAnchorBlockEntity joint) {
+                joint.load(data);
+                joint.changed();
+            }
+        });
+    }
+
     public dev.travelboy.travelersrailways.api.RailType baseType() {
         return dev.travelboy.travelersrailways.api.RailTypes.getOrRail(baseType);
     }

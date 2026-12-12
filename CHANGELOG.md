@@ -1,4 +1,17 @@
-# Traveler's Railways 1.6.13 (Minecraft 1.21.1 NeoForge and 1.20.1 Forge)
+# Traveler's Railways 1.6.14 (Minecraft 1.21.1 NeoForge and 1.20.1 Forge)
+
+## New in 1.6.14
+
+Minecarts on curves, done properly. Worlds from 1.6.13 load as they are; old curve joints update themselves.
+
+- **Fixed**: riding a minecart on a curve, holding W or S did nothing: the cart stood still. The movement keys now
+  push a cart along a curve as they do on ordinary rails, up to a walking pace.
+- **Fixed**: near a joint inside a curve or the cut end of a split curve, a minecart could be drawn half off the
+  track, as if about to fall off. Those spots were invisible rail blocks, and the game drew passing carts snapped
+  to them. They are now Curve Joints, which are not rails: carts are drawn on the curve all the way along.
+  Joints in existing worlds turn into Curve Joints by themselves when their chunk loads.
+- **Changed**: the end block of a curve with no track beyond it is the end of the line: a minecart rolling out
+  that way stops on it instead of running off onto the ground.
 
 ## New in 1.6.13
 

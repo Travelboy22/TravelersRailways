@@ -122,11 +122,11 @@ public final class Curves {
     /** True if a piece may start at {@code pos} leaving in {@code dir}. */
     public static boolean canAnchor(Level level, BlockPos pos, EndDir dir) {
         BlockState s = level.getBlockState(pos);
-        if (s.getBlock() instanceof TrackAnchorBlock) {
+        if (TrackAnchorBlock.isTrackEnd(s)) {
             if (level.getBlockEntity(pos) instanceof TrackAnchorBlockEntity be) {
                 if (!be.canAdd(dir)) return false;
                 if (be.free()) return true; // the exact end of a cut-short piece: carries straight on
-                boolean diag = s.getValue(TrackAnchorBlock.DIAGONAL);
+                boolean diag = TrackAnchorBlock.isJoint(s);
                 if (diag != dir.diagonal()) return false;
                 return diag || s.getValue(TrackAnchorBlock.SHAPE) == axisShape(dir);
             }
@@ -151,7 +151,7 @@ public final class Curves {
             BlockPos at = BlockPos.containing(p.x, p.y + 0.05, p.z);
             if (at.equals(a) || at.equals(b)) continue;
             BlockState state = level.getBlockState(at);
-            if (state.getBlock() instanceof TrackAnchorBlock) continue;
+            if (TrackAnchorBlock.isTrackEnd(state)) continue;
             if (!state.getCollisionShape(level, at).isEmpty()) return at;
         }
         return null;
@@ -177,7 +177,8 @@ public final class Curves {
     @Nullable
     private static TrackAnchorBlockEntity makeAnchor(Level level, BlockPos pos, EndDir dir, RailType laid) {
         BlockState s = level.getBlockState(pos);
-        if (!(s.getBlock() instanceof TrackAnchorBlock)) {
+        if (!TrackAnchorBlock.isTrackEnd(s)) {
+            if (dir.diagonal()) return makeJoint(level, pos, laid == RailTypes.POWERED_RAIL || laid.block() == Blocks.AIR ? RailTypes.RAIL : laid);
             // an end on an existing rail keeps that rail; an end on an empty spot is made of the rail being laid
             RailType base = plainType(s);
             if (base == null) base = laid == RailTypes.POWERED_RAIL || laid.block() == Blocks.AIR ? RailTypes.RAIL : laid;
@@ -321,7 +322,7 @@ public final class Curves {
             if (at.equals(owner) || at.equals(other)) return null;
             if (at.equals(avoid)) continue;
             BlockState state = level.getBlockState(at);
-            if (state.getBlock() instanceof TrackAnchorBlock || !state.canBeReplaced()) continue;
+            if (TrackAnchorBlock.isTrackEnd(state) || !state.canBeReplaced()) continue;
             return new Cut(s, at.immutable());
         }
         return NO_ROOM;
@@ -514,7 +515,7 @@ public final class Curves {
             if (d >= bestD || Math.abs(mid.y - at.y) > 1.1) continue;
             EndDir dir = null;
             BlockState s = level.getBlockState(pos);
-            if (s.getBlock() instanceof TrackAnchorBlock && level.getBlockEntity(pos) instanceof TrackAnchorBlockEntity be) {
+            if (TrackAnchorBlock.isTrackEnd(s) && level.getBlockEntity(pos) instanceof TrackAnchorBlockEntity be) {
                 if (be.connections().size() == 1) dir = be.connections().get(0).mine().opposite();
             } else if (plainType(s) != null) {
                 // the end of a straight line of rails, facing the way the new piece comes in
@@ -592,10 +593,13 @@ public final class Curves {
 
     /** An end with no block of its own (a cut-short piece's exact end): an invisible end block holding it. */
     private static TrackAnchorBlockEntity makeFreeEnd(Level level, BlockPos pos, RailType type) {
+        return makeJoint(level, pos, type);
+    }
+
+    /** A block holding pieces with no rail of its own: a diagonal joint, or a cut-short piece's exact end. */
+    private static TrackAnchorBlockEntity makeJoint(Level level, BlockPos pos, RailType type) {
         boolean water = level.getFluidState(pos).is(net.minecraft.tags.FluidTags.WATER);
-        BlockState anchor = ModBlocks.TRACK_ANCHOR.get().defaultBlockState().setValue(TrackAnchorBlock.DIAGONAL, true)
-            .setValue(TrackAnchorBlock.WATERLOGGED, water);
-        level.setBlock(pos, anchor, Block.UPDATE_ALL);
+        level.setBlock(pos, ModBlocks.TRACK_JOINT.get().defaultBlockState().setValue(dev.travelboy.travelersrailways.block.TrackJointBlock.WATERLOGGED, water), Block.UPDATE_ALL);
         TrackAnchorBlockEntity be = (TrackAnchorBlockEntity) level.getBlockEntity(pos);
         be.setBaseType(type);
         return be;
@@ -638,7 +642,7 @@ public final class Curves {
         for (int i = 1; i <= steps; i++) {
             BlockPos p = a.relative(d, i);
             BlockState s = level.getBlockState(p);
-            if (i == steps && (plainType(s) != null || s.getBlock() instanceof TrackAnchorBlock)) break; // ends on existing track
+            if (i == steps && (plainType(s) != null || TrackAnchorBlock.isTrackEnd(s))) break; // ends on existing track
             if (!s.canBeReplaced() || !s.getFluidState().isEmpty()) return null;
             if (!net.minecraft.world.level.block.Block.canSupportRigidBlock(level, p.below())) return null;
             out.add(p);
@@ -695,10 +699,10 @@ public final class Curves {
     /** An end with no pieces left becomes a plain rail again (or disappears, at a diagonal joint). */
     private static void tidyLoneEnd(ServerLevel level, BlockPos pos) {
         BlockState s = level.getBlockState(pos);
-        if (!(s.getBlock() instanceof TrackAnchorBlock)) return;
+        if (!TrackAnchorBlock.isTrackEnd(s)) return;
         RailType base = level.getBlockEntity(pos) instanceof TrackAnchorBlockEntity be ? be.baseType() : RailTypes.RAIL;
         if (level.getBlockEntity(pos) instanceof TrackAnchorBlockEntity be) be.noDrops = true;
-        if (s.getValue(TrackAnchorBlock.DIAGONAL)) level.setBlock(pos, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
+        if (TrackAnchorBlock.isJoint(s)) level.setBlock(pos, s.getFluidState().isSource() ? Blocks.WATER.defaultBlockState() : Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
         else level.setBlock(pos, plainRail(base, s.getValue(TrackAnchorBlock.SHAPE)), Block.UPDATE_ALL);
     }
 
@@ -752,7 +756,7 @@ public final class Curves {
             BlockPos end = c.other();
             EndDir onward = c.theirs().opposite();
             BlockState s = level.getBlockState(end);
-            boolean joint = s.getBlock() instanceof TrackAnchorBlock && s.getValue(TrackAnchorBlock.DIAGONAL);
+            boolean joint = TrackAnchorBlock.isJoint(s);
             if (!joint && c.theirs().cardinal() != null) {
                 // a normal end block: rail movement (and anything beyond) takes over from here
                 return new Followed(end, c.theirs().cardinal(), length, pieces);

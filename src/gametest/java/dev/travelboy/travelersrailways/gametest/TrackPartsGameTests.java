@@ -159,6 +159,9 @@ public class TrackPartsGameTests {
         h.assertTrue(!pc.equals(pd), "each side needs an end of its own");
         TrackAnchorBlockEntity ec = (TrackAnchorBlockEntity) level.getBlockEntity(pc), ed = (TrackAnchorBlockEntity) level.getBlockEntity(pd);
         h.assertTrue(ec != null && ec.connections().size() == 1 && ed != null && ed.connections().size() == 1, "both new ends should be loose ends");
+        // a cut end has no rail of its own: minecarts must not take it for one
+        h.assertTrue(level.getBlockState(pc).getBlock() instanceof dev.travelboy.travelersrailways.block.TrackJointBlock
+            && !level.getBlockState(pc).is(net.minecraft.tags.BlockTags.RAILS), "a cut end should be a joint block, not a rail");
         int kept = Curves.railsLeft(first, pa) + Curves.railsLeft(second, pb) + player.getMainHandItem().getCount() + count(h, Items.RAIL);
         h.assertTrue(kept == n + 10, "rails should be neither made nor lost by splitting: " + kept + " vs " + (n + 10));
         // both sides keep exactly the shape they had
