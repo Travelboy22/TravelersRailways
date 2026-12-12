@@ -1,4 +1,13 @@
-# Traveler's Railways 1.6.19 (Minecraft 1.21.1 NeoForge and 1.20.1 Forge)
+# Traveler's Railways 1.6.20 (Minecraft 1.21.1 NeoForge and 1.20.1 Forge)
+
+## New in 1.6.20
+
+- **Fixed**: in a crowded train of minecarts (a furnace cart pushing a line of them, say), carts fell off where
+  plain rails meet a curve, piling up on the ground. A cart nudged slowly, or partly sideways, off a curve's end
+  block onto the curve wasn't taken onto it. Any motion onto the curve now counts, however slow, and a cart left
+  lying on a curve's track off any rail is put back on the curve.
+- **Fixed**: carts on a curve spun round each time they were bumped into going backwards for a moment. A cart on a
+  curve is now turned by the track, not by which way it happens to be going, as on ordinary rails.
 
 ## New in 1.6.19
 

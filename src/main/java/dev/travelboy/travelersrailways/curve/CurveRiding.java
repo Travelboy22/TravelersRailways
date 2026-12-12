@@ -129,20 +129,18 @@ public final class CurveRiding {
         Vec3 v = cart.getDeltaMovement();
         if (bufferStop(level, pos, be, cart, v)) return;
         double hs = Math.sqrt(v.x * v.x + v.z * v.z);
-        if (hs < MIN_SPEED) return;
         for (Connection c : be.connections()) {
             if (!c.intact()) continue; // a broken-out section: the end of the line
             Direction d = c.mine().cardinal();
             if (d == null) continue;
             double along = v.x * d.getStepX() + v.z * d.getStepZ();
-            // Coupled cars are pulled towards the car ahead (sideways, on a curve), so for them any motion into the
-            // piece counts; loose carts must be heading along it.
-            boolean coupled = Trains.cars(cart).size() > 1;
-            if (along < hs * (coupled ? 0.1 : 0.7)) continue; // not heading into this piece
             double offset = (cart.getX() - (pos.getX() + 0.5)) * d.getStepX() + (cart.getZ() - (pos.getZ() + 0.5)) * d.getStepZ();
-            if (offset < -0.05) continue; // not yet at the centre
-            hs = Math.max(along, MIN_SPEED);
-            Ride r = new Ride(pos.immutable(), c, Math.max(0, offset), hs);
+            // Any motion into the piece counts, however slow: rail movement keeps a cart on the end block's line, but
+            // one nudged by others in a crowded train can be moving slowly, or partly sideways, and must not roll off
+            // the end onto the ground. A cart standing past the middle, over the piece, is on it too.
+            boolean heading = hs > 1.0E-4 && along >= hs * 0.1 && offset >= -0.05;
+            if (!heading && offset <= 0.1) continue;
+            Ride r = new Ride(pos.immutable(), c, Math.max(0, offset), Math.max(0, along));
             float travelAngle = (float) Math.toDegrees(Math.atan2(d.getStepZ(), d.getStepX()));
             r.yawOffset = facing(cart, cart.getYRot() - travelAngle);
             findAhead(cart, r, new Vec3(d.getStepX(), 0, d.getStepZ()));
@@ -183,6 +181,21 @@ public final class CurveRiding {
         return net.minecraft.util.Mth.wrapDegrees(Math.abs(net.minecraft.util.Mth.wrapDegrees(m - a)) <= Math.abs(net.minecraft.util.Mth.wrapDegrees(m - b)) ? a : b);
     }
 
+    /**
+     * A cart that is on no rail but sitting on a curve's track (pushed off an end block too slowly to be taken on,
+     * dropped onto it, left there by an older version): it is put on the curve, rather than left lying on the ground.
+     */
+    private static void catchOffTrack(ServerLevel level, AbstractMinecart cart) {
+        if (Trains.ignored(cart) || cart instanceof dev.travelboy.travelersrailways.stock.TrainCar || cart.isPassenger()) return;
+        BlockPos p = cart.blockPosition();
+        if (level.getBlockState(p).is(net.minecraft.tags.BlockTags.RAILS) || level.getBlockState(p.below()).is(net.minecraft.tags.BlockTags.RAILS)) return;
+        CurveSections.Hit h = CurveSections.nearest(level, cart.position(), 0.6, false);
+        if (h == null) return;
+        Vec3 v = cart.getDeltaMovement();
+        Vec3 heading = v.horizontalDistanceSqr() > 1.0E-6 ? v : Vec3.directionFromRotation(0, cart.getYRot());
+        attach(level, cart, PieceKey.of(h.owner(), h.other()), heading);
+    }
+
     /** Remembers the nearest car of the same train ahead of this one, and the gap to it. */
     private static void findAhead(AbstractMinecart cart, Ride ride, Vec3 travel) {
         double best = Double.MAX_VALUE;
@@ -212,7 +225,10 @@ public final class CurveRiding {
         if (!(cart.level() instanceof ServerLevel level)) return false;
         Ride ride = RIDES.get(cart.getUUID());
         if (ride == null) {
-            if (!cart.getPersistentData().contains(TAG)) return false;
+            if (!cart.getPersistentData().contains(TAG)) {
+                if (cart.tickCount % 4 == 0) catchOffTrack(level, cart);
+                return false;
+            }
             ride = restore(level, cart);
             if (ride == null) {
                 cart.getPersistentData().remove(TAG);
@@ -320,8 +336,10 @@ public final class CurveRiding {
         cart.setDeltaMovement(travel.scale(Math.abs(ride.speed)));
         ride.lastVelocity = cart.getDeltaMovement();
         double h = Math.sqrt(t.x * t.x + t.z * t.z);
-        float travelAngle = (float) Math.toDegrees(Math.atan2(travel.z, travel.x));
-        cart.setYRot(net.minecraft.util.Mth.wrapDegrees(travelAngle + ride.yawOffset));
+        // the cart is turned by the track, not by which way it happens to be going: one rolling back (bumped by
+        // another, say) doesn't spin round, as on ordinary rails
+        float trackAngle = (float) Math.toDegrees(Math.atan2(t.z, t.x));
+        cart.setYRot(net.minecraft.util.Mth.wrapDegrees(trackAngle + ride.yawOffset));
         cart.setXRot((float) (Math.atan2(travel.y, h) * 180.0 / Math.PI));
         cart.fallDistance = 0;
         cart.hasImpulse = true;
@@ -331,7 +349,7 @@ public final class CurveRiding {
         BlockPos end = ride.piece.other();
         EndDir out = ride.piece.theirs().opposite();
         // a piece continuing straight on from the far end: keep riding without touching vanilla movement
-        if (carryOn(level, cart, ride, end, out, overshoot)) return;
+        if (carryOn(level, cart, ride, end, out, overshoot, false)) return;
         if (ride.piece.freeTheirs() || out.cardinal() == null) {
             stopAtEnd(cart, ride, ride.geometry.length); // no rail block to go on to: the end of the line
             return;
@@ -343,7 +361,7 @@ public final class CurveRiding {
     private static void leaveStart(ServerLevel level, AbstractMinecart cart, Ride ride, double overshoot) {
         EndDir out = ride.dir.opposite();
         // going backwards through a joint: on to the piece on the other side of it, as going forwards does
-        if (carryOn(level, cart, ride, ride.from, out, overshoot)) return;
+        if (carryOn(level, cart, ride, ride.from, out, overshoot, true)) return;
         if (ride.piece.freeMine() || out.cardinal() == null) {
             stopAtEnd(cart, ride, 0);
             return;
@@ -352,12 +370,13 @@ public final class CurveRiding {
     }
 
     /** Rides on from end block {@code end} onto the unbroken piece leaving it in {@code out}, if there is one. */
-    private static boolean carryOn(ServerLevel level, AbstractMinecart cart, Ride ride, BlockPos end, EndDir out, double overshoot) {
+    private static boolean carryOn(ServerLevel level, AbstractMinecart cart, Ride ride, BlockPos end, EndDir out, double overshoot, boolean backwards) {
         if (!(level.getBlockEntity(end) instanceof TrackAnchorBlockEntity be)) return false;
         Connection next = be.connection(out);
         if (next == null || !next.intact()) return false;
         Ride r = new Ride(end, next, Math.min(overshoot, 0.5), Math.abs(ride.speed));
-        r.yawOffset = ride.yawOffset; // the direction of travel carries on, so the cart keeps facing the same way
+        // the cart keeps facing the same way: going backwards, the next piece runs the other way to this one
+        r.yawOffset = backwards ? net.minecraft.util.Mth.wrapDegrees(ride.yawOffset + 180) : ride.yawOffset;
         r.ahead = ride.ahead;
         r.gap = ride.gap;
         RIDES.put(cart.getUUID(), r);
