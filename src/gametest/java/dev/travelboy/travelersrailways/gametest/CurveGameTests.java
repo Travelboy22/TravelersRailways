@@ -226,6 +226,44 @@ public class CurveGameTests {
         h.succeed();
     }
 
+    /**
+     * On a curve, a furnace minecart runs on coal like on rails (and stands still without), and carts bump each
+     * other: one rolling into another standing on the curve sets it going.
+     */
+    @GameTest(template = "empty24", timeoutTicks = 200)
+    public static void furnaceCartAndBumpsOnCurve(GameTestHelper h) {
+        floor(h);
+        var level = h.getLevel();
+        BlockPos ra = new BlockPos(2, 1, 2), rb = new BlockPos(18, 1, 18);
+        h.assertTrue(Curves.create(level, h.absolutePos(ra), EndDir.S, h.absolutePos(rb), EndDir.W, dev.travelboy.travelersrailways.api.RailTypes.RAIL) != null, "curve not built");
+        BlockPos pa = h.absolutePos(ra), pb = h.absolutePos(rb);
+        BlockPos owner = pa.asLong() < pb.asLong() ? pa : pb, other = owner == pa ? pb : pa;
+        var c = ((TrackAnchorBlockEntity) level.getBlockEntity(owner)).connectionTo(other);
+        int n = Curves.segments(c, owner);
+        var player = h.makeMockPlayer(net.minecraft.world.level.GameType.SURVIVAL);
+        var hand = net.minecraft.world.InteractionHand.MAIN_HAND;
+        var all = new net.minecraft.world.phys.AABB(h.absolutePos(BlockPos.ZERO)).expandTowards(23, 6, 23);
+        // a furnace minecart near the start, and a standing minecart further on
+        int near = owner.equals(pa) ? 3 : n - 4, far = owner.equals(pa) ? n / 2 : n - 1 - n / 2;
+        player.setItemInHand(hand, new net.minecraft.world.item.ItemStack(Items.FURNACE_MINECART));
+        h.assertTrue(dev.travelboy.travelersrailways.curve.CurveVehicles.place(level, owner, other, near, player, hand), "furnace cart not placed");
+        player.setItemInHand(hand, new net.minecraft.world.item.ItemStack(Items.MINECART));
+        h.assertTrue(dev.travelboy.travelersrailways.curve.CurveVehicles.place(level, owner, other, far, player, hand), "minecart not placed");
+        var furnace = level.getEntitiesOfClass(net.minecraft.world.entity.vehicle.MinecartFurnace.class, all).get(0);
+        var cart = level.getEntitiesOfClass(net.minecraft.world.entity.vehicle.Minecart.class, all).get(0);
+        var start = furnace.position();
+        var cartStart = cart.position();
+        h.runAfterDelay(20, () -> h.assertTrue(furnace.position().distanceTo(start) < 0.2, "a furnace cart without fuel should stand still"));
+        // feed it coal from behind (the start end of the curve): it sets off along the curve, away from the player
+        h.runAfterDelay(21, () -> {
+            player.setPos(net.minecraft.world.phys.Vec3.atBottomCenterOf(pa).add(0, 0, -1));
+            player.setItemInHand(hand, new net.minecraft.world.item.ItemStack(Items.COAL, 4));
+            furnace.interact(player, hand);
+        });
+        h.runAfterDelay(60, () -> h.assertTrue(furnace.position().distanceTo(start) > 3, "a fed furnace cart should drive along the curve"));
+        h.succeedWhen(() -> h.assertTrue(cart.position().distanceTo(cartStart) > 1, "the furnace cart should have bumped the minecart along"));
+    }
+
     /** A plain minecart rolls round a (powered) 90-degree curve piece and carries on along the rails after it. */
     @GameTest(template = "empty24", timeoutTicks = 200)
     public static void cartRidesCurve(GameTestHelper h) {

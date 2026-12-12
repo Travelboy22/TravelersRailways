@@ -1,4 +1,12 @@
-# Traveler's Railways 1.6.18 (Minecraft 1.21.1 NeoForge and 1.20.1 Forge)
+# Traveler's Railways 1.6.19 (Minecraft 1.21.1 NeoForge and 1.20.1 Forge)
+
+## New in 1.6.19
+
+- **Fixed**: a furnace minecart on a curve crept along by itself, couldn't be pushed, and ignored coal. It now runs
+  as it does on rails: feed it coal and it drives off away from you at furnace-cart speed while the fuel lasts,
+  then slows to a stop; without fuel it stands still, and it can be pushed like any cart.
+- **Fixed**: carts on a curve didn't bump into anything: they passed through other carts and didn't push players or
+  mobs. They now push and are pushed as on rails, so a cart rolling into another one on a curve sets it going.
 
 ## New in 1.6.18
 

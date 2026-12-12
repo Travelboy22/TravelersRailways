@@ -232,8 +232,11 @@ public final class CurveRiding {
     private static void step(ServerLevel level, AbstractMinecart cart, Ride ride) {
         CurveGeometry g = ride.geometry;
         Vec3 t = g.tangentAt(ride.s);
-        boolean powered = cart.isPoweredCart();
+        // a furnace minecart runs its own engine below; otherwise it is a plain cart (pushed about, slowing down)
+        net.minecraft.world.entity.vehicle.MinecartFurnace furnace = cart instanceof net.minecraft.world.entity.vehicle.MinecartFurnace f ? f : null;
+        boolean powered = cart.isPoweredCart() && furnace == null;
         boolean inTrain = Trains.cars(cart).size() > 1;
+        bump(level, cart);
         // the leading car of a Traveler's Railways train: its train decides the speed
         Double controlled = dev.travelboy.travelersrailways.stock.TrainRegistry.controlledSpeed(cart);
         if (controlled != null) {
@@ -259,14 +262,15 @@ public final class CurveRiding {
                     if (slow || Math.signum(along) != Math.signum(ride.speed)) ride.speed += RIDER_PUSH * along;
                 }
             }
+            if (furnace != null && !inTrain) ride.speed = FurnaceCarts.drive(furnace, t, ride.speed);
             // slopes: rising track slows, falling track speeds up (in the direction of travel)
             ride.speed -= SLOPE_ACCEL * t.y * Math.signum(ride.speed == 0 ? 1 : ride.speed);
             var type = ride.piece.type();
             if (type.acceleration != 0) ride.speed += type.acceleration * Math.signum(ride.speed == 0 ? 1 : ride.speed);
-            if (!powered && !inTrain) ride.speed *= cart.isVehicle() ? 0.997 : 0.96;
+            if (!powered && !inTrain && furnace == null) ride.speed *= cart.isVehicle() ? 0.997 : 0.96;
             ride.speed *= type.friction;
             // vanilla rail: 0.4 for plain carts, engines up to 0.6; other kinds of rail cap both at their own top speed
-            double max = powered ? Math.min(cart.getMaxCartSpeedOnRail(), type == dev.travelboy.travelersrailways.api.RailTypes.RAIL || type == dev.travelboy.travelersrailways.api.RailTypes.POWERED_RAIL ? 0.6 : type.maxSpeed)
+            double max = furnace != null ? Math.min(0.2, type.maxSpeed) : powered ? Math.min(cart.getMaxCartSpeedOnRail(), type == dev.travelboy.travelersrailways.api.RailTypes.RAIL || type == dev.travelboy.travelersrailways.api.RailTypes.POWERED_RAIL ? 0.6 : type.maxSpeed)
                 : type.maxSpeed;
             // a coupled car follows the car ahead of it at the gap it had when it reached the curve
             if (ride.ahead != null && level.getEntity(ride.ahead) instanceof AbstractMinecart lead && !lead.isRemoved()) {
@@ -292,6 +296,19 @@ public final class CurveRiding {
         }
         place(cart, ride);
         save(cart, ride);
+    }
+
+    /**
+     * What a minecart's own tick does about things it runs into, which a cart on a curve doesn't run: carts, players
+     * and mobs touching it get pushed and push back (the cart's share of a push is picked up as a push along the
+     * track next tick). Cars of the same Traveler's Railways train leave each other alone.
+     */
+    private static void bump(ServerLevel level, AbstractMinecart cart) {
+        var box = cart.getBoundingBox().inflate(0.2, 0, 0.2);
+        for (net.minecraft.world.entity.Entity e : level.getEntities(cart, box, net.minecraft.world.entity.EntitySelector.pushableBy(cart))) {
+            if (e instanceof AbstractMinecart other && Trains.trainId(other).equals(Trains.trainId(cart))) continue;
+            e.push(cart);
+        }
     }
 
     /** Puts the cart on the curve at the ride's distance, facing along the track. */
