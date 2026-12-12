@@ -160,12 +160,15 @@ public final class CurvePreview {
 
     private static void end(VertexConsumer vc, PoseStack pose, net.minecraft.world.level.Level level, CurvePlacement.End e, float r, float g, float b) {
         var port = Curves.port(level, e.pos(), e.dir());
-        if (!port.free()) {
+        // an end with a rail block of its own is that block; a diagonal end or a cut end has none, and is marked
+        // across the track where it really is, turned the way the track goes
+        boolean railBlock = !port.free() && !e.dir().diagonal() && !dev.travelboy.travelersrailways.block.TrackAnchorBlock.isJoint(level.getBlockState(e.pos()));
+        if (railBlock) {
             box(vc, pose, Vec3.atLowerCornerOf(e.pos()), r, g, b);
             return;
         }
         // a short bar across the track at the exact end
-        Vec3 p = port.point().add(0, 0.05, 0), side = new Vec3(-port.vec().z, 0, port.vec().x).scale(0.6), along = port.vec().scale(0.15);
+        Vec3 p = port.point().add(0, 0.05, 0), side = new Vec3(-port.vec().z, 0, port.vec().x).normalize().scale(0.6), along = port.vec().normalize().scale(0.15);
         line(vc, pose, p.add(side), p.subtract(side), r, g, b);
         line(vc, pose, p.add(side).add(along), p.subtract(side).add(along), r, g, b);
     }
