@@ -61,7 +61,7 @@ public final class ModNetwork {
     /** Left-click on a curve piece (break that section) or right-click on a gap with a rail (mend it). */
     /** A click on a curve section: {@link #BREAK} it, {@link #MEND} a gap, {@link #SPLIT_OWNER_SIDE split} the piece at a gap (starting a new piece from that side), or {@link #BREAK_PIECE}. */
     public record CurveSection(BlockPos owner, BlockPos other, int section, int action) implements CustomPacketPayload {
-        public static final int BREAK = 0, MEND = 1, SPLIT_OWNER_SIDE = 2, BREAK_PIECE = 3, SPLIT_OTHER_SIDE = 4, START_OWNER_END = 5, START_OTHER_END = 6, JOIN = 7;
+        public static final int BREAK = 0, MEND = 1, SPLIT_OWNER_SIDE = 2, BREAK_PIECE = 3, SPLIT_OTHER_SIDE = 4, START_OWNER_END = 5, START_OTHER_END = 6, JOIN = 7, PLACE_VEHICLE = 8;
         public static final Type<CurveSection> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath(TravelersRailways.MODID, "curve_section"));
         public static final StreamCodec<ByteBuf, CurveSection> CODEC = StreamCodec.composite(
             BlockPos.STREAM_CODEC, CurveSection::owner, BlockPos.STREAM_CODEC, CurveSection::other,
@@ -130,6 +130,7 @@ public final class ModNetwork {
                     InteractionHand.MAIN_HAND, msg.action() == CurveSection.SPLIT_OWNER_SIDE);
                 case CurveSection.START_OWNER_END -> dev.travelboy.travelersrailways.curve.Curves.startFromEnd(level, msg.owner(), player, InteractionHand.MAIN_HAND);
                 case CurveSection.START_OTHER_END -> dev.travelboy.travelersrailways.curve.Curves.startFromEnd(level, msg.other(), player, InteractionHand.MAIN_HAND);
+                case CurveSection.PLACE_VEHICLE -> dev.travelboy.travelersrailways.curve.CurveVehicles.place(level, msg.owner(), msg.other(), msg.section(), player, InteractionHand.MAIN_HAND);
                 case CurveSection.BREAK_PIECE -> dev.travelboy.travelersrailways.curve.Curves.breakPiece(level, msg.owner(), msg.other(), player);
                 default -> dev.travelboy.travelersrailways.curve.Curves.breakSection(level, msg.owner(), msg.other(), msg.section(), player);
             }

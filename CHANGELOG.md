@@ -1,4 +1,11 @@
-# Traveler's Railways 1.6.16 (Minecraft 1.21.1 NeoForge and 1.20.1 Forge)
+# Traveler's Railways 1.6.17 (Minecraft 1.21.1 NeoForge and 1.20.1 Forge)
+
+## New in 1.6.17
+
+- **New**: minecarts and vehicles can be put down anywhere along a curve, not only on its end blocks. Right-click
+  the curve holding a minecart (of any kind), a Traveler's Railways locomotive, tender, wagon or coach, or another
+  mod's cart: it goes down where you aim, facing the way you look along the track, and rides the curve from there.
+  A locomotive put down on a curve drives on round it like any other.
 
 ## New in 1.6.16
 

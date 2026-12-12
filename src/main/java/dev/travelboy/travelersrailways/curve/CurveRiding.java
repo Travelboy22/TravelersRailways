@@ -411,7 +411,10 @@ public final class CurveRiding {
         boolean forward = t.x * heading.x + t.z * heading.z >= 0;
         Ride r = forward ? new Ride(a, fromA, bestS, 0) : new Ride(b, fromB, g.length - bestS, 0);
         Vec3 travel = forward ? t : t.scale(-1);
-        r.yawOffset = net.minecraft.util.Mth.wrapDegrees(cart.getYRot() - (float) Math.toDegrees(Math.atan2(travel.z, travel.x)));
+        // a cart just put down hasn't been turned along any track yet: every mod faces its carts a whole quarter turn
+        // (or none) from the way they go, so round to that
+        float offset = net.minecraft.util.Mth.wrapDegrees(cart.getYRot() - (float) Math.toDegrees(Math.atan2(travel.z, travel.x)));
+        r.yawOffset = net.minecraft.util.Mth.wrapDegrees(Math.round(offset / 90f) * 90f);
         RIDES.put(cart.getUUID(), r);
         save(cart, r);
         return true;
