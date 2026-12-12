@@ -245,6 +245,39 @@ public final class TrainAssembly {
         return true;
     }
 
+    /**
+     * The track under a train is gone (a curve piece it was on was broken): the whole train breaks where it is.
+     * A built car drops its blocks, the contents of its storage and its Train Frame; a locomotive, tender, wagon or
+     * coach drops as its item, with its contents. Passengers get off. Nothing is lost.
+     */
+    public static void wreck(ServerLevel level, TrainCar any) {
+        Train train = any.train();
+        List<TrainCar> cars = train == null ? null : train.resolve(level);
+        if (cars == null || cars.isEmpty()) cars = List.of(any);
+        java.util.Set<java.util.UUID> vehiclesDropped = new java.util.HashSet<>();
+        for (TrainCar c : cars) {
+            if (c.isRemoved()) continue;
+            c.ejectPassengers();
+            if (c.part() == CarPart.FRAME) {
+                CarWorkstations.flush(c);
+                for (int slot = 0; slot < TrainCar.SLOTS; slot++) {
+                    BlockState s = c.block(slot);
+                    if (s.isAir()) continue;
+                    var item = s.getBlock().asItem();
+                    if (item != net.minecraft.world.item.Items.AIR) c.spawnAtLocation(new ItemStack(item));
+                }
+                c.spawnAtLocation(new ItemStack(StockRegistry.TRAIN_FRAME.get()));
+            } else if (vehiclesDropped.add(c.vehicleId())) {
+                c.spawnAtLocation(c.vehicleItem());
+            }
+            net.minecraft.world.Containers.dropContents(level, c.blockPosition(), c);
+            c.clearContent();
+        }
+        level.playSound(null, any.blockPosition(), SoundEvents.ITEM_BREAK, SoundSource.BLOCKS, 1f, 0.8f);
+        if (train != null) TrainRegistry.get(level).dissolve(train, cars);
+        else for (TrainCar c : cars) c.discard();
+    }
+
     /** Taking apart failed for a reason packing up gets round: say why, and offer to pack it up instead. */
     private static boolean offerPack(ServerLevel level, Train train, @Nullable Player player, Component reason) {
         train.packOfferUntil = level.getGameTime() + 100;

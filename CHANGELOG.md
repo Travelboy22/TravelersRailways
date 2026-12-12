@@ -1,4 +1,12 @@
-# Traveler's Railways 1.6.9 (Minecraft 1.21.1 NeoForge and 1.20.1 Forge)
+# Traveler's Railways 1.6.10 (Minecraft 1.21.1 NeoForge and 1.20.1 Forge)
+
+## New in 1.6.10
+
+- **Changed**: curve track can be broken with a train on it, and the train breaks with it instead of being left
+  hanging in the air where the track was. That goes for breaking a section or a whole curve, breaking a curve's
+  end block, and explosions. A built train drops its blocks, the contents of its chests and its Train Frames; a
+  locomotive, tender, wagon or coach drops as its item with its contents; passengers get off. Nothing is lost.
+  Before, the curve couldn't be broken while a train was on it. Plain rails under a train are still protected.
 
 ## New in 1.6.9
 

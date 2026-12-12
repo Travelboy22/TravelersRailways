@@ -13,13 +13,15 @@ import net.neoforged.neoforge.event.level.BlockEvent;
 /**
  * Rails a train stands on can't be broken. Without the rail a built train would be left hanging in the air (it
  * can still be packed up into items, see {@link TrainAssembly#packUp}), so players are stopped before that happens:
- * the rail under any car of a Traveler's Railways train, and the end block of a curve piece while anything rides it.
+ * the rail under any car of a Traveler's Railways train. Curve track can be broken under a train: the train breaks.
  */
 public final class RailProtection {
     private RailProtection() {}
 
     public static void onBreak(BlockEvent.BreakEvent event) {
         if (!(event.getLevel() instanceof ServerLevel level) || !(event.getState().getBlock() instanceof BaseRailBlock)) return;
+        // a curve's end block can go: trains on its curves break (see CurveRiding#wreckTrains)
+        if (event.getState().getBlock() instanceof dev.travelboy.travelersrailways.block.TrackAnchorBlock) return;
         BlockPos pos = event.getPos();
         if (trainOn(level, pos)) {
             event.setCanceled(true);
