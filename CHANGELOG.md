@@ -1,4 +1,8 @@
-# Traveler's Railways 1.6.23 (Minecraft 1.21.1 NeoForge and 1.20.1 Forge)
+# Traveler's Railways 1.6.24 (Minecraft 1.21.1 NeoForge and 1.20.1 Forge)
+
+## New in 1.6.24
+
+- **Fixed**: minecarts going round a loop of curves spun a whole turn at one spot each lap. Between ticks the game blends a cart's facing with a plain average, and on the client a cart's facing wraps from 360 back to 0 degrees as it goes round; on a curve (where the cart is turned by its own facing, not the rail) that frame showed it spinning. Carts now turn the short way round between ticks.
 
 ## New in 1.6.23
 

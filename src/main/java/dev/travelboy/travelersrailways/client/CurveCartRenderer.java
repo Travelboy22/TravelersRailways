@@ -28,6 +28,7 @@ import java.util.WeakHashMap;
  * end block or joint is a rail block, but the cart there rides the curve: it is turned by its own heading instead.</li>
  * <li>A cart's drawn facing never jumps round: of the two ways along its track, it keeps the one nearer to how it was
  * last drawn (vanilla's rail shapes and a curve's riding can disagree by half a turn where they meet).</li>
+ * <li>Between ticks the cart turns the short way round (the game's own blend could spin it a whole turn).</li>
  * </ul>
  */
 public class CurveCartRenderer<T extends AbstractMinecart> extends MinecartRenderer<T> {
@@ -58,6 +59,9 @@ public class CurveCartRenderer<T extends AbstractMinecart> extends MinecartRende
         double x = Mth.lerp(partialTick, cart.xOld, cart.getX());
         double y = Mth.lerp(partialTick, cart.yOld, cart.getY());
         double z = Mth.lerp(partialTick, cart.zOld, cart.getZ());
+        // the facing between ticks goes the short way round: the game passes a plain average of the last two, and
+        // a cart's facing on the client wraps from 360 back to 0 degrees as it goes round (a whole spin in one frame)
+        yaw = Mth.rotLerp(partialTick, cart.yRotO, cart.getYRot());
         float pitch = Mth.lerp(partialTick, cart.xRotO, cart.getXRot());
         Vec3 onRail = overCurveEnd(cart, x, y, z) ? null : cart.getPos(x, y, z);
         if (onRail != null) {
