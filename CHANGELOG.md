@@ -1,4 +1,8 @@
-# Traveler's Railways 1.6.22 (Minecraft 1.21.1 NeoForge and 1.20.1 Forge)
+# Traveler's Railways 1.6.23 (Minecraft 1.21.1 NeoForge and 1.20.1 Forge)
+
+## New in 1.6.23
+
+- **Fixed**: a furnace minecart (and the other vanilla minecarts) could flip round where curves meet. Over a rail block the game turns a cart by the rail, not by the way it is going; a curve's end blocks and joints are rail blocks, so a cart riding through one could be drawn half a turn round, or square to a diagonal track. A cart on a curve's end block or joint is now turned by its own heading, and a cart's facing never jumps round.
 
 ## New in 1.6.22
 
