@@ -388,6 +388,46 @@ public class TrainGameTests {
         });
     }
 
+    /** A train that stops part way round a curve (here its schedule is taken away) and stands there sets off again. */
+    @GameTest(template = "empty24", timeoutTicks = 700)
+    public static void trainStopsAndRestartsOnCurve(GameTestHelper h) {
+        floor(h);
+        lineZ(h, 2, 0, 2);
+        BlockPos a = new BlockPos(2, 1, 2), b = new BlockPos(10, 1, 10);
+        h.assertTrue(Curves.create(h.getLevel(), h.absolutePos(a), EndDir.S, h.absolutePos(b), EndDir.W, dev.travelboy.travelersrailways.api.RailTypes.RAIL) != null, "curve not built");
+        lineX(h, 11, 22, 10);
+        List<TrainCar> cars = steamTrain(h, 2, 1, Direction.SOUTH);
+        TrainCar carrier = cars.get(0);
+        TrainState.apply(carrier, schedule("Nowhere", 1));
+        Train t = train(carrier);
+        int[] phase = {0};
+        long[] stoppedAt = {0};
+        h.onEachTick(() -> {
+            TrainCar front = t.resolve(h.getLevel()).get(0);
+            long now = h.getLevel().getGameTime();
+            if (phase[0] == 0 && rz(h, front) > 6.5 && rx(h, front) > 5) {
+                TrainState.apply(carrier, null); // no schedule: the train brakes to a stand on the curve
+                phase[0] = 1;
+            } else if (phase[0] == 1 && t.speed() < 1.0E-4) {
+                stoppedAt[0] = now;
+                phase[0] = 2;
+            } else if (phase[0] == 2 && now - stoppedAt[0] > 60) {
+                for (TrainCar c : t.resolve(h.getLevel())) h.assertTrue(rx(h, c) < 11, "the train should have stopped on the curve");
+                TrainState.apply(carrier, schedule("Nowhere", 1));
+                phase[0] = 3;
+            }
+        });
+        h.runAfterDelay(650, () -> {
+            h.assertTrue(phase[0] == 3, "the train never stood on the curve (phase " + phase[0] + ")");
+            List<TrainCar> now = t.resolve(h.getLevel());
+            for (TrainCar c : now) {
+                h.assertTrue(rx(h, c) > 11.5 && Math.abs(rz(h, c) - 10.5) < 0.2, "after standing on the curve the train should drive on off it, a car is at "
+                    + rx(h, c) + ", " + rz(h, c));
+            }
+            h.succeed();
+        });
+    }
+
     /** Frames with blocks on them become a train; taking it apart puts every block (and the chest's items) back. */
     @GameTest(template = "empty24", timeoutTicks = 100)
     public static void buildAndTakeApartTrain(GameTestHelper h) {
