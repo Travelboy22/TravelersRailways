@@ -329,6 +329,60 @@ public class CurveGameTests {
         });
     }
 
+    /**
+     * Breaking one section of a curve breaks only the cart on that section: carts elsewhere on the curve stay on it,
+     * and one driven towards the gap stops short of it.
+     */
+    @GameTest(template = "empty24", timeoutTicks = 400)
+    public static void breakingASectionSparesOtherCarts(GameTestHelper h) {
+        floor(h);
+        var level = h.getLevel();
+        BlockPos ra = new BlockPos(2, 1, 2), rb = new BlockPos(18, 1, 18);
+        h.assertTrue(Curves.create(level, h.absolutePos(ra), EndDir.S, h.absolutePos(rb), EndDir.W, dev.travelboy.travelersrailways.api.RailTypes.RAIL) != null, "curve not built");
+        BlockPos pa = h.absolutePos(ra), pb = h.absolutePos(rb);
+        BlockPos owner = pa.asLong() < pb.asLong() ? pa : pb, other = owner == pa ? pb : pa;
+        var c = ((TrackAnchorBlockEntity) level.getBlockEntity(owner)).connectionTo(other);
+        int n = Curves.segments(c, owner);
+        var player = h.makeMockPlayer();
+        var hand = net.minecraft.world.InteractionHand.MAIN_HAND;
+        var all = new net.minecraft.world.phys.AABB(h.absolutePos(BlockPos.ZERO)).expandTowards(23, 6, 23);
+        boolean fromA = owner.equals(pa);
+        int furnaceAt = fromA ? 2 : n - 3, cartAt = fromA ? 4 : n - 5, gap = fromA ? n - 3 : 2;
+        player.setItemInHand(hand, new net.minecraft.world.item.ItemStack(Items.FURNACE_MINECART));
+        h.assertTrue(dev.travelboy.travelersrailways.curve.CurveVehicles.place(level, owner, other, furnaceAt, player, hand), "furnace cart not placed");
+        player.setItemInHand(hand, new net.minecraft.world.item.ItemStack(Items.MINECART));
+        h.assertTrue(dev.travelboy.travelersrailways.curve.CurveVehicles.place(level, owner, other, cartAt, player, hand), "minecart not placed");
+        player.setItemInHand(hand, new net.minecraft.world.item.ItemStack(Items.MINECART));
+        h.assertTrue(dev.travelboy.travelersrailways.curve.CurveVehicles.place(level, owner, other, gap, player, hand), "minecart on the doomed section not placed");
+        var furnace = level.getEntitiesOfClass(net.minecraft.world.entity.vehicle.MinecartFurnace.class, all).get(0);
+        var g = c.geometry(owner);
+        double[] gr = Curves.sectionRange(owner, c, gap);
+        net.minecraft.world.phys.Vec3 gapMid = g.pointAt((gr[0] + gr[1]) / 2);
+        h.runAfterDelay(5, () -> {
+            h.assertTrue(level.getEntitiesOfClass(net.minecraft.world.entity.vehicle.AbstractMinecart.class, all).size() == 3, "carts not all there");
+            h.assertTrue(Curves.breakSection(level, owner, other, gap, player), "breaking a section failed");
+            player.setPos(net.minecraft.world.phys.Vec3.atBottomCenterOf(pa).add(0, 0, -1));
+            player.setItemInHand(hand, new net.minecraft.world.item.ItemStack(Items.COAL, 8));
+            furnace.interact(player, hand);
+        });
+        h.runAfterDelay(10, () -> {
+            var carts = level.getEntitiesOfClass(net.minecraft.world.entity.vehicle.AbstractMinecart.class, all);
+            h.assertTrue(carts.size() == 2, "only the cart on the broken section should break, " + carts.size() + " left");
+            for (var cart : carts) h.assertTrue(dev.travelboy.travelersrailways.curve.CurveRiding.riding(cart), "a cart off the broken section fell off the curve");
+        });
+        h.runAfterDelay(380, () -> {
+            var carts = level.getEntitiesOfClass(net.minecraft.world.entity.vehicle.AbstractMinecart.class, all);
+            h.assertTrue(carts.size() == 2, "carts lost: " + carts.size());
+            for (var cart : carts) {
+                h.assertTrue(dev.travelboy.travelersrailways.curve.CurveRiding.riding(cart), "a cart came off the curve at " + cart.position());
+                double toGap = cart.position().distanceTo(gapMid);
+                h.assertTrue(toGap > 0.9, "a cart ran into the gap: " + toGap + " from its middle");
+            }
+            h.assertTrue(furnace.position().distanceTo(net.minecraft.world.phys.Vec3.atBottomCenterOf(pa)) > 6, "the furnace cart never drove up to the gap");
+            h.succeed();
+        });
+    }
+
     /** A plain minecart rolls round a (powered) 90-degree curve piece and carries on along the rails after it. */
     @GameTest(template = "empty24", timeoutTicks = 200)
     public static void cartRidesCurve(GameTestHelper h) {

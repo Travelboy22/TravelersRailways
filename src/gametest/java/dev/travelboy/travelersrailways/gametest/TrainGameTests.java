@@ -327,9 +327,22 @@ public class TrainGameTests {
         boolean[] broke = {false};
         h.onEachTick(() -> {
             if (broke[0] || dev.travelboy.travelersrailways.curve.CurveRiding.occupant(key, null, h.getLevel()) == null) return;
+            // the section under the leading car (only the train on the broken section breaks)
+            TrainCar lead = null;
+            for (TrainCar c : cars) if (dev.travelboy.travelersrailways.curve.CurveRiding.ride(c) != null) lead = c;
+            if (lead == null) return;
+            var ride = dev.travelboy.travelersrailways.curve.CurveRiding.ride(lead);
+            var conn = ((dev.travelboy.travelersrailways.block.TrackAnchorBlockEntity) h.getLevel().getBlockEntity(owner)).connectionTo(other);
+            double s = ride.from.equals(owner) ? ride.s : ride.geometry.length - ride.s;
+            int n = Curves.segments(conn, owner), under = -1;
+            for (int i = 0; i < n; i++) {
+                double[] r = Curves.sectionRange(owner, conn, i);
+                if (s >= r[0] && s <= r[1]) under = i;
+            }
+            if (under < 0) return;
             broke[0] = true;
             var player = h.makeMockPlayer();
-            h.assertTrue(Curves.breakSection(h.getLevel(), owner, other, 3, player), "breaking the curve under a train should be allowed");
+            h.assertTrue(Curves.breakSection(h.getLevel(), owner, other, under, player), "breaking the curve under a train should be allowed");
         });
         h.succeedWhen(() -> {
             h.assertTrue(broke[0], "the train never got onto the curve");

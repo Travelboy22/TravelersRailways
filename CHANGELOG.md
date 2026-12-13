@@ -1,4 +1,8 @@
-# Traveler's Railways 1.6.21 (Minecraft 1.21.1 NeoForge and 1.20.1 Forge)
+# Traveler's Railways 1.6.22 (Minecraft 1.21.1 NeoForge and 1.20.1 Forge)
+
+## New in 1.6.22
+
+- **Fixed**: breaking one section out of a curve broke every cart on the whole curve. Now only carts on that section break; carts elsewhere on the curve stay on it and stop half a cart short of the gap, as at the end of a line.
 
 ## New in 1.6.21
 
