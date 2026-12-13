@@ -12,6 +12,13 @@ public final class ClientSetup {
         event.registerBlockEntityRenderer(ModBlockEntities.TRACK_ANCHOR.get(), CurveRenderer::new);
         event.registerBlockEntityRenderer(dev.travelboy.travelersrailways.board.BoardRegistry.BOARD_BE.get(), StationBoardRenderer::new);
         event.registerEntityRenderer(dev.travelboy.travelersrailways.stock.StockRegistry.TRAIN_CAR.get(), TrainCarRenderer::new);
+        // vanilla minecarts: drawn as vanilla draws them, but never flipped round where curves meet (CurveCartRenderer)
+        event.registerEntityRenderer(net.minecraft.world.entity.EntityType.MINECART, c -> new CurveCartRenderer<>(c, net.minecraft.client.model.geom.ModelLayers.MINECART));
+        event.registerEntityRenderer(net.minecraft.world.entity.EntityType.CHEST_MINECART, c -> new CurveCartRenderer<>(c, net.minecraft.client.model.geom.ModelLayers.CHEST_MINECART));
+        event.registerEntityRenderer(net.minecraft.world.entity.EntityType.FURNACE_MINECART, c -> new CurveCartRenderer<>(c, net.minecraft.client.model.geom.ModelLayers.FURNACE_MINECART));
+        event.registerEntityRenderer(net.minecraft.world.entity.EntityType.HOPPER_MINECART, c -> new CurveCartRenderer<>(c, net.minecraft.client.model.geom.ModelLayers.HOPPER_MINECART));
+        event.registerEntityRenderer(net.minecraft.world.entity.EntityType.SPAWNER_MINECART, c -> new CurveCartRenderer<>(c, net.minecraft.client.model.geom.ModelLayers.SPAWNER_MINECART));
+        event.registerEntityRenderer(net.minecraft.world.entity.EntityType.COMMAND_BLOCK_MINECART, c -> new CurveCartRenderer<>(c, net.minecraft.client.model.geom.ModelLayers.COMMAND_BLOCK_MINECART));
     }
 
     /** Sign items: their wooden parts (tint layer 1) take the colour of the sign's wood. */
