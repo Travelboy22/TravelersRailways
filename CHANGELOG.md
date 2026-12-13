@@ -1,4 +1,8 @@
-# Traveler's Railways 1.6.24 (Minecraft 1.21.1 NeoForge and 1.20.1 Forge)
+# Traveler's Railways 1.6.25 (Minecraft 1.21.1 NeoForge and 1.20.1 Forge)
+
+## New in 1.6.25
+
+- **New**: the Station Board shows a timer for each of a train's next stops, under the train: how long until it gets to each station on its schedule, counting down every second ("now" while it stands at a stop). A train times each leg and each wait on its runs, so the timers settle once it has been round once; until then they are a guess from the distance. The board's writing is smaller, to fit.
 
 ## New in 1.6.24
 

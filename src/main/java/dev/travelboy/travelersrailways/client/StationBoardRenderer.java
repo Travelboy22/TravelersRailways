@@ -20,7 +20,7 @@ import java.util.List;
 
 /** Writes a Station Board's lines in chalk across the whole joined board (drawn by its top-left block). */
 public class StationBoardRenderer implements BlockEntityRenderer<StationBoardBlockEntity> {
-    private static final int CHALK = 0xFFF2EEE4, TITLE = 0xFFF5D372, HEAD = 0xFFB9C4C8, COMING = 0xFF9FE28C;
+    private static final int CHALK = 0xFFF2EEE4, TITLE = 0xFFF5D372, HEAD = 0xFFB9C4C8, COMING = 0xFF9FE28C, STOPS = 0xFFDCD6C8;
     private final Font font;
 
     public StationBoardRenderer(BlockEntityRendererProvider.Context ctx) {
@@ -43,16 +43,19 @@ public class StationBoardRenderer implements BlockEntityRenderer<StationBoardBlo
         // now the front faces +z, right is +x, up is +y; the board's face is 1.6 pixels off the back
         float margin = 1.5f / 16;
         pose.translate(-0.5 + margin, 0.5 - margin, -0.5 + 1.62 / 16);
-        float scale = w == 1 ? 1 / 100f : 1 / 64f; // smaller writing on a one-block-wide board
+        float scale = w == 1 ? 1 / 128f : 1 / 88f; // smaller writing on a one-block-wide board
         pose.scale(scale, -scale, scale);
         int maxWidth = (int) ((w - 2 * margin) / scale);
         int maxRows = (int) ((h - 2 * margin) / scale / (font.lineHeight + 1));
 
         List<Object[]> rows = new ArrayList<>(); // {text, colour, size}
-        for (String line : be.lines()) {
+        long now = level.getGameTime();
+        for (String raw : be.lines()) {
+            String line = timers(raw, now);
             if (line.startsWith("#")) rows.add(new Object[]{line.substring(1), TITLE, 1.4f});
             else if (line.startsWith(">")) rows.add(new Object[]{line.substring(1), HEAD, 1f});
             else if (line.startsWith("+")) rows.add(new Object[]{line.substring(1), COMING, 1f});
+            else if (line.startsWith("*")) rows.add(new Object[]{"  " + line.substring(1), STOPS, 0.85f});
             else rows.add(new Object[]{line, CHALK, 1f});
         }
         float y = 0;
@@ -73,6 +76,33 @@ public class StationBoardRenderer implements BlockEntityRenderer<StationBoardBlo
             if (size > 1) y += 2;
         }
         pose.popPose();
+    }
+
+    /** Puts the time left until each "@@t@@" (a game time) into the line: m:ss, or "due" once it has passed. */
+    static String timers(String line, long now) {
+        int i = line.indexOf("@@");
+        if (i < 0) return line;
+        StringBuilder out = new StringBuilder();
+        int from = 0;
+        while (i >= 0) {
+            int j = line.indexOf("@@", i + 2);
+            if (j < 0) break;
+            out.append(line, from, i);
+            long at;
+            try {
+                at = Long.parseLong(line.substring(i + 2, j));
+            } catch (NumberFormatException e) {
+                at = now;
+            }
+            long secs = (at - now + 19) / 20;
+            if (secs <= 0) out.append(Component.translatable("travelersrailways.board.due").getString());
+            else if (secs >= 3600) out.append(String.format("%d:%02d:%02d", secs / 3600, secs / 60 % 60, secs % 60));
+            else out.append(String.format("%d:%02d", secs / 60, secs % 60));
+            from = j + 2;
+            i = line.indexOf("@@", from);
+        }
+        out.append(line.substring(from));
+        return out.toString();
     }
 
     @Override
