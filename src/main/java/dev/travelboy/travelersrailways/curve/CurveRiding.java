@@ -301,7 +301,14 @@ public final class CurveRiding {
             if (!powered && !inTrain && Math.abs(ride.speed) < 0.003) ride.speed = 0;
         }
         keepClear(level, cart, ride);
+        double was = ride.s;
         ride.s += ride.speed;
+        // a broken-out section ahead is the end of the line: stop short of it (it never moves a cart back)
+        double[] open = openRange(level, ride, was);
+        if (open != null) {
+            if (ride.speed > 0 && ride.s > open[1]) { ride.s = Math.max(was, open[1]); ride.speed = 0; }
+            else if (ride.speed < 0 && ride.s < open[0]) { ride.s = Math.min(was, open[0]); ride.speed = 0; }
+        }
 
         if (ride.s >= g.length) {
             leaveFar(level, cart, ride, ride.s - g.length);
@@ -476,7 +483,7 @@ public final class CurveRiding {
         BlockPos from = BlockPos.of(t.getLong("from"));
         EndDir dir = EndDir.byName(t.getString("dir"));
         if (dir == null || !level.isLoaded(from) || !(level.getBlockEntity(from) instanceof TrackAnchorBlockEntity be)) return null;
-        Connection c = be.connection(dir);
+        Connection c = be.anyConnection(dir); // (a piece with a gap: the cart stays on, short of it)
         if (c == null) return null;
         Ride r = new Ride(from, c, t.getDouble("s"), t.getDouble("speed"));
         r.yawOffset = facing(cart, t.getFloat("yawOffset")); // (carts put down sideways by 1.6.17 straighten out)
@@ -540,6 +547,69 @@ public final class CurveRiding {
             if (cart instanceof dev.travelboy.travelersrailways.stock.TrainCar car) dev.travelboy.travelersrailways.stock.TrainAssembly.wreck(level, car);
             else cart.hurt(cart.damageSources().generic(), 1000f);
         }
+    }
+
+    /** Half a cart's length: a cart this close to a gap (centre to edge) is over it. */
+    private static final double HALF_CART = 0.5;
+
+    /**
+     * One section of a piece is being broken out: only the trains on that section break. Carts elsewhere on the
+     * piece stay on it, and stop at the gap (see {@link #openRange}).
+     */
+    public static void wreckSection(ServerLevel level, BlockPos owner, Connection fromOwner, int section) {
+        double[] r = Curves.sectionRange(owner, fromOwner, section);
+        double lo = r[0] - HALF_CART + 0.05, hi = r[1] + HALF_CART - 0.05;
+        CurveGeometry g = fromOwner.geometry(owner);
+        PieceKey key = PieceKey.of(owner, fromOwner.other());
+        java.util.Set<UUID> hit = new java.util.HashSet<>();
+        for (Map.Entry<UUID, Ride> e : RIDES.entrySet()) {
+            Ride ride = e.getValue();
+            if (!ride.key().equals(key)) continue;
+            double s = ride.from.equals(owner) ? ride.s : g.length - ride.s;
+            if (s >= lo && s <= hi) hit.add(e.getKey());
+        }
+        for (Map.Entry<UUID, PieceKey> e : FOLLOWERS.entrySet()) {
+            if (!e.getValue().equals(key) || !(level.getEntity(e.getKey()) instanceof AbstractMinecart cart)) continue;
+            double bestS = 0, bestD = Double.MAX_VALUE;
+            for (double s = 0; s <= g.length; s += 0.05) {
+                double d = g.pointAt(s).distanceToSqr(cart.position());
+                if (d < bestD) { bestD = d; bestS = s; }
+            }
+            if (bestS >= lo && bestS <= hi) hit.add(e.getKey());
+        }
+        for (UUID id : hit) {
+            RIDES.remove(id);
+            FOLLOWERS.remove(id);
+            if (!(level.getEntity(id) instanceof AbstractMinecart cart) || cart.isRemoved()) continue;
+            cart.getPersistentData().remove(TAG);
+            if (cart instanceof dev.travelboy.travelersrailways.stock.TrainCar car) dev.travelboy.travelersrailways.stock.TrainAssembly.wreck(level, car);
+            else cart.hurt(cart.damageSources().generic(), 1000f);
+        }
+    }
+
+    /**
+     * The stretch of its piece a cart may ride, as distances along its ride: the whole piece, or, where sections are
+     * broken out, up to half a cart short of the gaps either side of it. Null if the piece has no gaps.
+     */
+    @Nullable
+    private static double[] openRange(ServerLevel level, Ride ride, double here) {
+        if (!(level.getBlockEntity(ride.from) instanceof TrackAnchorBlockEntity be)) return null;
+        Connection live = be.anyConnection(ride.dir);
+        if (live == null || live.gaps().isEmpty() || !live.other().equals(ride.piece.other())) return null;
+        BlockPos owner = Curves.owner(ride.from, live);
+        boolean flip = !owner.equals(ride.from);
+        Connection fromOwner = !flip ? live : level.getBlockEntity(owner) instanceof TrackAnchorBlockEntity o ? o.connectionTo(ride.from) : null;
+        if (fromOwner == null) return null;
+        double len = ride.geometry.length, lo = 0, hi = len;
+        int n = Curves.segments(fromOwner, owner);
+        for (int gap : fromOwner.gaps()) {
+            if (gap < 0 || gap >= n) continue;
+            double[] r = Curves.sectionRange(owner, fromOwner, gap);
+            double a = flip ? len - r[1] : r[0], b = flip ? len - r[0] : r[1];
+            if (b <= here) lo = Math.max(lo, b + HALF_CART);
+            else if (a >= here) hi = Math.min(hi, a - HALF_CART);
+        }
+        return new double[] {lo, hi};
     }
 
     /** A piece was removed: carts on it drop off where they are. */

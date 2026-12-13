@@ -237,8 +237,9 @@ public final class Curves {
         if (c == null || !c.ownedBy(owner)) return false;
         int n = segments(c, owner);
         if (section < 0 || section >= n || c.hasGap(section)) return false;
-        CurveRiding.PieceKey key = CurveRiding.PieceKey.of(owner, other);
-        CurveRiding.wreckTrains(level, key); // the track under them is going: trains on it break
+        // the track under them is going: trains on that section break (the rest of the piece stays, and carts on it
+        // stop at the gap); breaking the last section left takes the whole piece, and every train on it
+        if (c.gaps().size() + 1 < n) CurveRiding.wreckSection(level, owner, c, section);
         double[] r = sectionRange(owner, c, section);
         Vec3 mid = c.geometry(owner).pointAt((r[0] + r[1]) / 2);
         if (!player.getAbilities().instabuild) Block.popResource(level, BlockPos.containing(mid), new ItemStack(c.type().item()));
@@ -249,7 +250,6 @@ public final class Curves {
             removePiece(level, owner, c, false);
             return true;
         }
-        CurveRiding.pieceRemoved(key);
         a.setGaps(other, gaps);
         if (level.getBlockEntity(other) instanceof TrackAnchorBlockEntity b) b.setGaps(owner, gaps);
         dev.travelboy.travelersrailways.rail.RailNetwork.get(level).invalidate();
