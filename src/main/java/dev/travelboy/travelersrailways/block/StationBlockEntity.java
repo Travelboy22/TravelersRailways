@@ -151,6 +151,7 @@ public class StationBlockEntity extends BlockEntity {
         Trains.hold(cars, cart, worldPosition);
         updateOutputs(level, cars);
         setChanged();
+        dev.travelboy.travelersrailways.schedule.Timetable.arrived(carrier, stationName, now);
         RailEvents.arrived(level, worldPosition, stationName, cart, cars);
         dev.travelboy.travelersrailways.book.RailwayTrigger.fireNear(level, worldPosition, "train_arrived");
     }
@@ -184,6 +185,7 @@ public class StationBlockEntity extends BlockEntity {
         ScheduleEntry entry = state.current();
         if (Conditions.allMet(level, this, entry, anchor, cars, holding.waited, cargoUnchanged, stats)) {
             Direction dir = holding.direction;
+            dev.travelboy.travelersrailways.schedule.Timetable.departed(carrierCart, stationName, state.index(), holding.waited, level.getGameTime());
             state.advance();
             TrainState after = TrainState.get(carrierCart);
             if (after != null) after.markDeparted(worldPosition, level.getGameTime());

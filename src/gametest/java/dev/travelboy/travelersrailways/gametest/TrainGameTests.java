@@ -730,6 +730,45 @@ public class TrainGameTests {
         });
     }
 
+    /**
+     * The Station Board's timers: a train times each leg and each wait on its runs, and the board adds them up for its
+     * next stops (a leg not run yet is guessed from the distance; a train standing at its stop is there "now").
+     */
+    @GameTest(template = "empty24", timeoutTicks = 40)
+    public static void boardTimersFromEarlierRuns(GameTestHelper h) {
+        floor(h);
+        lineX(h, 1, 22, 10);
+        List<TrainCar> loco = stock(h, StockKind.STEAM_LOCOMOTIVE, 6, 10, Direction.EAST);
+        TrainCar lead = loco.get(0);
+        TrainState.apply(lead, new Schedule(List.of(new ScheduleEntry("Alpha", List.of(WaitCondition.time(100))),
+            new ScheduleEntry("Beta", List.of(WaitCondition.time(60)))), true));
+        var carrier = TrainState.get(lead).carrier();
+        java.util.Map<String, BlockPos> places = new java.util.LinkedHashMap<>();
+        places.put("Alpha", h.absolutePos(new BlockPos(2, 1, 10)));
+        places.put("Beta", h.absolutePos(new BlockPos(20, 1, 10)));
+        // never run: the first stop is guessed from the distance, and the next from the distance between the two
+        var guessed = dev.travelboy.travelersrailways.board.StationBoardBlockEntity.upcoming(TrainState.get(lead), lead, places, 1000);
+        h.assertTrue(guessed.size() == 2 && guessed.get(0).at() > 1000 && guessed.get(1).at() > guessed.get(0).at() + 100,
+            "unrun legs should be guessed, got " + guessed);
+        // one run round: Alpha -> Beta took 300 ticks, it waited 60 at Beta, Beta -> Alpha took 240, waited 100 at Alpha
+        dev.travelboy.travelersrailways.schedule.Timetable.departed(carrier, "Alpha", 0, 100, 1000);
+        dev.travelboy.travelersrailways.schedule.Timetable.arrived(carrier, "Beta", 1300);
+        dev.travelboy.travelersrailways.schedule.Timetable.departed(carrier, "Beta", 1, 60, 1360);
+        dev.travelboy.travelersrailways.schedule.Timetable.arrived(carrier, "Alpha", 1600);
+        dev.travelboy.travelersrailways.schedule.Timetable.departed(carrier, "Alpha", 0, 100, 1700);
+        TrainState s = TrainState.get(lead);
+        s.setIndex(1); // now on its way to Beta
+        var stops = dev.travelboy.travelersrailways.board.StationBoardBlockEntity.upcoming(TrainState.get(lead), lead, places, 1750);
+        h.assertTrue(stops.size() == 2 && stops.get(0).station().equals("Beta") && stops.get(0).at() == 2000
+            && stops.get(1).station().equals("Alpha") && stops.get(1).at() == 2300, "expected Beta at 2000 and Alpha at 2300, got " + stops);
+        // standing at Beta: there now, and on to Alpha after its wait
+        dev.travelboy.travelersrailways.schedule.Timetable.arrived(carrier, "Beta", 2010);
+        var waiting = dev.travelboy.travelersrailways.board.StationBoardBlockEntity.upcoming(TrainState.get(lead), lead, places, 2020);
+        h.assertTrue(waiting.get(0).waiting() && waiting.get(0).at() == 2020 && waiting.get(1).at() == 2010 + 60 + 240,
+            "a train at its stop should be there now and leave after its wait, got " + waiting);
+        h.succeed();
+    }
+
     /** Middle-click on the end of a curve picks the rail it is made of. */
     @GameTest(template = "empty24", timeoutTicks = 20)
     public static void pickCurveEnd(GameTestHelper h) {
