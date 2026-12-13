@@ -1,0 +1,9 @@
+{
+  "parent": "travelersrailways:train/passenger_coach",
+  "textures": {
+    "coach": "minecraft:block/stripped_jungle_log",
+    "roof": "minecraft:block/jungle_planks",
+    "frame": "minecraft:block/jungle_planks",
+    "particle": "minecraft:block/stripped_jungle_log"
+  }
+}

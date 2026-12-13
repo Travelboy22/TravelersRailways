@@ -308,8 +308,8 @@ Item tags live in `data/<namespace>/tags/item/`, block tags in `data/<namespace>
 
 ### KubeJS
 
-KubeJS is optional. With KubeJS 2101 installed, Traveler's Railways adds recipe schemas, a binding, events and a
-block type. Changes made from server scripts are undone on `/reload`, before the scripts run again.
+KubeJS is optional. With KubeJS 2101 installed, Traveler's Railways adds recipe schemas, a binding, events, a
+block type and an item type. Changes made from server scripts are undone on `/reload`, before the scripts run again.
 
 **Recipe schemas** (`event.recipes.travelersrailways.<type>`):
 
@@ -373,6 +373,9 @@ TravelersRailwaysEvents.trainCoupling(e => { if (e.firstCars.size() + e.secondCa
 TravelersRailwaysEvents.trainNaming(e => e.setName(e.name.toUpperCase()))
 ```
 
+**New vehicles** (item type `travelersrailways:rolling_stock`, startup scripts): see
+[Your own locomotives, tenders, wagons and coaches](#your-own-locomotives-tenders-wagons-and-coaches).
+
 **New kinds of rail** (block type `travelersrailways:rail`, startup scripts). Each one is a real rail block, tagged
 `minecraft:rails`, with corners and slopes like vanilla's, that also works with curves, stations, signals and
 junctions. Every setting is optional:
@@ -400,6 +403,99 @@ StartupEvents.registry('block', event => {
 
 Put the textures in `kubejs/assets/kubejs/textures/block/` (16x16, like vanilla's `rail.png` and `rail_corner.png`).
 A complete example with textures and a recipe is in [`examples/kubejs`](examples/kubejs).
+
+### Your own locomotives, tenders, wagons and coaches
+
+A modpack can add vehicles of its own. Each one works like one of the four standard vehicles it is based on: it
+places, couples, carries cargo, seats passengers or burns fuel in the same way. It has its own item, name and look,
+and a locomotive can have its own top speed and pull. Define one in either of two ways.
+
+**KubeJS** (item type `travelersrailways:rolling_stock`, startup scripts):
+
+```js
+StartupEvents.registry('item', event => {
+  event.create('gilded_engine', 'travelersrailways:rolling_stock')
+    .base('steam_locomotive')            // steam_locomotive, coal_tender, cargo_wagon or passenger_coach
+    .displayName('Gilded Engine')
+    .models('kubejs:train/gilded_engine_front', 'kubejs:train/gilded_engine_cab') // front, then cab
+    .topSpeed(0.5)                        // blocks per tick (default: rollingStock.topSpeed)
+    .acceleration(0.006)                  // blocks per tick per tick (default: rollingStock.steamAcceleration)
+    .description('Shown with Shift held') // default: the standard vehicle's
+  event.create('jungle_coach', 'travelersrailways:rolling_stock')
+    .base('passenger_coach')
+    .displayName('Jungle Coach')
+    .model('kubejs:train/jungle_coach')
+    .benches(true)                        // draw the standard benches and cushions inside (default true)
+})
+```
+
+Its item looks like the standard vehicle unless you give it a look of your own (`.texture(...)`, `.parentModel(...)`,
+or your own `assets/kubejs/models/item/<name>.json`). Recipes are made as usual in server scripts.
+
+**Without KubeJS:** a JSON file in `config/travelersrailways/rolling_stock/` (one vehicle, or an array of them), read
+when the game starts:
+
+```json
+{
+  "id": "mypack:jungle_coach",
+  "base": "passenger_coach",
+  "name": "Jungle Coach",
+  "description": "A coach with stripped jungle log sides.",
+  "models": ["mypack:train/jungle_coach"],
+  "top_speed": 0.5,
+  "acceleration": 0.006,
+  "benches": true
+}
+```
+
+`top_speed` and `acceleration` are for locomotives, `benches` for coaches; `name` is used when the language files
+have no `item.mypack.jungle_coach`. The models, and the item model `assets/mypack/models/item/jungle_coach.json`
+(for example `{"parent": "travelersrailways:item/passenger_coach"}`), go in a resource pack that the pack loads.
+
+**Models.** Each car's body is a block model (`kubejs:train/jungle_coach` is the file
+`assets/kubejs/models/train/jungle_coach.json`). A locomotive has two cars: give the front's model, then the cab's.
+The wheels, connecting rods, the fire in the firebox and the coach benches are drawn as usual. To change only the
+textures, take a standard model as the parent and replace some of its textures:
+
+```json
+{ "parent": "travelersrailways:train/passenger_coach",
+  "textures": { "coach": "minecraft:block/stripped_jungle_log", "frame": "minecraft:block/jungle_planks" } }
+```
+
+| Standard model | Its textures |
+|---|---|
+| `travelersrailways:train/steam_locomotive_front` | `boiler`, `chimney`, `frame`, `iron`, `brass`, `leather` |
+| `travelersrailways:train/steam_locomotive_cab` | `copper`, `frame`, `deck`, `post`, `iron`, `brass`, `leather` |
+| `travelersrailways:train/coal_tender` | `oak`, `coal`, `barrel`, `barrel_top`, `frame`, `deck`, `iron`, `brass`, `leather` |
+| `travelersrailways:train/cargo_wagon` | `wagon`, `wagon_in`, `barrel`, `barrel_top`, `barrel_bottom`, `frame`, `deck`, `iron`, `leather` |
+| `travelersrailways:train/passenger_coach` | `coach`, `roof`, `frame`, `deck`, `post`, `iron`, `brass`, `leather` |
+
+Or build a whole new body in Blockbench (16 pixels long, standing on the rail at y = 0; see the standard models). The
+restyle recipes (copper stage, cushion colour) still work on your vehicles; your model decides the rest. A vehicle
+whose definition is removed later turns back into the standard one in worlds that have it.
+
+### The Station Board's look
+
+The board's face, frame and chalk tray are the textures in one model file, which a resource pack (or KubeJS's
+`assets` folder) can replace: `assets/travelersrailways/models/block/station_board_textures.json`.
+
+```json
+{ "parent": "minecraft:block/block",
+  "textures": { "board": "minecraft:block/stripped_birch_log", "frame": "minecraft:block/spruce_planks",
+                "chalk": "minecraft:block/iron_block", "particle": "minecraft:block/spruce_planks" } }
+```
+
+The writing's colours and size are in `assets/travelersrailways/station_board_style.json` (every entry optional;
+`size` scales all the writing, 0.5 to 2), so dark writing can go on a light board:
+
+```json
+{ "title": "#5A2E0E", "heading": "#3F4A4F", "text": "#2B2118", "coming": "#2F6B1E", "stops": "#3B2F25", "size": 1.0 }
+```
+
+`title` is the station's name, `heading` the "Trains" and "Stations" lines, `text` everything else, `coming` trains
+stopping at this station, `stops` each train's next stops and their timers. The texture of the board's own slate is
+`assets/travelersrailways/textures/block/station_board.png`; the item's chalk marks are
+`assets/travelersrailways/textures/item/station_board_written.png`.
 
 ### Java API
 

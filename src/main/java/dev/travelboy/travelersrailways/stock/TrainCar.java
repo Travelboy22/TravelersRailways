@@ -64,6 +64,8 @@ public class TrainCar extends AbstractMinecart implements Container {
     private static final EntityDataAccessor<Float> DATA_GAP = SynchedEntityData.defineId(TrainCar.class, EntityDataSerializers.FLOAT);
     private static final EntityDataAccessor<Boolean> DATA_LIT = SynchedEntityData.defineId(TrainCar.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Integer> DATA_STYLE = SynchedEntityData.defineId(TrainCar.class, EntityDataSerializers.INT);
+    /** A modpack's own vehicle this car belongs to (its id, see {@link StockVariant}), or "" for the standard one. */
+    private static final EntityDataAccessor<String> DATA_VARIANT = SynchedEntityData.defineId(TrainCar.class, EntityDataSerializers.STRING);
 
     @Nullable UUID trainId;
     UUID vehicleId = UUID.randomUUID();
@@ -118,6 +120,7 @@ public class TrainCar extends AbstractMinecart implements Container {
         builder.define(DATA_GAP, 0f);
         builder.define(DATA_LIT, false);
         builder.define(DATA_STYLE, 0);
+        builder.define(DATA_VARIANT, "");
     }
 
     // ------------------------------------------------------------------ data
@@ -131,10 +134,27 @@ public class TrainCar extends AbstractMinecart implements Container {
         entityData.set(DATA_STYLE, style);
     }
 
+    /** The modpack's own vehicle this car belongs to, or null for a standard one (or one no longer defined). */
+    @org.jetbrains.annotations.Nullable
+    public StockVariant variant() {
+        StockVariant v = StockVariants.get(entityData.get(DATA_VARIANT));
+        return v != null && v.kind == part().kind() ? v : null;
+    }
+
+    public void setVariant(@org.jetbrains.annotations.Nullable StockVariant variant) {
+        entityData.set(DATA_VARIANT, variant == null ? "" : variant.id.toString());
+    }
+
+    /** The item of this car's vehicle: the modpack's own, or the standard one. */
+    private Item stockItem(StockKind kind) {
+        StockVariant v = variant();
+        return v != null && v.item() != null ? v.item() : kind.item();
+    }
+
     /** The item this car's vehicle drops when picked up, keeping its look. */
     public ItemStack vehicleItem() {
         StockKind kind = part().kind();
-        return kind == null ? new ItemStack(StockRegistry.TRAIN_FRAME.get()) : StockStyle.set(new ItemStack(kind.item()), style());
+        return kind == null ? new ItemStack(StockRegistry.TRAIN_FRAME.get()) : StockStyle.set(new ItemStack(stockItem(kind)), style());
     }
 
     public CarPart part() {
@@ -342,7 +362,7 @@ public class TrainCar extends AbstractMinecart implements Container {
     @Override
     protected Item getDropItem() {
         StockKind kind = part().kind();
-        return kind == null ? StockRegistry.TRAIN_FRAME.get() : kind.item();
+        return kind == null ? StockRegistry.TRAIN_FRAME.get() : stockItem(kind);
     }
 
     @Override
@@ -743,6 +763,7 @@ public class TrainCar extends AbstractMinecart implements Container {
         tag.putInt("BurnMax", burnMax);
         tag.putBoolean("Flipped", flipped);
         if (style() != 0) tag.putInt("Style", style());
+        if (!entityData.get(DATA_VARIANT).isEmpty()) tag.putString("Variant", entityData.get(DATA_VARIANT));
     }
 
     @Override
@@ -793,5 +814,6 @@ public class TrainCar extends AbstractMinecart implements Container {
         burnMax = tag.getInt("BurnMax");
         flipped = tag.getBoolean("Flipped");
         entityData.set(DATA_STYLE, tag.getInt("Style"));
+        entityData.set(DATA_VARIANT, tag.getString("Variant"));
     }
 }

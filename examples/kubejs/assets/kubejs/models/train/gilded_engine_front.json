@@ -1,0 +1,7 @@
+{
+  "parent": "travelersrailways:train/steam_locomotive_front",
+  "textures": {
+    "boiler": "kubejs:block/train/gilded_boiler",
+    "particle": "kubejs:block/train/gilded_boiler"
+  }
+}

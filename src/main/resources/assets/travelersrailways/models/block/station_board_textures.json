@@ -1,0 +1,9 @@
+{
+ "parent": "minecraft:block/block",
+ "textures": {
+  "board": "travelersrailways:block/station_board",
+  "frame": "minecraft:block/dark_oak_planks",
+  "chalk": "minecraft:block/white_concrete",
+  "particle": "minecraft:block/dark_oak_planks"
+ }
+}

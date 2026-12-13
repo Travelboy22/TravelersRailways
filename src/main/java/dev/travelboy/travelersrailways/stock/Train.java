@@ -265,9 +265,22 @@ public final class Train {
         double railMax = leader.getMaxSpeedWithRail();
         CurveRiding.Ride ride = CurveRiding.ride(leader);
         if (ride != null) railMax = ride.piece.type().maxSpeed;
-        double max = Math.min(RailSettings.trainTopSpeed(), railMax);
-        double brake = RailSettings.trainBraking();
+        double top = RailSettings.trainTopSpeed();
         double accel = builtEngine ? RailSettings.trainAcceleration() : RailSettings.steamAcceleration();
+        if (!builtEngine) {
+            // a modpack's own locomotive has its own top speed and pull: with several, the slowest and weakest decide
+            double ownTop = Double.MAX_VALUE, ownAccel = Double.MAX_VALUE;
+            for (TrainCar c : list) {
+                if (c.part() != CarPart.LOCO_FRONT) continue;
+                StockVariant v = c.variant();
+                ownTop = Math.min(ownTop, v != null && v.topSpeed != null ? v.topSpeed : top);
+                ownAccel = Math.min(ownAccel, v != null && v.acceleration != null ? v.acceleration : accel);
+            }
+            if (ownTop != Double.MAX_VALUE) top = ownTop;
+            if (ownAccel != Double.MAX_VALUE) accel = ownAccel;
+        }
+        double max = Math.min(top, railMax);
+        double brake = RailSettings.trainBraking();
 
         boolean onTrack = ride != null || TrackScan.railPos(level, leader) != null;
         double target;

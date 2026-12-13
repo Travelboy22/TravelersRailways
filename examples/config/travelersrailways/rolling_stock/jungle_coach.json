@@ -1,0 +1,7 @@
+{
+  "id": "mypack:jungle_coach",
+  "base": "passenger_coach",
+  "name": "Jungle Coach",
+  "description": "A coach with stripped jungle log sides.",
+  "models": ["mypack:train/jungle_coach"]
+}

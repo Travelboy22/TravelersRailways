@@ -769,6 +769,40 @@ public class TrainGameTests {
         h.succeed();
     }
 
+    /**
+     * A modpack's own locomotive (a StockVariant) keeps its own top speed, and its cars remember which vehicle they
+     * are when saved and loaded. One without an item gives back the standard locomotive.
+     */
+    @GameTest(template = "empty24", timeoutTicks = 300)
+    public static void modpackLocomotiveKeepsItsOwnSpeed(GameTestHelper h) {
+        floor(h);
+        lineX(h, 1, 22, 10);
+        var v = new StockVariant(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("gametest", "slow_engine"), StockKind.STEAM_LOCOMOTIVE);
+        v.topSpeed = 0.1;
+        v.acceleration = 0.01;
+        StockVariants.register(v);
+        List<TrainCar> loco = StockItem.place(h.getLevel(), StockKind.STEAM_LOCOMOTIVE,
+            List.of(h.absolutePos(new BlockPos(4, 1, 10)), h.absolutePos(new BlockPos(3, 1, 10))), Direction.EAST, 0, v);
+        fuel(loco.get(1));
+        TrainState.apply(loco.get(0), schedule("Nowhere", 1));
+        double[] top = {0};
+        h.onEachTick(() -> {
+            Train t = train(loco.get(0));
+            if (t != null) top[0] = Math.max(top[0], t.speed());
+        });
+        h.runAfterDelay(150, () -> {
+            h.assertTrue(loco.get(0).variant() == v && loco.get(1).variant() == v, "both cars should belong to the modpack's locomotive");
+            h.assertTrue(top[0] > 0.05 && top[0] <= 0.1 + 1.0E-6, "the train should run at the locomotive's own top speed of 0.1, got " + top[0]);
+            net.minecraft.nbt.CompoundTag tag = new net.minecraft.nbt.CompoundTag();
+            loco.get(0).saveWithoutId(tag);
+            TrainCar copy = new TrainCar(StockRegistry.TRAIN_CAR.get(), h.getLevel());
+            copy.load(tag);
+            h.assertTrue(copy.variant() == v, "a saved car should load as the modpack's locomotive");
+            h.assertTrue(loco.get(0).vehicleItem().is(StockRegistry.STEAM_LOCOMOTIVE.get()), "a variant with no item gives back the standard locomotive");
+            h.succeed();
+        });
+    }
+
     /** Middle-click on the end of a curve picks the rail it is made of. */
     @GameTest(template = "empty24", timeoutTicks = 20)
     public static void pickCurveEnd(GameTestHelper h) {

@@ -16,6 +16,8 @@ import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.client.resources.model.ModelResourceLocation;
 import net.minecraft.resources.ResourceLocation;
+import dev.travelboy.travelersrailways.stock.StockVariant;
+import dev.travelboy.travelersrailways.stock.StockVariants;
 import net.minecraft.util.Mth;
 import net.minecraft.world.inventory.InventoryMenu;
 import net.minecraft.world.level.block.state.BlockState;
@@ -93,6 +95,8 @@ public class TrainCarRenderer extends EntityRenderer<TrainCar> {
         for (ModelResourceLocation m : LOCO_FRONTS) event.register(m);
         for (ModelResourceLocation m : LOCO_CABS) event.register(m);
         for (ModelResourceLocation m : COACHES) event.register(m);
+        // the modpack's own vehicles (see StockVariant)
+        for (StockVariant v : StockVariants.all()) for (ResourceLocation m : v.models) if (m != null) event.register(ModelResourceLocation.standalone(m));
     }
 
     public TrainCarRenderer(EntityRendererProvider.Context ctx) {
@@ -157,7 +161,18 @@ public class TrainCarRenderer extends EntityRenderer<TrainCar> {
             }
         } else {
             int style = car.style();
-            switch (part) {
+            StockVariant variant = car.variant();
+            ResourceLocation own = variant == null ? null : variant.model(variant.kind.parts.indexOf(part));
+            if (own != null) {
+                // a modpack's own body; the wheels, valve gear, fire and (unless it has its own) coach seats as usual
+                draw(ModelResourceLocation.standalone(own), pose, buffers, light);
+                if (part == CarPart.COACH && variant.benches) {
+                    draw(BENCHES, pose, buffers, light);
+                    int cushion = StockStyle.cushion(style);
+                    if (cushion != StockStyle.NO_CUSHIONS)
+                        draw(CUSHIONS[cushion >= 1 && cushion <= 16 ? cushion - 1 : net.minecraft.world.item.DyeColor.RED.getId()], pose, buffers, light);
+                }
+            } else switch (part) {
                 case LOCO_FRONT -> draw(LOCO_FRONTS[StockStyle.copper(style)], pose, buffers, light);
                 case LOCO_CAB -> draw(LOCO_CABS[StockStyle.copper(style)], pose, buffers, light);
                 case COACH -> {

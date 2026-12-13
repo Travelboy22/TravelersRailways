@@ -30,10 +30,27 @@ import java.util.List;
  */
 public class StockItem extends Item {
     public final StockKind kind;
+    /** A modpack's own vehicle (see {@link StockVariant}), or null for the standard one. */
+    @Nullable public final StockVariant variant;
 
     public StockItem(Properties props, StockKind kind) {
         super(props);
         this.kind = kind;
+        this.variant = null;
+    }
+
+    public StockItem(Properties props, StockVariant variant) {
+        super(props);
+        this.kind = variant.kind;
+        this.variant = variant;
+        variant.item = this;
+    }
+
+    @Override
+    public Component getName(ItemStack stack) {
+        if (variant != null && variant.name != null && !net.minecraft.locale.Language.getInstance().has(getDescriptionId()))
+            return Component.literal(variant.name);
+        return super.getName(stack);
     }
 
     @Override
@@ -56,7 +73,7 @@ public class StockItem extends Item {
             if (player != null) player.displayClientMessage(Component.translatable("travelersrailways.train.place_room", kind.parts.size()), true);
             return InteractionResult.FAIL;
         }
-        place((ServerLevel) level, kind, spots, forward, StockStyle.get(ctx.getItemInHand()));
+        place((ServerLevel) level, kind, spots, forward, StockStyle.get(ctx.getItemInHand()), variant);
         if (player == null || !player.getAbilities().instabuild) ctx.getItemInHand().shrink(1);
         if (player != null) dev.travelboy.travelersrailways.book.RailwayTrigger.fire(player, "stock_placed");
         return InteractionResult.CONSUME;
@@ -97,6 +114,7 @@ public class StockItem extends Item {
             TrainCar car = TrainCar.create(level, kind.parts.get(i), positions.get(i));
             car.vehicleId = vehicle;
             car.setStyle(style);
+            car.setVariant(variant);
             car.setOrientation((float) Math.toDegrees(Math.atan2(dir.z, dir.x)), 0);
             cars.add(car);
         }
@@ -117,6 +135,11 @@ public class StockItem extends Item {
 
     /** As above, with the vehicle's look set before anyone sees it. */
     public static List<TrainCar> place(ServerLevel level, StockKind kind, List<BlockPos> spots, Direction forward, int style) {
+        return place(level, kind, spots, forward, style, null);
+    }
+
+    /** As above, for a modpack's own vehicle (null: the standard one). */
+    public static List<TrainCar> place(ServerLevel level, StockKind kind, List<BlockPos> spots, Direction forward, int style, @Nullable StockVariant variant) {
         List<TrainCar> cars = new ArrayList<>();
         List<Vec3> positions = new ArrayList<>();
         java.util.UUID vehicle = java.util.UUID.randomUUID();
@@ -127,6 +150,7 @@ public class StockItem extends Item {
             TrainCar car = TrainCar.create(level, kind.parts.get(i), at);
             car.vehicleId = vehicle;
             car.setStyle(style);
+            car.setVariant(variant);
             car.setOrientation(yaw, 0);
             cars.add(car);
             positions.add(at);
@@ -182,7 +206,9 @@ public class StockItem extends Item {
     @Override
     public void appendHoverText(ItemStack stack, TooltipContext ctx, List<Component> tooltip, TooltipFlag flag) {
         StockStyle.tooltip(StockStyle.get(stack), kind, tooltip);
-        dev.travelboy.travelersrailways.item.Details.add(tooltip, Component.translatable("item.travelersrailways." + kind.id + ".tooltip").withStyle(ChatFormatting.GRAY));
+        Component details = variant != null && variant.description != null ? Component.literal(variant.description)
+            : Component.translatable("item.travelersrailways." + kind.id + ".tooltip");
+        dev.travelboy.travelersrailways.item.Details.add(tooltip, details.copy().withStyle(ChatFormatting.GRAY));
     }
 
     @Override

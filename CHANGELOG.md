@@ -1,4 +1,9 @@
-# Traveler's Railways 1.6.25 (Minecraft 1.21.1 NeoForge and 1.20.1 Forge)
+# Traveler's Railways 1.6.26 (Minecraft 1.21.1 NeoForge and 1.20.1 Forge)
+
+## New in 1.6.26
+
+- **New**: modpack makers can add their own locomotives, tenders, wagons and coaches. Each works like the standard vehicle it is based on, with its own item, name and models (a model can take a standard one as its parent and swap its textures); a locomotive can have its own top speed and pull. Define them in a KubeJS startup script (item type `travelersrailways:rolling_stock`) or, without KubeJS, in JSON files in `config/travelersrailways/rolling_stock/`. See the README and `examples/`.
+- **New**: the Station Board's look can be changed by a resource pack or KubeJS's assets folder: its face, frame and chalk tray textures are in one model file (`models/block/station_board_textures.json`), and the writing's colours and size in `station_board_style.json`.
 
 ## New in 1.6.25
 

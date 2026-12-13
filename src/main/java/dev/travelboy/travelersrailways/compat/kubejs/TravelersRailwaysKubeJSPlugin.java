@@ -12,6 +12,8 @@ import dev.travelboy.travelersrailways.api.TravelersRailwaysAPI;
  * <ul>
  *   <li>Binding {@code TravelersRailways}: schedules, stations, settings (see TravelersRailwaysAPI).</li>
  *   <li>Block type {@code travelersrailways:rail} for startup scripts: new kinds of rail (see RailBlockBuilder).</li>
+ *   <li>Item type {@code travelersrailways:rolling_stock} for startup scripts: the modpack's own locomotives, tenders,
+ *       wagons and coaches (see StockItemBuilder).</li>
  *   <li>Server events in {@code TravelersRailwaysEvents}: trainArrived, trainDeparted, junctionRoute and
  *       customCondition (targeted by the condition id).</li>
  * </ul>
@@ -30,6 +32,7 @@ public class TravelersRailwaysKubeJSPlugin implements KubeJSPlugin {
     @Override
     public void registerBuilderTypes(dev.latvian.mods.kubejs.registry.BuilderTypeRegistry registry) {
         registry.of(net.minecraft.core.registries.Registries.BLOCK, reg -> reg.add(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("travelersrailways", "rail"), RailBlockBuilder.class, RailBlockBuilder::new));
+        registry.of(net.minecraft.core.registries.Registries.ITEM, reg -> reg.add(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("travelersrailways", "rolling_stock"), StockItemBuilder.class, StockItemBuilder::new));
     }
 
     /**
