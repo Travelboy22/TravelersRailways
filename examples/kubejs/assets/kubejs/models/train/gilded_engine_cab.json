@@ -1,0 +1,7 @@
+{
+  "parent": "travelersrailways:train/steam_locomotive_cab",
+  "textures": {
+    "copper": "minecraft:block/gold_block",
+    "particle": "minecraft:block/gold_block"
+  }
+}

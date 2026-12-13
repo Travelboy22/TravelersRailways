@@ -12,6 +12,8 @@ import dev.travelboy.travelersrailways.api.TravelersRailwaysAPI;
  * <ul>
  *   <li>Binding {@code TravelersRailways}: schedules, stations, settings (see TravelersRailwaysAPI).</li>
  *   <li>Block type {@code travelersrailways:rail} for startup scripts: new kinds of rail (see RailBlockBuilder).</li>
+ *   <li>Item type {@code travelersrailways:rolling_stock} for startup scripts: the modpack's own locomotives, tenders,
+ *       wagons and coaches (see StockItemBuilder).</li>
  *   <li>Server events in {@code TravelersRailwaysEvents}: trainArrived, trainDeparted, junctionRoute,
  *       trainAssembling, trainCoupling, trainNaming and customCondition (with the condition id as extra id).</li>
  * </ul>
@@ -26,6 +28,7 @@ public class TravelersRailwaysKubeJSPlugin extends KubeJSPlugin {
             RailEvents.register(new KubeJSRailListener());
         }
         dev.latvian.mods.kubejs.registry.RegistryInfo.BLOCK.addType("travelersrailways:rail", RailBlockBuilder.class, RailBlockBuilder::new);
+        dev.latvian.mods.kubejs.registry.RegistryInfo.ITEM.addType("travelersrailways:rolling_stock", StockItemBuilder.class, StockItemBuilder::new);
     }
 
     /**

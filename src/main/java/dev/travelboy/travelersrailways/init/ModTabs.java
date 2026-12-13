@@ -38,6 +38,8 @@ public final class ModTabs {
             out.accept(dev.travelboy.travelersrailways.stock.StockRegistry.COAL_TENDER.get());
             out.accept(dev.travelboy.travelersrailways.stock.StockRegistry.CARGO_WAGON.get());
             out.accept(dev.travelboy.travelersrailways.stock.StockRegistry.PASSENGER_COACH.get());
+            // the modpack's own locomotives, tenders, wagons and coaches
+            for (var v : dev.travelboy.travelersrailways.stock.StockVariants.all()) if (v.item() != null) out.accept(v.item());
             out.accept(dev.travelboy.travelersrailways.stock.StockRegistry.COUPLER.get());
             out.accept(dev.travelboy.travelersrailways.stock.StockRegistry.TRAIN_FRAME.get());
             out.accept(dev.travelboy.travelersrailways.stock.StockRegistry.TRAIN_CONTROLS_ITEM.get());

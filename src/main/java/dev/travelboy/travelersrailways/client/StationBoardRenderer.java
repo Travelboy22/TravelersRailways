@@ -18,9 +18,11 @@ import net.minecraft.world.level.Level;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Writes a Station Board's lines in chalk across the whole joined board (drawn by its top-left block). */
+/**
+ * Writes a Station Board's lines in chalk across the whole joined board (drawn by its top-left block), in the colours
+ * and size of {@link BoardStyle}.
+ */
 public class StationBoardRenderer implements BlockEntityRenderer<StationBoardBlockEntity> {
-    private static final int CHALK = 0xFFF2EEE4, TITLE = 0xFFF5D372, HEAD = 0xFFB9C4C8, COMING = 0xFF9FE28C, STOPS = 0xFFDCD6C8;
     private final Font font;
 
     public StationBoardRenderer(BlockEntityRendererProvider.Context ctx) {
@@ -43,7 +45,8 @@ public class StationBoardRenderer implements BlockEntityRenderer<StationBoardBlo
         // now the front faces +z, right is +x, up is +y; the board's face is 1.6 pixels off the back
         float margin = 1.5f / 16;
         pose.translate(-0.5 + margin, 0.5 - margin, -0.5 + 1.62 / 16);
-        float scale = w == 1 ? 1 / 128f : 1 / 88f; // smaller writing on a one-block-wide board
+        BoardStyle style = BoardStyle.INSTANCE;
+        float scale = (w == 1 ? 1 / 128f : 1 / 88f) * style.size; // smaller writing on a one-block-wide board
         pose.scale(scale, -scale, scale);
         int maxWidth = (int) ((w - 2 * margin) / scale);
         int maxRows = (int) ((h - 2 * margin) / scale / (font.lineHeight + 1));
@@ -52,11 +55,11 @@ public class StationBoardRenderer implements BlockEntityRenderer<StationBoardBlo
         long now = level.getGameTime();
         for (String raw : be.lines()) {
             String line = timers(raw, now);
-            if (line.startsWith("#")) rows.add(new Object[]{line.substring(1), TITLE, 1.4f});
-            else if (line.startsWith(">")) rows.add(new Object[]{line.substring(1), HEAD, 1f});
-            else if (line.startsWith("+")) rows.add(new Object[]{line.substring(1), COMING, 1f});
-            else if (line.startsWith("*")) rows.add(new Object[]{"  " + line.substring(1), STOPS, 0.85f});
-            else rows.add(new Object[]{line, CHALK, 1f});
+            if (line.startsWith("#")) rows.add(new Object[]{line.substring(1), style.title, 1.4f});
+            else if (line.startsWith(">")) rows.add(new Object[]{line.substring(1), style.heading, 1f});
+            else if (line.startsWith("+")) rows.add(new Object[]{line.substring(1), style.coming, 1f});
+            else if (line.startsWith("*")) rows.add(new Object[]{"  " + line.substring(1), style.stops, 0.85f});
+            else rows.add(new Object[]{line, style.text, 1f});
         }
         float y = 0;
         int used = 0;
