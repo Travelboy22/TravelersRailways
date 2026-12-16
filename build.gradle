@@ -41,6 +41,12 @@ dependencies {
     modCompileOnly "maven.modrinth:kubejs:${kubejs_version}"
     modCompileOnly "maven.modrinth:rhino:${rhino_version}"
     modCompileOnly "maven.modrinth:architectury-api:${architectury_version}"
+    // EMI and JEI: optional recipe viewers. Our plugins (compat/emi, compat/jei) are only loaded by those mods.
+    modCompileOnly "maven.modrinth:emi:Axuu9I9R"
+    modCompileOnly "maven.modrinth:jei:8v3RFqan"
+    // Checking them in game: gradlew runClient -PwithEmi or -PwithJei (dev only, never in the jar)
+    if (project.hasProperty('withEmi')) { modRuntimeOnly "maven.modrinth:emi:Axuu9I9R" }
+    if (project.hasProperty('withJei')) { modRuntimeOnly "maven.modrinth:jei:8v3RFqan" }
 
     // In-game testing with the integrations: ./gradlew runClient -PwithCompatMods
     if (project.hasProperty('withCompatMods')) {
