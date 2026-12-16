@@ -1,4 +1,8 @@
-# Traveler's Railways 1.6.26 (Minecraft 1.21.1 NeoForge and 1.20.1 Forge)
+# Traveler's Railways 1.6.27 (Minecraft 1.21.1 NeoForge and 1.20.1 Forge)
+
+## New in 1.6.27
+
+- **New**: EMI and JEI show the two special crafting recipes: changing a station sign's, signal's or junction sign's wood with a plank, and restyling a Steam Locomotive (copper boiler) or Passenger Coach (cushion dye, panel wood, shears to take the cushions off). Each is listed as worked examples, with an info page on the signs and on the locomotive and coach. With both viewers installed, EMI shows them once.
 
 ## New in 1.6.26
 

@@ -304,6 +304,8 @@
   "book.travelersrailways.railway_handbook.entry.trains.tips.p3": "If a train seems stuck at a signal, look along the section ahead: something is still in it.",
   "book.travelersrailways.railway_handbook.entry.trains.tips": "Tips",
   "item.travelersrailways.wooden_sign": "%s %s",
+  "travelersrailways.viewer.sign_rewood": "Station signs, signals and junction signs can be remade in another wood: craft the sign with one plank of that wood.",
+  "travelersrailways.viewer.stock_restyle": "A Steam Locomotive crafted with a copper block gets a boiler of that copper (plain, exposed, weathered or oxidized). A Passenger Coach crafted with a dye gets cushions of that colour, with planks gets panels of that wood, and with shears loses its cushions (the shears stay in the grid).",
   "travelersrailways.wood.oak": "Oak",
   "travelersrailways.wood.spruce": "Spruce",
   "travelersrailways.wood.birch": "Birch",

@@ -33,6 +33,12 @@ dependencies {
     compileOnly "maven.modrinth:railcraft-reborn:${railcraft_version}"
     compileOnly "maven.modrinth:kubejs:${kubejs_version}"
     compileOnly "maven.modrinth:rhino:${rhino_version}"
+    // EMI and JEI: optional recipe viewers. Our plugins (compat/emi, compat/jei) are only loaded by those mods.
+    compileOnly "maven.modrinth:emi:5sIPA1To"
+    compileOnly "maven.modrinth:jei:Eynzc0hl"
+    // Checking them in game: gradlew runClient -PwithEmi or -PwithJei (dev only, never in the jar)
+    if (project.hasProperty('withEmi')) { runtimeOnly "maven.modrinth:emi:5sIPA1To" }
+    if (project.hasProperty('withJei')) { runtimeOnly "maven.modrinth:jei:Eynzc0hl" }
 }
 
 neoForge {
