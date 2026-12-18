@@ -1,5 +1,6 @@
 package dev.travelboy.travelersrailways.block;
 
+import dev.travelboy.travelersrailways.rail.JunctionLinks;
 import dev.travelboy.travelersrailways.rail.JunctionRouting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
@@ -65,6 +66,14 @@ public class JunctionRailBlock extends BaseRailBlock {
     protected void updateState(BlockState state, Level level, BlockPos pos, Block neighbor) {
         boolean powered = level.hasNeighborSignal(pos);
         if (powered != state.getValue(POWERED)) level.setBlock(pos, state.setValue(POWERED, powered), Block.UPDATE_CLIENTS);
+        // a rail laid beside the junction: point it into the junction, so it counts as a way out
+        JunctionLinks.linkNeighbours(level, pos);
+    }
+
+    @Override
+    public void onPlace(BlockState state, Level level, BlockPos pos, BlockState old, boolean moved) {
+        super.onPlace(state, level, pos, old, moved);
+        if (!old.is(this)) JunctionLinks.linkNeighbours(level, pos);
     }
 
     @Override

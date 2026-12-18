@@ -239,8 +239,8 @@ public class StationBoardBlockEntity extends BlockEntity {
             if (e == null) continue;
             for (RailNetwork.StationHit hit : e.stations()) if (!hit.name().isEmpty()) names.putIfAbsent(hit.name(), hit.pos());
             if (e.endJunction() != null) {
-                for (Direction d : RailGeometry.connectedSides(level, e.endJunction())) {
-                    if (d != e.endEnteredFrom()) queue.add(new long[]{e.endJunction().asLong(), d.get3DDataValue()});
+                for (Direction d : dev.travelboy.travelersrailways.rail.Nodes.exits(level, e.endJunction(), e.endEnteredFrom())) {
+                    queue.add(new long[]{e.endJunction().asLong(), d.get3DDataValue()});
                 }
             }
             if (names.size() >= 40) break;

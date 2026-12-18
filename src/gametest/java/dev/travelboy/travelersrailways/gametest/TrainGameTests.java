@@ -392,27 +392,29 @@ public class TrainGameTests {
     @GameTest(template = "empty24", timeoutTicks = 700)
     public static void trainStopsAndRestartsOnCurve(GameTestHelper h) {
         floor(h);
-        lineZ(h, 2, 0, 2);
-        BlockPos a = new BlockPos(2, 1, 2), b = new BlockPos(10, 1, 10);
+        lineZ(h, 2, 0, 5);
+        BlockPos a = new BlockPos(2, 1, 5), b = new BlockPos(10, 1, 13);
         h.assertTrue(Curves.create(h.getLevel(), h.absolutePos(a), EndDir.S, h.absolutePos(b), EndDir.W, dev.travelboy.travelersrailways.api.RailTypes.RAIL) != null, "curve not built");
-        lineX(h, 11, 22, 10);
-        List<TrainCar> cars = steamTrain(h, 2, 1, Direction.SOUTH);
+        lineX(h, 11, 22, 13);
+        List<TrainCar> cars = steamTrain(h, 2, 4, Direction.SOUTH);
         TrainCar carrier = cars.get(0);
         TrainState.apply(carrier, schedule("Nowhere", 1));
         Train t = train(carrier);
         int[] phase = {0};
         long[] stoppedAt = {0};
         h.onEachTick(() -> {
-            TrainCar front = t.resolve(h.getLevel()).get(0);
+            List<TrainCar> all = t.resolve(h.getLevel());
+            if (all == null) return; // a car not loaded (yet)
+            TrainCar front = all.get(0);
             long now = h.getLevel().getGameTime();
-            if (phase[0] == 0 && rz(h, front) > 6.5 && rx(h, front) > 5) {
+            if (phase[0] == 0 && rz(h, front) > 9.5 && rx(h, front) > 5) {
                 TrainState.apply(carrier, null); // no schedule: the train brakes to a stand on the curve
                 phase[0] = 1;
             } else if (phase[0] == 1 && t.speed() < 1.0E-4) {
                 stoppedAt[0] = now;
                 phase[0] = 2;
             } else if (phase[0] == 2 && now - stoppedAt[0] > 60) {
-                for (TrainCar c : t.resolve(h.getLevel())) h.assertTrue(rx(h, c) < 11, "the train should have stopped on the curve");
+                for (TrainCar c : all) h.assertTrue(rx(h, c) < 11, "the train should have stopped on the curve");
                 TrainState.apply(carrier, schedule("Nowhere", 1));
                 phase[0] = 3;
             }
@@ -420,8 +422,9 @@ public class TrainGameTests {
         h.runAfterDelay(650, () -> {
             h.assertTrue(phase[0] == 3, "the train never stood on the curve (phase " + phase[0] + ")");
             List<TrainCar> now = t.resolve(h.getLevel());
+            h.assertTrue(now != null, "a car of the train is missing");
             for (TrainCar c : now) {
-                h.assertTrue(rx(h, c) > 11.5 && Math.abs(rz(h, c) - 10.5) < 0.2, "after standing on the curve the train should drive on off it, a car is at "
+                h.assertTrue(rx(h, c) > 11.5 && Math.abs(rz(h, c) - 13.5) < 0.2, "after standing on the curve the train should drive on off it, a car is at "
                     + rx(h, c) + ", " + rz(h, c));
             }
             h.succeed();

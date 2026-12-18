@@ -108,11 +108,34 @@ public class TrackAnchorBlock extends BaseRailBlock implements EntityBlock {
         super.playerWillDestroy(level, pos, state, player);
     }
 
+    /** Sneak and right-click with an empty hand: takes a Junction Sign off the end block of a switch. */
+    @Override
+    public net.minecraft.world.InteractionResult use(BlockState state, Level level, BlockPos pos, Player player, net.minecraft.world.InteractionHand hand,
+                                                     net.minecraft.world.phys.BlockHitResult hit) {
+        if (!player.getItemInHand(hand).isEmpty()) return net.minecraft.world.InteractionResult.PASS;
+        if (!player.isSecondaryUseActive() || !(level.getBlockEntity(pos) instanceof TrackAnchorBlockEntity be) || be.signSide() == null)
+            return net.minecraft.world.InteractionResult.PASS;
+        if (!level.isClientSide) {
+            dropSign(level, pos, be, player);
+            level.playSound(null, pos, net.minecraft.sounds.SoundEvents.WOOD_BREAK, net.minecraft.sounds.SoundSource.BLOCKS, 0.8f, 1.2f);
+        }
+        return net.minecraft.world.InteractionResult.sidedSuccess(level.isClientSide);
+    }
+
+    private static void dropSign(Level level, BlockPos pos, TrackAnchorBlockEntity be, @Nullable Player player) {
+        if (player == null || !player.getAbilities().instabuild) {
+            Block.popResource(level, pos, dev.travelboy.travelersrailways.item.RailSignItem.withWood(
+                new net.minecraft.world.item.ItemStack(dev.travelboy.travelersrailways.init.ModItems.JUNCTION_SIGN.get()), be.signWood()));
+        }
+        be.setSign(null, be.signWood());
+    }
+
     @Override
     public void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean moved) {
         // (turning into a joint block keeps the pieces: see TrackAnchorBlockEntity#onLoad)
         if (!state.is(newState.getBlock()) && !(newState.getBlock() instanceof TrackJointBlock)
             && level instanceof ServerLevel server && level.getBlockEntity(pos) instanceof TrackAnchorBlockEntity be) {
+            if (be.signSide() != null && !be.noDrops) dropSign(level, pos, be, null);
             Curves.anchorRemoved(server, pos, be);
         }
         super.onRemove(state, level, pos, newState, moved);

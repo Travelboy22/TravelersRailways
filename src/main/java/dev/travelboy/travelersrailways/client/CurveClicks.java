@@ -117,8 +117,8 @@ public final class CurveClicks {
                 return new Target(section, false, false, -1, true, ModNetwork.CurveSection.START_OWNER_END);
             if (otherFree)
                 return new Target(section, false, false, -1, false, ModNetwork.CurveSection.START_OTHER_END);
-            // an unbroken piece: say how (and don't let the click put a rail down under it)
-            return new Target(section, false, false, -1, false, HINT);
+            // an unbroken piece: a branch leaves it here (the piece is split where clicked, keeping its shape)
+            return new Target(section, false, false, -1, false, ModNetwork.CurveSection.BRANCH);
         }
         // right-click with rails on the last bit of track before a loose end with no rail block of its own (a diagonal
         // end, or a cut end): carry on from that end, as from the end of a plain rail

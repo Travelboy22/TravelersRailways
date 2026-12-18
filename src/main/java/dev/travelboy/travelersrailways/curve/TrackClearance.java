@@ -77,6 +77,7 @@ public final class TrackClearance {
         }
         BlockPlaceContext ctx = new BlockPlaceContext(new UseOnContext(player, event.getHand(), event.getHitVec()));
         if (!trackThrough(level, ctx.getClickedPos())) return;
+        if (railType != null && straightOnFromEnd(level, ctx.getClickedPos())) return; // the straight track out of a switch
         event.setUseItem(Event.Result.DENY);
         if (!level.isClientSide) player.displayClientMessage(Component.translatable("travelersrailways.curve.in_the_way"), true);
     }
@@ -84,6 +85,37 @@ public final class TrackClearance {
     /** Anything else that places a block for a player (a mod's tool, say): undone if a curve runs there. */
     public static void onPlace(BlockEvent.EntityPlaceEvent event) {
         if (!(event.getEntity() instanceof Player) || !(event.getLevel() instanceof Level level)) return;
+        if (event.getPlacedBlock().getBlock() instanceof net.minecraft.world.level.block.BaseRailBlock && straightOnFromEnd(level, event.getPos())) return;
         if (trackThrough(level, event.getPos())) event.setCanceled(true);
+    }
+
+    /** How far from a curve's end block plain rails may be laid straight on through the curve's first blocks. */
+    private static final int SWITCH_REACH = 6;
+
+    /**
+     * True if a plain rail at {@code pos} would carry straight on from a curve's rail end block, in a row of rails
+     * along that block's track: the straight track out of a switch, where a curve leaves a line of rails and runs
+     * over its first few blocks (as the rails of a real turnout lie side by side).
+     */
+    public static boolean straightOnFromEnd(Level level, BlockPos pos) {
+        for (net.minecraft.core.Direction d : net.minecraft.core.Direction.Plane.HORIZONTAL) {
+            for (int i = 1; i <= SWITCH_REACH; i++) {
+                BlockPos p = pos.relative(d, i);
+                net.minecraft.world.level.block.state.BlockState s = level.getBlockState(p);
+                if (s.getBlock() instanceof dev.travelboy.travelersrailways.block.TrackAnchorBlock && !s.getValue(dev.travelboy.travelersrailways.block.TrackAnchorBlock.DIAGONAL)) {
+                    var shape = s.getValue(dev.travelboy.travelersrailways.block.TrackAnchorBlock.SHAPE);
+                    boolean inLine = d.getAxis() == net.minecraft.core.Direction.Axis.X
+                        ? shape == net.minecraft.world.level.block.state.properties.RailShape.EAST_WEST
+                        : shape == net.minecraft.world.level.block.state.properties.RailShape.NORTH_SOUTH;
+                    if (!inLine || !(level.getBlockEntity(p) instanceof TrackAnchorBlockEntity be)) break;
+                    // a curve leaves the end block this way (towards pos)
+                    EndDir towards = EndDir.of(d.getOpposite());
+                    for (Connection c : be.connections()) if (c.mine() == towards) return true;
+                    break;
+                }
+                if (!(s.getBlock() instanceof net.minecraft.world.level.block.BaseRailBlock)) break; // the row of rails stops
+            }
+        }
+        return false;
     }
 }

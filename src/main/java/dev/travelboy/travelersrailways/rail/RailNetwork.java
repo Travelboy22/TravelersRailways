@@ -97,14 +97,22 @@ public final class RailNetwork {
     static Edge walk(BlockGetter level, BlockPos start, Direction side, LongOpenHashSet seen) {
         List<StationHit> stations = new ArrayList<>();
         int max = RailSettings.maxEdgeLength();
-        RailGeometry.Step step = RailGeometry.next(level, start, side, false);
+        RailGeometry.Step step;
         int length = 0;
+        if (Nodes.isNode(level, start)) {
+            // leaving a junction or switch along one of its ways (a switch's branch may be a curve)
+            Switches.Leave l = Nodes.leave(level, start, side);
+            step = l == null ? null : l.step();
+            if (l != null) length += (int) Math.round(l.length());
+        } else {
+            step = RailGeometry.next(level, start, side, false);
+        }
         while (step != null && length < max) {
             length++;
             BlockPos pos = step.pos();
             seen.add(pos.asLong());
             BlockState state = level.getBlockState(pos);
-            if (state.getBlock() instanceof JunctionRailBlock) {
+            if (Nodes.isNode(level, pos)) {
                 return new Edge(stations, pos.immutable(), step.enteredFrom(), length);
             }
             // One-way signals: trains never route through a signal from its back side.
@@ -173,8 +181,7 @@ public final class RailNetwork {
             long vkey = (n.junction().asLong() * 8 + n.enteredFrom().get2DDataValue()) * 8
                 + (n.firstExit() == null ? 7 : n.firstExit().get2DDataValue());
             if (!visited.add(vkey)) continue;
-            for (Direction exit : RailGeometry.connectedSides(level, n.junction())) {
-                if (exit == n.enteredFrom()) continue;
+            for (Direction exit : Nodes.exits(level, n.junction(), n.enteredFrom())) {
                 Direction first = n.firstExit() == null ? exit : n.firstExit();
                 Edge e = edge(n.junction(), exit);
                 for (StationHit hit : e.stations()) {
@@ -207,8 +214,7 @@ public final class RailNetwork {
             if (n.cost() >= best) break;
             long vkey = n.junction().asLong() * 8 + n.enteredFrom().get2DDataValue();
             if (!visited.add(vkey)) continue;
-            for (Direction exit : RailGeometry.connectedSides(level, n.junction())) {
-                if (exit == n.enteredFrom()) continue;
+            for (Direction exit : Nodes.exits(level, n.junction(), n.enteredFrom())) {
                 Direction first = n.firstExit() == null ? exit : n.firstExit();
                 Edge e = edge(n.junction(), exit);
                 for (StationHit hit : e.stations()) {
@@ -348,10 +354,13 @@ public final class RailNetwork {
             id = Math.min(id, pos.asLong());
             minX = Math.min(minX, pos.getX()); minY = Math.min(minY, pos.getY()); minZ = Math.min(minZ, pos.getZ());
             maxX = Math.max(maxX, pos.getX()); maxY = Math.max(maxY, pos.getY()); maxZ = Math.max(maxZ, pos.getZ());
-            if (state.getBlock() instanceof JunctionRailBlock) {
-                for (Direction d : RailGeometry.connectedSides(level, pos)) {
-                    RailGeometry.Step n = RailGeometry.next(level, pos, d, false);
-                    if (n != null) queue.add(n);
+            if (Nodes.isNode(level, pos)) {
+                // a junction or switch: every way out is in the section (a switch's branch may be a curve)
+                for (Direction d : Nodes.ways(level, pos)) {
+                    Switches.Leave l = Nodes.leave(level, pos, d);
+                    if (l == null) continue;
+                    pieces.addAll(l.pieces());
+                    queue.add(l.step());
                 }
                 continue;
             }
@@ -407,6 +416,21 @@ public final class RailNetwork {
             }
         }
         return null;
+    }
+
+    /** True if a train (any cart) is actually in the section: riding its curve pieces or standing on its rails. Reservations don't count. */
+    public boolean trainIn(Section section) {
+        if (level instanceof net.minecraft.server.level.ServerLevel server) {
+            for (var piece : section.pieces()) {
+                if (dev.travelboy.travelersrailways.curve.CurveRiding.occupant(piece, null, server) != null) return true;
+            }
+        }
+        if (section.box() != null) for (AbstractMinecart cart : level.getEntitiesOfClass(AbstractMinecart.class, section.box())) {
+            if (cart.isRemoved() || Trains.ignored(cart)) continue;
+            BlockPos p = cart.blockPosition();
+            if (section.contains(p) || section.contains(p.below())) return true;
+        }
+        return false;
     }
 
     public void reserve(Section section, UUID train) {

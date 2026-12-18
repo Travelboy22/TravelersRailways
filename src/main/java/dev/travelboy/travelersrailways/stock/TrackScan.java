@@ -51,15 +51,24 @@ public final class TrackScan {
         Direction side;
         boolean up = false;
 
+        // a junction or switch reached without a rail step (at the far end of a curve, or under the train now)
+        RailGeometry.Step pending = null;
         CurveRiding.Ride ride = CurveRiding.ride(leader);
         if (ride != null) {
             // on a curve piece: continue from its far end
             dist = Math.max(0, ride.geometry.length - ride.s) - 0.5;
-            Direction out = ride.piece.theirs().opposite().cardinal();
-            if (out == null) return null;
             pos = ride.piece.other();
-            side = out;
-            dist += 0.5; // across the far end block to its edge
+            var sw = dev.travelboy.travelersrailways.rail.Switches.layout(level, pos);
+            Direction label = sw == null ? null : sw.labelTo(ride.from);
+            if (label != null) {
+                pending = new RailGeometry.Step(pos, label);
+                side = label.getOpposite();
+            } else {
+                Direction out = ride.piece.theirs().opposite().cardinal();
+                if (out == null) return null;
+                side = out;
+                dist += 0.5; // across the far end block to its edge
+            }
         } else {
             pos = railPos(level, leader);
             if (pos == null) return new Stop(0, false);
@@ -84,15 +93,51 @@ public final class TrackScan {
             Vec3 c = Vec3.atBottomCenterOf(pos);
             double progress = (leader.getX() - c.x) * side.getStepX() + (leader.getZ() - c.z) * side.getStepZ();
             dist = (shape.isAscending() ? 0.7 : 0.5) - progress;
+            // standing on a switch: which way it sends the train is still to come
+            if (dev.travelboy.travelersrailways.rail.Switches.isSwitch(level, pos)) {
+                pending = new RailGeometry.Step(pos, side.getOpposite());
+                dist -= 1;
+            }
         }
 
+        boolean plainNext = false; // just left a switch along its plain rail: not along the curve beside it
         for (int guard = 0; guard < 512 && dist < maxDist; guard++) {
+            if (pending != null) {
+                // arriving at a junction or switch at the far end of a curve: pick its way as below
+                RailGeometry.Step step = pending;
+                pending = null;
+                double centre = dist + 0.5;
+                pos = step.pos();
+                Direction exit = dev.travelboy.travelersrailways.rail.JunctionRouting.predictExit(level, pos, level.getBlockState(pos), leader, trainId,
+                    step.enteredFrom(), entry);
+                if (exit == null) return new Stop(centre, false);
+                var leave = dev.travelboy.travelersrailways.rail.Nodes.leave(level, pos, exit);
+                if (leave == null) return new Stop(centre, false);
+                for (var piece : leave.pieces()) if (otherTrainOnPiece(level, piece, trainId)) return new Stop(centre - 0.6, false);
+                dist += 1.0 + leave.length();
+                if (leave.pieces().isEmpty()) { side = exit; up = false; plainNext = true; continue; }
+                RailGeometry.Step far = leave.step();
+                if (dev.travelboy.travelersrailways.rail.Nodes.isNode(level, far.pos())) { pending = far; dist -= 1.0; continue; }
+                pos = far.pos();
+                side = far.enteredFrom().getOpposite();
+                up = false;
+                continue;
+            }
             // a curve piece leaving this block in the direction of travel
-            if (level.getBlockEntity(pos) instanceof TrackAnchorBlockEntity anchor) {
+            boolean plain = plainNext;
+            plainNext = false;
+            if (!plain && level.getBlockEntity(pos) instanceof TrackAnchorBlockEntity anchor) {
                 Connection c = anchor.connection(EndDir.of(side));
                 if (c != null) {
                     if (otherTrainOnPiece(level, CurveRiding.PieceKey.of(pos, c.other()), trainId)) return new Stop(dist - 0.6, false);
                     dist += c.geometry(pos).length - 0.5;
+                    var sw = dev.travelboy.travelersrailways.rail.Switches.layout(level, c.other());
+                    Direction label = sw == null ? null : sw.labelTo(pos);
+                    if (label != null) {
+                        pending = new RailGeometry.Step(c.other(), label);
+                        dist -= 0.5;
+                        continue;
+                    }
                     Direction out = c.theirs().opposite().cardinal();
                     if (out == null) return null;
                     pos = c.other();
@@ -121,7 +166,7 @@ public final class TrackScan {
                 && level.getBlockEntity(pos) instanceof SignalBlockEntity sig && sig.wouldHold(level, travel, trainId)) {
                 return new Stop(centre, true);
             }
-            if (s.getBlock() instanceof JunctionRailBlock) {
+            if (s.getBlock() instanceof JunctionRailBlock || dev.travelboy.travelersrailways.rail.RailcraftSwitches.is(s)) {
                 // which way it goes is decided when the train gets there; until then, look along the likely way
                 Direction exit = dev.travelboy.travelersrailways.rail.JunctionRouting.predictExit(level, pos, s, leader, trainId,
                     step.enteredFrom(), entry);
@@ -129,6 +174,10 @@ public final class TrackScan {
                 dist += exit.getAxis() != step.enteredFrom().getAxis() ? 0.71 : 1.0;
                 side = exit;
                 up = false;
+                continue;
+            }
+            if (dev.travelboy.travelersrailways.rail.Switches.isSwitch(level, pos)) {
+                pending = step;
                 continue;
             }
             RailShape shape = RailGeometry.shapeAt(level, pos);

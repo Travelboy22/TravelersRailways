@@ -79,6 +79,7 @@ public class TravelersRailways {
         if (net.minecraftforge.fml.loading.FMLEnvironment.dist.isClient()) {
             modBus.addListener(dev.travelboy.travelersrailways.client.ClientSetup::registerRenderers);
             modBus.addListener(dev.travelboy.travelersrailways.client.TrainCarRenderer::registerModels);
+            modBus.addListener(dev.travelboy.travelersrailways.client.CurveRenderer::registerModels);
             modBus.addListener((net.minecraftforge.client.event.RegisterClientReloadListenersEvent e) -> e.registerReloadListener(dev.travelboy.travelersrailways.client.BoardStyle.INSTANCE));
             modBus.addListener(dev.travelboy.travelersrailways.client.ClientSetup::registerItemColors);
             modBus.addListener(dev.travelboy.travelersrailways.client.ClientSetup::registerBlockColors);

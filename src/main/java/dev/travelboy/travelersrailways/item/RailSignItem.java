@@ -108,6 +108,25 @@ public class RailSignItem extends Item {
             return InteractionResult.sidedSuccess(level.isClientSide);
         }
 
+        // a Junction Sign on a curve's rail end block where the track splits (a switch): the sign stands on the side
+        // away from the branch, its plate showing the way the switch is set
+        if (kind == Kind.JUNCTION && state.getBlock() instanceof dev.travelboy.travelersrailways.block.TrackAnchorBlock
+            && !state.getValue(dev.travelboy.travelersrailways.block.TrackAnchorBlock.DIAGONAL)
+            && level.getBlockEntity(pos) instanceof dev.travelboy.travelersrailways.block.TrackAnchorBlockEntity be) {
+            var sw = dev.travelboy.travelersrailways.rail.Switches.layout(level, pos);
+            if (sw == null) return fail(player, "travelersrailways.message.not_a_switch");
+            if (be.signSide() != null) return fail(player, "travelersrailways.message.switch_has_sign");
+            Direction branch = null;
+            for (var w : sw.ways()) if (w.label() != sw.trunk() && w.label() != sw.straight()) branch = w.label();
+            Direction side = branch != null ? branch.getOpposite() : sw.trunk().getClockWise();
+            if (!level.isClientSide) {
+                be.setSign(side, wood(ctx.getItemInHand()));
+                be.setSignRoute(dev.travelboy.travelersrailways.rail.RailGeometry.shapeBetween(sw.trunk(), sw.straight()));
+                used(level, pos, ctx.getItemInHand(), player);
+                if (player != null) player.displayClientMessage(Component.translatable("travelersrailways.message.switch_sign"), true);
+            }
+            return InteractionResult.sidedSuccess(level.isClientSide);
+        }
         if (!state.is(Blocks.RAIL)) return InteractionResult.PASS;
         RailShape shape = state.getValue(RailBlock.SHAPE);
         if (shape.isAscending()) return fail(player, "travelersrailways.message.flat_rail");
@@ -133,6 +152,12 @@ public class RailSignItem extends Item {
         if (!level.isClientSide) {
             level.setBlock(pos, result, Block.UPDATE_ALL);
             used(level, pos, ctx.getItemInHand(), player);
+            if (kind == Kind.JUNCTION && player != null) {
+                // say how many ways lead out, so a junction that can't work is noticed at once
+                int ways = dev.travelboy.travelersrailways.rail.RailGeometry.connectedSides(level, pos).size();
+                player.displayClientMessage(ways >= 3 ? Component.translatable("travelersrailways.message.junction_ways", ways)
+                    : Component.translatable("travelersrailways.message.junction_few", ways), true);
+            }
         }
         return InteractionResult.sidedSuccess(level.isClientSide);
     }

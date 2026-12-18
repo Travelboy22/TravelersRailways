@@ -31,8 +31,59 @@ public class CurveRenderer implements BlockEntityRenderer<TrackAnchorBlockEntity
     public CurveRenderer(BlockEntityRendererProvider.Context ctx) {
     }
 
+    // ------------------------------------------------------------------ a junction sign on a switch's end block
+
+    private static ResourceLocation model(String path) {
+        return new ResourceLocation(dev.travelboy.travelersrailways.TravelersRailways.MODID, "block/" + path);
+    }
+
+    private static final java.util.Map<String, String[]> FACES = java.util.Map.of(
+        // the plate's route picture for each shape, as the junction rail's block states pick it for a sign on each edge
+        // (north, east, south, west); the order of shapes: north_south, east_west, north_east, north_west, south_east, south_west
+        "north", new String[] {"north_south", "east_west", "north_east", "north_west", "south_east", "south_west"},
+        "east", new String[] {"east_west", "north_south", "north_west", "south_west", "north_east", "south_east"},
+        "south", new String[] {"north_south", "east_west", "south_west", "south_east", "north_west", "north_east"},
+        "west", new String[] {"east_west", "north_south", "south_east", "north_east", "south_west", "north_west"});
+
+    private static int shapeIndex(net.minecraft.world.level.block.state.properties.RailShape s) {
+        return switch (s) {
+            case EAST_WEST -> 1;
+            case NORTH_EAST -> 2;
+            case NORTH_WEST -> 3;
+            case SOUTH_EAST -> 4;
+            case SOUTH_WEST -> 5;
+            default -> 0;
+        };
+    }
+
+    public static void registerModels(net.minecraftforge.client.event.ModelEvent.RegisterAdditional event) {
+        for (var wood : dev.travelboy.travelersrailways.block.SignWood.values()) event.register(model("junction_sign_" + wood.getSerializedName()));
+        for (String f : FACES.get("north")) event.register(model("junction_face_" + f));
+    }
+
+    /** The Junction Sign standing on a switch's rail end block, its plate showing the way the switch is set. */
+    private static void drawSign(TrackAnchorBlockEntity be, PoseStack pose, MultiBufferSource buffers, int light) {
+        net.minecraft.core.Direction side = be.signSide();
+        if (side == null) return;
+        String name = side.getSerializedName();
+        pose.pushPose();
+        pose.translate(0.5, 0, 0.5);
+        pose.mulPose(com.mojang.math.Axis.YP.rotationDegrees(-side.get2DDataValue() * 90 + 180));
+        pose.translate(-0.5, 0, -0.5);
+        var renderer = Minecraft.getInstance().getBlockRenderer().getModelRenderer();
+        var models = Minecraft.getInstance().getModelManager();
+        VertexConsumer vc = buffers.getBuffer(net.minecraft.client.renderer.Sheets.cutoutBlockSheet());
+        for (var id : new ResourceLocation[] {model("junction_sign_" + be.signWood().getSerializedName()),
+            model("junction_face_" + FACES.get(name)[shapeIndex(be.signRoute())])}) {
+            renderer.renderModel(pose.last(), vc, null, models.getModel(id), 1f, 1f, 1f, light, OverlayTexture.NO_OVERLAY,
+                net.minecraftforge.client.model.data.ModelData.EMPTY, null);
+        }
+        pose.popPose();
+    }
+
     @Override
     public void render(TrackAnchorBlockEntity be, float partialTick, PoseStack pose, MultiBufferSource buffers, int light, int overlay) {
+        if (be.signSide() != null) drawSign(be, pose, buffers, light);
         List<Connection> owned = be.owned();
         var state = be.getBlockState();
         boolean customEnd = state.hasProperty(dev.travelboy.travelersrailways.block.TrackAnchorBlock.CUSTOM)

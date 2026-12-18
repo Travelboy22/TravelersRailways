@@ -432,6 +432,87 @@ public final class Curves {
     }
 
     /**
+     * A branch leaving an unbroken curve (sneak and right-click it, holding rails): the piece is split where it was
+     * clicked into two that meet at a joint there, each keeping exactly the shape it had (the curve doesn't change at
+     * all), and a new piece is started from the joint, carrying on along the curve the way the player looks. Once it is
+     * built the joint is a switch: the track splits there, as at a turnout, the branch curving away gradually.
+     */
+    public static boolean branchAt(ServerLevel level, BlockPos owner, BlockPos other, int section, net.minecraft.world.entity.player.Player player,
+                                   net.minecraft.world.InteractionHand hand) {
+        ItemStack held = player.getItemInHand(hand);
+        if (!CurvePlacement.isRailItem(held) || CurvePlacement.selection(held) != null) return false;
+        if (!(level.getBlockEntity(owner) instanceof TrackAnchorBlockEntity a)) return false;
+        if (!(level.getBlockEntity(other) instanceof TrackAnchorBlockEntity b)) return false;
+        Connection c = a.connectionTo(other);
+        if (c == null || !c.ownedBy(owner) || !c.intact()) return false;
+        CurveRiding.PieceKey key = CurveRiding.PieceKey.of(owner, other);
+        if (CurveRiding.occupant(key, null, level) != null) {
+            player.displayClientMessage(Component.translatable("travelersrailways.curve.train_on_piece"), true);
+            return false;
+        }
+        RailType type = c.type();
+        CurveGeometry g = c.geometry(owner);
+        int n = segments(c, owner);
+        if (section < 0 || section >= n) return false;
+        double[] r = sectionRange(owner, c, section), drawn = drawnRange(owner, c);
+        double mid = (r[0] + r[1]) / 2;
+        // a free block for the joint, as near the click as can be
+        double at = -1;
+        BlockPos joint = null;
+        search:
+        for (double d = 0; d <= CUT_BACK; d += 0.125) {
+            for (int sign : new int[] {1, -1}) {
+                double s = mid + sign * d;
+                if (s - drawn[0] < 1 || drawn[1] - s < 1) continue; // not right at an end: the branch needs room
+                Vec3 p = g.pointAt(s);
+                BlockPos pos = BlockPos.containing(p.x, p.y + 0.05, p.z);
+                if (pos.equals(owner) || pos.equals(other)) continue;
+                BlockState state = level.getBlockState(pos);
+                if (TrackAnchorBlock.isTrackEnd(state) || !state.canBeReplaced()) continue;
+                at = s;
+                joint = pos.immutable();
+                break search;
+            }
+        }
+        if (joint == null) {
+            player.displayClientMessage(Component.translatable("travelersrailways.curve.split_nowhere"), true);
+            return false;
+        }
+        double t = g.tAt(at);
+        CurveGeometry ga = g.part(0, t), gb = g.part(t, 1);
+        EndDir back = nearest(new CurveGeometry(ga.p3, ga.p2, ga.p1, ga.p0).startHeading(c.mine().vec()));
+        EndDir on = nearest(gb.startHeading(c.theirs().vec().scale(-1)));
+        Connection first = Connection.exact(joint, c.mine(), back, type, ga, c.freeMine(), true); // seen from owner
+        Connection second = Connection.exact(other, on, c.theirs(), type, gb, true, c.freeTheirs()); // seen from the joint
+        int extra = segments(first, owner) + segments(second, joint) - railsLeft(c, owner);
+        boolean free = player.getAbilities().instabuild;
+        if (extra > 0 && !free) {
+            if (!held.is(type.item()) || held.getCount() < extra) {
+                player.displayClientMessage(Component.translatable("travelersrailways.curve.not_enough", extra, type.item().getDescription()), true);
+                return false;
+            }
+            held.shrink(extra);
+        } else if (extra < 0 && !free) Block.popResource(level, joint, new ItemStack(type.item(), -extra));
+        CurveRiding.pieceRemoved(key);
+        a.removeTo(other);
+        b.removeTo(owner);
+        TrackAnchorBlockEntity mj = makeFreeEnd(level, joint, type);
+        a.add(first);
+        mj.add(first.reversed(owner));
+        mj.add(second);
+        b.add(second.reversed(joint));
+        dev.travelboy.travelersrailways.rail.RailNetwork.get(level).invalidate();
+        Vec3 p = g.pointAt(at);
+        level.playSound(null, p.x, p.y, p.z, net.minecraft.sounds.SoundEvents.METAL_PLACE, net.minecraft.sounds.SoundSource.BLOCKS, 1f, 1f);
+        // the branch leaves the joint the way the player looks along the curve
+        Vec3 look = player.getLookAngle(), tan = g.tangentAt(at);
+        EndDir dir = look.x * tan.x + look.z * tan.z >= 0 ? on : back;
+        CurvePlacement.select(held, new CurvePlacement.End(joint, dir), level.getGameTime());
+        player.displayClientMessage(Component.translatable("travelersrailways.curve.branch_started"), true);
+        return true;
+    }
+
+    /**
      * Sneak and right-click the last section before a cut-short end, holding rails: start a new piece from that end
      * (it has no block of its own to click).
      */
@@ -738,31 +819,44 @@ public final class Curves {
 
     /**
      * Follows the piece leaving {@code pos} in {@code dir}, and any pieces continuing straight on through joints,
-     * to the first end block where normal rails take over. Null if there is no piece that way, or the track stops
-     * at a joint.
+     * to the first end block where normal rails take over, or to a switch (where the track splits: there the way the
+     * track arrives is given as the switch's label for it, see {@link dev.travelboy.travelersrailways.rail.Switches}).
+     * Null if there is no piece that way, or the track stops at a joint.
      */
     @Nullable
     public static Followed follow(net.minecraft.world.level.BlockGetter level, BlockPos pos, EndDir dir) {
+        if (!(level.getBlockEntity(pos) instanceof TrackAnchorBlockEntity be)) return null;
+        Connection c = be.connection(dir);
+        return c == null ? null : followPiece(level, pos, c);
+    }
+
+    /** As {@link #follow}, starting along the given piece of the end block at {@code pos}. */
+    @Nullable
+    public static Followed followPiece(net.minecraft.world.level.BlockGetter level, BlockPos pos, Connection first) {
         double length = 0;
         java.util.List<CurveRiding.PieceKey> pieces = new java.util.ArrayList<>();
         BlockPos at = pos;
-        EndDir d = dir;
+        Connection c = first;
         for (int guard = 0; guard < 64; guard++) {
-            if (!(level.getBlockEntity(at) instanceof TrackAnchorBlockEntity be)) return null;
-            Connection c = be.connection(d);
-            if (c == null) return null;
+            if (c == null || !c.intact()) return null;
             length += c.geometry(at).length;
             pieces.add(CurveRiding.PieceKey.of(at, c.other()));
             BlockPos end = c.other();
             EndDir onward = c.theirs().opposite();
+            var sw = dev.travelboy.travelersrailways.rail.Switches.layout(level, end);
+            if (sw != null) {
+                net.minecraft.core.Direction label = sw.labelTo(at);
+                return label == null ? null : new Followed(end, label, length, pieces);
+            }
             BlockState s = level.getBlockState(end);
             boolean joint = TrackAnchorBlock.isJoint(s);
             if (!joint && c.theirs().cardinal() != null) {
                 // a normal end block: rail movement (and anything beyond) takes over from here
                 return new Followed(end, c.theirs().cardinal(), length, pieces);
             }
+            if (!(level.getBlockEntity(end) instanceof TrackAnchorBlockEntity next)) return null;
             at = end;
-            d = onward;
+            c = next.connection(onward);
         }
         return null;
     }

@@ -129,6 +129,11 @@ public final class CurveRiding {
         Vec3 v = cart.getDeltaMovement();
         if (bufferStop(level, pos, be, cart, v)) return;
         double hs = Math.sqrt(v.x * v.x + v.z * v.z);
+        var sw = dev.travelboy.travelersrailways.rail.Switches.layout(level, pos);
+        if (sw != null) {
+            onSwitch(level, pos, sw, cart, v, hs);
+            return;
+        }
         for (Connection c : be.connections()) {
             if (!c.intact()) continue; // a broken-out section: the end of the line
             Direction d = c.mine().cardinal();
@@ -147,6 +152,66 @@ public final class CurveRiding {
             start(cart, r);
             return;
         }
+    }
+
+    /**
+     * A cart on a switch's rail end block (vanilla rail movement): coming along the trunk it is sent down one of the
+     * legs, coming along a leg it goes on along the trunk. Onto a plain rail, rail movement carries it on; onto a
+     * curve piece, it starts riding it.
+     */
+    private static void onSwitch(ServerLevel level, BlockPos pos, dev.travelboy.travelersrailways.rail.Switches.Layout sw,
+                                 AbstractMinecart cart, Vec3 v, double hs) {
+        BlockState state = level.getBlockState(pos);
+        if (!(state.getBlock() instanceof TrackAnchorBlock) || state.getValue(TrackAnchorBlock.DIAGONAL)) return;
+        Direction trunk = sw.trunk();
+        for (Direction d : new Direction[] {trunk, trunk.getOpposite()}) {
+            double along = v.x * d.getStepX() + v.z * d.getStepZ();
+            double offset = (cart.getX() - (pos.getX() + 0.5)) * d.getStepX() + (cart.getZ() - (pos.getZ() + 0.5)) * d.getStepZ();
+            boolean heading = hs > 1.0E-4 && along >= hs * 0.1 && offset >= -0.05;
+            if (!heading && offset <= 0.1) continue;
+            // moving towards the trunk: it came along a leg (whichever: from a leg the only way on is the trunk)
+            Direction entered = d == trunk ? sw.straight() : trunk;
+            java.util.List<Direction> exits = sw.exits(entered);
+            if (exits.isEmpty()) return;
+            Direction exit = switchExit(level, pos, sw, cart, entered, exits);
+            var way = sw.way(exit);
+            if (way == null || way.plain()) return; // the plain rails: rail movement carries it on
+            Connection c = way.piece();
+            Ride r = new Ride(pos.immutable(), c, Math.max(0, offset), Math.max(0, along));
+            float travelAngle = (float) Math.toDegrees(Math.atan2(d.getStepZ(), d.getStepX()));
+            r.yawOffset = facing(cart, cart.getYRot() - travelAngle);
+            findAhead(cart, r, new Vec3(d.getStepX(), 0, d.getStepZ()));
+            start(cart, r);
+            return;
+        }
+    }
+
+    private record SwitchChoice(long pos, Direction exit, long tick) {}
+
+    /** The way each cart was sent at the switch it is passing (it must not change while the cart is still on it). */
+    private static final Map<UUID, SwitchChoice> SWITCH_CHOICES = new ConcurrentHashMap<>();
+
+    /** Which way a cart arriving along {@code entered} leaves the switch at {@code pos}; shown on its sign, if it has one. */
+    private static Direction switchExit(ServerLevel level, BlockPos pos, dev.travelboy.travelersrailways.rail.Switches.Layout sw,
+                                        AbstractMinecart cart, Direction entered, java.util.List<Direction> exits) {
+        long now = level.getGameTime();
+        SwitchChoice before = SWITCH_CHOICES.get(cart.getUUID());
+        if (before != null && before.pos() == pos.asLong() && now - before.tick() <= 4 && exits.contains(before.exit())) {
+            SWITCH_CHOICES.put(cart.getUUID(), new SwitchChoice(before.pos(), before.exit(), now));
+            return before.exit();
+        }
+        boolean powered = dev.travelboy.travelersrailways.rail.Nodes.powered(level, pos);
+        Direction exit;
+        if (exits.size() == 1) exit = exits.get(0);
+        else if (Trains.ignored(cart)) exit = dev.travelboy.travelersrailways.rail.JunctionRouting.defaultExit(powered, entered, exits);
+        else exit = dev.travelboy.travelersrailways.rail.JunctionRouting.decide(level, pos, cart, entered, exits, powered);
+        SWITCH_CHOICES.put(cart.getUUID(), new SwitchChoice(pos.asLong(), exit, now));
+        if (SWITCH_CHOICES.size() > 512) SWITCH_CHOICES.values().removeIf(c -> now - c.tick() > 40);
+        if (entered == sw.trunk() && level.getBlockEntity(pos) instanceof TrackAnchorBlockEntity be) {
+            var route = dev.travelboy.travelersrailways.rail.RailGeometry.shapeBetween(sw.trunk(), exit);
+            if (route != null) be.setSignRoute(route);
+        }
+        return exit;
     }
 
     /**
@@ -227,6 +292,7 @@ public final class CurveRiding {
         if (ride == null) {
             if (!cart.getPersistentData().contains(TAG)) {
                 if (cart.tickCount % 4 == 0) catchOffTrack(level, cart);
+                dev.travelboy.travelersrailways.rail.RailcraftSwitches.approach(level, cart);
                 return false;
             }
             ride = restore(level, cart);
@@ -433,7 +499,20 @@ public final class CurveRiding {
     /** Rides on from end block {@code end} onto the unbroken piece leaving it in {@code out}, if there is one. */
     private static boolean carryOn(ServerLevel level, AbstractMinecart cart, Ride ride, BlockPos end, EndDir out, double overshoot, boolean backwards) {
         if (!(level.getBlockEntity(end) instanceof TrackAnchorBlockEntity be)) return false;
-        Connection next = be.connection(out);
+        Connection next;
+        var sw = dev.travelboy.travelersrailways.rail.Switches.layout(level, end);
+        if (sw != null) {
+            // a switch: the way it sends the cart (onto a plain rail: rail movement takes over, see finish)
+            Direction entered = sw.labelTo(backwards ? ride.piece.other() : ride.from);
+            if (entered == null) return false;
+            java.util.List<Direction> exits = sw.exits(entered);
+            if (exits.isEmpty()) return false;
+            var way = sw.way(switchExit(level, end, sw, cart, entered, exits));
+            if (way == null || way.plain()) return false;
+            next = way.piece();
+        } else {
+            next = be.connection(out);
+        }
         if (next == null || !next.intact()) return false;
         Ride r = new Ride(end, next, Math.min(overshoot, 0.5), Math.abs(ride.speed));
         // the cart keeps facing the same way: going backwards, the next piece runs the other way to this one
@@ -473,6 +552,7 @@ public final class CurveRiding {
         t.putDouble("s", ride.s);
         t.putDouble("speed", ride.speed);
         t.putFloat("yawOffset", ride.yawOffset);
+        t.putLong("other", ride.piece.other().asLong());
         cart.getPersistentData().put(TAG, t);
     }
 
@@ -482,7 +562,8 @@ public final class CurveRiding {
         BlockPos from = BlockPos.of(t.getLong("from"));
         EndDir dir = EndDir.byName(t.getString("dir"));
         if (dir == null || !level.isLoaded(from) || !(level.getBlockEntity(from) instanceof TrackAnchorBlockEntity be)) return null;
-        Connection c = be.anyConnection(dir); // (a piece with a gap: the cart stays on, short of it)
+        // (a piece with a gap: the cart stays on, short of it); at a switch two pieces leave the same way: the one it was on
+        Connection c = t.contains("other") ? be.connectionTo(BlockPos.of(t.getLong("other"))) : be.anyConnection(dir);
         if (c == null) return null;
         Ride r = new Ride(from, c, t.getDouble("s"), t.getDouble("speed"));
         r.yawOffset = facing(cart, t.getFloat("yawOffset")); // (carts put down sideways by 1.6.17 straighten out)
@@ -593,7 +674,7 @@ public final class CurveRiding {
     @Nullable
     private static double[] openRange(ServerLevel level, Ride ride, double here) {
         if (!(level.getBlockEntity(ride.from) instanceof TrackAnchorBlockEntity be)) return null;
-        Connection live = be.anyConnection(ride.dir);
+        Connection live = be.connectionTo(ride.piece.other());
         if (live == null || live.gaps().isEmpty() || !live.other().equals(ride.piece.other())) return null;
         BlockPos owner = Curves.owner(ride.from, live);
         boolean flip = !owner.equals(ride.from);

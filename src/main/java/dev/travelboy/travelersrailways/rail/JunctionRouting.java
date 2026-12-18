@@ -46,6 +46,23 @@ public final class JunctionRouting {
         exits.remove(entered);
         if (exits.isEmpty()) return current;
 
+        Direction exit = decide(level, pos, cart, entered, exits, state.getValue(JunctionRailBlock.POWERED));
+
+        RailShape shape = RailGeometry.shapeBetween(entered, exit);
+        if (shape == null) return current;
+        net.rememberCart(cart, pos, shape, now);
+        if (current != shape) level.setBlock(pos, state.setValue(JunctionRailBlock.SHAPE, shape), Block.UPDATE_CLIENTS);
+        return shape;
+    }
+
+    /**
+     * Which way a cart arriving through {@code entered} leaves a junction or switch at {@code pos}: the way an earlier
+     * car of its train went, the way its driver steers, towards its next stop, or (without a schedule) straight on,
+     * turning when {@code powered}. Remembered for the rest of the train.
+     */
+    public static Direction decide(ServerLevel level, BlockPos pos, AbstractMinecart cart, Direction entered, List<Direction> exits, boolean powered) {
+        RailNetwork net = RailNetwork.get(level);
+        long now = level.getGameTime();
         UUID train = Trains.trainId(cart);
         Direction steered = dev.travelboy.travelersrailways.stock.TrainSteering.exitFor(cart, entered, exits);
         Direction exit = steered != null ? steered : net.trainDecision(train, cart, pos, entered, now);
@@ -61,17 +78,12 @@ public final class JunctionRouting {
                 exit = chooseByCost(level, net, pos, entered, target, exits, train);
                 if (exit != null) dev.travelboy.travelersrailways.book.RailwayTrigger.fireNear(level, pos, "train_routed");
             }
-            if (exit == null) exit = defaultExit(state, entered, exits);
+            if (exit == null) exit = defaultExit(powered, entered, exits);
             exit = RailEvents.junction(level, pos, cart, entered, List.copyOf(exits), exit, target);
-            if (exit == null || !exits.contains(exit)) exit = defaultExit(state, entered, exits);
+            if (exit == null || !exits.contains(exit)) exit = defaultExit(powered, entered, exits);
             net.rememberTrain(train, cart, pos, entered, exit, now);
         }
-
-        RailShape shape = RailGeometry.shapeBetween(entered, exit);
-        if (shape == null) return current;
-        net.rememberCart(cart, pos, shape, now);
-        if (current != shape) level.setBlock(pos, state.setValue(JunctionRailBlock.SHAPE, shape), Block.UPDATE_CLIENTS);
-        return shape;
+        return exit;
     }
 
     /**
@@ -81,10 +93,9 @@ public final class JunctionRouting {
     @Nullable
     public static Direction predictExit(ServerLevel level, BlockPos pos, BlockState state, AbstractMinecart cart, UUID train,
                                         Direction entered, @Nullable ScheduleEntry entry) {
-        List<Direction> sides = RailGeometry.connectedSides(level, pos);
-        List<Direction> exits = new ArrayList<>(sides);
-        exits.remove(entered);
+        List<Direction> exits = Nodes.exits(level, pos, entered);
         if (exits.isEmpty()) return null;
+        if (exits.size() == 1) return exits.get(0);
         if (cart instanceof dev.travelboy.travelersrailways.stock.TrainCar car && car.train() != null && car.train().manual()) {
             Direction moving = entered.getOpposite();
             Direction want = switch (car.train().steer()) {
@@ -101,7 +112,12 @@ public final class JunctionRouting {
             Direction d = chooseByCost(level, net, pos, entered, entry.station(), exits, train);
             if (d != null) return d;
         }
-        return defaultExit(state, entered, exits);
+        if (RailcraftSwitches.is(state)) {
+            // a Railcraft switch nobody throws for this train: the way it is set now
+            Direction now = RailcraftSwitches.currentExit(level, pos, state, entered);
+            if (now != null && exits.contains(now)) return now;
+        }
+        return defaultExit(Nodes.powered(level, pos), entered, exits);
     }
 
     /** How much longer (in blocks) a free alternative may be before a train waits for the shortest way instead. */
@@ -130,11 +146,12 @@ public final class JunctionRouting {
 
     /** True if the track from the junction through {@code exit} leads to a station holding another train, or a red block-family signal. */
     static boolean busyAhead(ServerLevel level, BlockPos junction, Direction exit, UUID train) {
-        RailGeometry.Step step = RailGeometry.next(level, junction, exit, false);
+        Switches.Leave leave = Nodes.leave(level, junction, exit);
+        RailGeometry.Step step = leave == null ? null : leave.step();
         for (int i = 0; step != null && i < 128; i++) {
             BlockPos p = step.pos();
             BlockState s = level.getBlockState(p);
-            if (s.getBlock() instanceof JunctionRailBlock) return false;
+            if (Nodes.isNode(level, p)) return false;
             Direction travel = step.enteredFrom().getOpposite();
             if (s.getBlock() instanceof dev.travelboy.travelersrailways.block.SignalRailBlock) {
                 if (!dev.travelboy.travelersrailways.block.SignalRailBlock.guards(s, travel)) return false;
@@ -155,10 +172,13 @@ public final class JunctionRouting {
 
     /** Without a schedule: straight on if possible; when powered, turn (right first). */
     public static Direction defaultExit(BlockState state, Direction entered, List<Direction> exits) {
+        return defaultExit(state.hasProperty(JunctionRailBlock.POWERED) && state.getValue(JunctionRailBlock.POWERED), entered, exits);
+    }
+
+    public static Direction defaultExit(boolean powered, Direction entered, List<Direction> exits) {
         Direction moving = entered.getOpposite();
         Direction right = moving.getClockWise();
         Direction left = moving.getCounterClockWise();
-        boolean powered = state.hasProperty(JunctionRailBlock.POWERED) && state.getValue(JunctionRailBlock.POWERED);
         Direction[] order = powered ? new Direction[]{right, left, moving} : new Direction[]{moving, right, left};
         for (Direction d : order) if (exits.contains(d)) return d;
         return exits.get(0);

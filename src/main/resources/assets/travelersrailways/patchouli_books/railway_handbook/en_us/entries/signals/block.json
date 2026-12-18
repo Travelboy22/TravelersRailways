@@ -16,6 +16,10 @@
       "type": "patchouli:crafting",
       "recipe": "travelersrailways:signal_sign",
       "title": "book.travelersrailways.railway_handbook.recipe.signal_sign"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "book.travelersrailways.railway_handbook.entry.signals.block.p3"
     }
   ]
 }
