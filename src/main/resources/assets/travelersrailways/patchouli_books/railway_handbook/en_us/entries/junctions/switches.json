@@ -1,0 +1,48 @@
+{
+  "name": "book.travelersrailways.railway_handbook.entry.junctions.switches",
+  "icon": "travelersrailways:junction_sign",
+  "category": "travelersrailways:junctions",
+  "sortnum": 2,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "book.travelersrailways.railway_handbook.entry.junctions.switches.p1"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "book.travelersrailways.railway_handbook.entry.junctions.switches.i1"
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "travelersrailways:textures/gui/book/switch_1.png"
+      ],
+      "border": true,
+      "title": "book.travelersrailways.railway_handbook.entry.junctions.switches.t1"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "book.travelersrailways.railway_handbook.entry.junctions.switches.i2"
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "travelersrailways:textures/gui/book/switch_2.png"
+      ],
+      "border": true,
+      "title": "book.travelersrailways.railway_handbook.entry.junctions.switches.t2"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "book.travelersrailways.railway_handbook.entry.junctions.switches.p2"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "book.travelersrailways.railway_handbook.entry.junctions.switches.p3"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "book.travelersrailways.railway_handbook.entry.junctions.switches.p4"
+    }
+  ]
+}

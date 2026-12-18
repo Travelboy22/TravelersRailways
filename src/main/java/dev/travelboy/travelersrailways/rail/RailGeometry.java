@@ -93,6 +93,11 @@ public final class RailGeometry {
                 if (i == 0) return new Step(candidate, back);
                 continue;
             }
+            if (RailcraftSwitches.is(state)) {
+                // a Railcraft switch track joins every side either of its settings uses, whichever it is set to now
+                if (i == 0 && RailcraftSwitches.sides(level, candidate, state).contains(back)) return new Step(candidate, back);
+                continue;
+            }
             RailShape shape = ((BaseRailBlock) state.getBlock()).getRailDirection(state, level, candidate, null);
             for (Exit e : exits(shape)) {
                 if (e.side() != back) continue;

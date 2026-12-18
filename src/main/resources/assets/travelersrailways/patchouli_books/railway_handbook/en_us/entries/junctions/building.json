@@ -1,0 +1,52 @@
+{
+  "name": "book.travelersrailways.railway_handbook.entry.junctions.building",
+  "icon": "minecraft:rail",
+  "category": "travelersrailways:junctions",
+  "sortnum": 1,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "book.travelersrailways.railway_handbook.entry.junctions.building.p1"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "book.travelersrailways.railway_handbook.entry.junctions.building.i1"
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "travelersrailways:textures/gui/book/junction_1.png"
+      ],
+      "border": true,
+      "title": "book.travelersrailways.railway_handbook.entry.junctions.building.t1"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "book.travelersrailways.railway_handbook.entry.junctions.building.i2"
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "travelersrailways:textures/gui/book/junction_2.png"
+      ],
+      "border": true,
+      "title": "book.travelersrailways.railway_handbook.entry.junctions.building.t2"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "book.travelersrailways.railway_handbook.entry.junctions.building.i3"
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "travelersrailways:textures/gui/book/junction_3.png"
+      ],
+      "border": true,
+      "title": "book.travelersrailways.railway_handbook.entry.junctions.building.t3"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "book.travelersrailways.railway_handbook.entry.junctions.building.p2"
+    }
+  ]
+}

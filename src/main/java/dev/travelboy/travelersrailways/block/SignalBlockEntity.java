@@ -39,6 +39,9 @@ public class SignalBlockEntity extends BlockEntity {
     @Nullable private UUID clearedTrain;
     @Nullable private BlockPos clearedTo;
 
+    /** A train is in the section this signal guards: the signal gives out redstone (see {@link SignalRailBlock#getSignal}). */
+    private boolean occupied;
+
     public SignalBlockEntity(BlockPos pos, BlockState state) {
         super(ModBlockEntities.SIGNAL.get(), pos, state);
     }
@@ -139,7 +142,27 @@ public class SignalBlockEntity extends BlockEntity {
         setChanged();
     }
 
+    /** True while a train is in the section ahead of this signal (either way, for a two-way block signal). */
+    public boolean occupied() {
+        return occupied;
+    }
+
+    private void updateOccupied(ServerLevel level) {
+        RailNetwork net = RailNetwork.get(level);
+        BlockState s = getBlockState();
+        boolean occ = net.trainIn(section(level, facing()));
+        if (!occ && s.hasProperty(SignalRailBlock.BOTH) && s.getValue(SignalRailBlock.BOTH)) occ = net.trainIn(section(level, facing().getOpposite()));
+        if (occ == occupied) return;
+        occupied = occ;
+        setChanged();
+        // below the signal (a lever-like strong signal into the block it stands on) and on the side of its post
+        level.updateNeighborsAt(worldPosition, s.getBlock());
+        level.updateNeighborsAt(worldPosition.below(), s.getBlock());
+    }
+
     public void serverTick(ServerLevel level) {
+        int every = RailSettings.signalUpdateInterval();
+        if (level.getGameTime() % every == Math.floorMod(worldPosition.asLong() + 1, every)) updateOccupied(level);
         if (holding != null) {
             tickHolding(level);
             return;

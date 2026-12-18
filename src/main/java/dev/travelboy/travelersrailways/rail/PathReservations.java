@@ -147,14 +147,22 @@ public final class PathReservations {
                 continue;
             }
 
-            if (state.getBlock() instanceof JunctionRailBlock) {
+            if (Nodes.isNode(level, pos)) {
                 out.add(Elem.of(pos));
                 Direction entered = step.enteredFrom();
                 for (Direction exit : exitOrder(level, pos, state, entered, target)) {
                     int mark = out.size(), planMark = plans.size();
                     plans.add(new Plan(pos.immutable(), entered, exit));
-                    RailGeometry.Step next = RailGeometry.next(level, pos, exit, false);
-                    if (search(level, next, train, target, out, plans, visited, length + 1)) return true;
+                    Switches.Leave leave = Nodes.leave(level, pos, exit);
+                    RailGeometry.Step next = leave == null ? null : leave.step();
+                    boolean free = true;
+                    if (leave != null) for (var piece : leave.pieces()) {
+                        // a switch's branch is a curve: its pieces are part of the path
+                        UUID other = pieces.get(piece);
+                        if ((other != null && !other.equals(train)) || CurveRiding.occupant(piece, train, level) != null) { free = false; break; }
+                        out.add(Elem.of(piece));
+                    }
+                    if (free && search(level, next, train, target, out, plans, visited, length + 1 + (leave == null ? 0 : (int) Math.round(leave.length())))) return true;
                     truncate(out, mark);
                     truncate(plans, planMark);
                 }
@@ -193,9 +201,8 @@ public final class PathReservations {
 
     /** Exits worth trying at a junction, best first: towards the train's next stop if it has one. */
     private List<Direction> exitOrder(ServerLevel level, BlockPos pos, BlockState state, Direction entered, @Nullable String target) {
-        List<Direction> exits = new ArrayList<>(RailGeometry.connectedSides(level, pos));
-        exits.remove(entered);
-        if (exits.isEmpty()) return exits;
+        List<Direction> exits = new ArrayList<>(Nodes.exits(level, pos, entered));
+        if (exits.size() <= 1) return exits;
         if (target != null) {
             Map<Direction, Integer> costs = net.routeCosts(pos, entered, target);
             if (!costs.isEmpty()) {
@@ -205,7 +212,7 @@ public final class PathReservations {
                 if (!reach.isEmpty()) return reach;
             }
         }
-        return List.of(JunctionRouting.defaultExit(state, entered, exits));
+        return List.of(JunctionRouting.predictExit(level, pos, state, null, null, entered, null));
     }
 
     /** True if the block is reserved or occupied by another train. */

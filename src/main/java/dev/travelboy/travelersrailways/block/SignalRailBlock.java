@@ -37,7 +37,8 @@ import org.jetbrains.annotations.Nullable;
  * A signal rail: a vanilla-looking straight rail with a small semaphore signal at one edge, its arm facing the trains
  * it stops (arm level = stop, raised = go). The {@link SignalType} decides how it works (OpenTTD's block, entry, exit,
  * combo, path and one-way path signals). Right-click a one-way signal to turn it around; sneak + right-click with an
- * empty hand takes it off. A comparator reads 15 while the signal shows stop.
+ * empty hand takes it off. A comparator reads 15 while the signal shows stop; while a train is in the section ahead
+ * the signal gives out redstone below it and beside its post.
  */
 public class SignalRailBlock extends BaseRailBlock implements EntityBlock {
     public static final MapCodec<SignalRailBlock> CODEC = simpleCodec(SignalRailBlock::new);
@@ -170,6 +171,27 @@ public class SignalRailBlock extends BaseRailBlock implements EntityBlock {
             level.setBlock(pos, state.setValue(FACING, state.getValue(FACING).getOpposite()), Block.UPDATE_ALL);
         }
         return InteractionResult.sidedSuccess(level.isClientSide);
+    }
+
+    /**
+     * While a train is in the section it guards, a signal gives out redstone: into the block it stands on (a strong
+     * signal, as a lever on that block gives) and on the side its post stands on. Not along the track, so a junction
+     * or powered rail next to it is not switched by it.
+     */
+    @Override
+    protected boolean isSignalSource(BlockState state) {
+        return true;
+    }
+
+    @Override
+    protected int getSignal(BlockState state, BlockGetter level, BlockPos pos, Direction direction) {
+        if (direction != Direction.UP && direction != state.getValue(SIGN).getOpposite()) return 0;
+        return level.getBlockEntity(pos) instanceof SignalBlockEntity be && be.occupied() ? 15 : 0;
+    }
+
+    @Override
+    protected int getDirectSignal(BlockState state, BlockGetter level, BlockPos pos, Direction direction) {
+        return direction == Direction.UP ? getSignal(state, level, pos, direction) : 0;
     }
 
     @Override

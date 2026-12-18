@@ -75,12 +75,20 @@ change its wood. Planks from other mods give spruce, and so do signs from versio
 - **Junction Sign:** goes on the rail where three or four rails meet (T-junctions and crossings). For every passing
   train the rail sets itself towards the shortest route to that train's next station. Carts without a schedule go
   straight on, or turn when the junction is powered. The cars behind a locomotive always follow the way the first car
-  took. The plate on the sign shows which way the junction is set, drawn as seen from where you stand.
+  took. The plate on the sign shows which way the junction is set, drawn as seen from where you stand. Placing it
+  says how many ways lead out ("Only 2 rails lead here" means a rail beside it doesn't point into it). A rail laid
+  next to a junction is turned to face it, unless it is already joined at both ends to other track. A Junction Sign
+  can also go on the rail block where a switch's curve starts (see [Switches](#switches)).
+
+  Building one, step by step: lay the main line; lay the branch so it meets the line at a T, its last rail right
+  beside a rail of the line; use the Junction Sign on the rail of the line where they meet; give the trains
+  schedules.
 - **Signals** go on a straight rail and look like early semaphore signals: a post at the rail's edge with an arm
   facing the trains it stops. Arm level means stop, arm lowered means clear. Look along the track in the direction of
   the trains it should stop when you place it; right-click a one-way signal to turn it around. A section is every
   rail up to the next signals, including branches through junctions. A comparator reads 15 while the signal shows
-  stop. An inlaid strip of another wood near the tip of the arm tells the six types apart:
+  stop. While a train is in the section ahead, the signal gives out redstone into the block it stands on (strongly,
+  as a lever on it would) and on the side of its post; not along the track. An inlaid strip of another wood near the tip of the arm tells the six types apart:
   - **Block Signal** (birch strip): a train may enter the section ahead only when no other train is in it. Add a
     second one to the same rail to guard both directions.
   - **Entry Pre-Signal** (bamboo strip): like a block signal, and also shows stop while every exit signal at the far
@@ -182,6 +190,22 @@ right-click the air, to cancel.
   keep their gap.
 - Routing and signal sections work across curves. Station, signal and junction rails go on the normal rails between
   curves.
+
+### Switches
+
+Where track splits gradually, as on a real railway, the end block where the branch leaves is a **switch**:
+
+- **Off a line of rails:** hold rails, sneak-right-click a rail in the middle of a straight line, and aim where the
+  branch goes. The curve leaves along the line and bends away; the line carries straight on beside it. Plain rails can
+  be laid straight on from a curve's end block through the curve's first blocks, so the line can also be laid after.
+- **Off a curve (a wye):** hold rails and sneak-right-click a curve where the branch should leave. The curve is split
+  there into two pieces that keep exactly the shape it had, and new track starts from that point along the curve, the
+  way you look. Aim where it goes and right-click.
+- A switch routes trains by itself, like a junction: each scheduled train goes towards its next stop; carts without a
+  schedule go straight on, and take the branch while the switch's block is powered. Trains coming off a leg join the
+  trunk. Drivers pick with A and D.
+- Use a Junction Sign on a switch's rail end block to show which way it is set; sneak-right-click with an empty hand
+  to take it off. Signal sections run through switches and their curves; put signals on the plain rails around them.
 - Operators can build pieces with `/travelersrailways curve <from> <dir> <to> <dir> [rail type]`, for example
   `/travelersrailways curve 0 64 0 s 14 64 14 w minecraft:powered_rail`.
 
@@ -214,6 +238,9 @@ mod is installed:
 - **Little Logistics:** chained cars count as one train; locomotives are held with Little Logistics' own stall
   mechanism and drive off on their own.
 - **Railcraft Reborn:** linked trains count as one train; locomotives are idled while held and resume by themselves.
+  Its turnout and wye tracks are junctions for routing, signal sections and look-ahead: a train with a schedule has
+  the switch thrown its way just before it gets there (a switch with a Switch Lever, Motor or Router beside it is left
+  to Railcraft).
 - **TerraFirmaCraft:** its coals burn in the steam locomotive, and its plank woods give their own sign woods.
 - **KubeJS:** see [For modpack makers](#for-modpack-makers).
 
