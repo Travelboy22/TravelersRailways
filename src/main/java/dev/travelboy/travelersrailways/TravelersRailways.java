@@ -70,6 +70,7 @@ public class TravelersRailways {
             if (e.getEntity().getRootVehicle() instanceof dev.travelboy.travelersrailways.stock.TrainCar) e.getEntity().stopRiding();
         });
         MinecraftForge.EVENT_BUS.addListener(dev.travelboy.travelersrailways.curve.CurvePlacement::onRightClickBlock);
+        MinecraftForge.EVENT_BUS.addListener(dev.travelboy.travelersrailways.block.TrackAnchorBlock::onRightClickBlock);
         MinecraftForge.EVENT_BUS.addListener(dev.travelboy.travelersrailways.curve.CurvePlacement::onRightClickItem);
         MinecraftForge.EVENT_BUS.addListener(dev.travelboy.travelersrailways.curve.CurvePlacement::onLeftClickBlock);
         if (net.minecraftforge.fml.loading.FMLEnvironment.dist.isClient())

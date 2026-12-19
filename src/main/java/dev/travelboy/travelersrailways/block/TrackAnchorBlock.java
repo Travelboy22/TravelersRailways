@@ -122,7 +122,26 @@ public class TrackAnchorBlock extends BaseRailBlock implements EntityBlock {
         return net.minecraft.world.InteractionResult.sidedSuccess(level.isClientSide);
     }
 
-    private static void dropSign(Level level, BlockPos pos, TrackAnchorBlockEntity be, @Nullable Player player) {
+    /**
+     * Sneak and right-click with an empty hand on the ground under (or right beside) a switch's joint block, where a
+     * branch leaves a curve: takes its Junction Sign off. Joints have no shape, so the click lands on the ground.
+     */
+    public static void onRightClickBlock(net.minecraftforge.event.entity.player.PlayerInteractEvent.RightClickBlock event) {
+        Player player = event.getEntity();
+        if (event.getHand() != net.minecraft.world.InteractionHand.MAIN_HAND || !player.isSecondaryUseActive() || !player.getMainHandItem().isEmpty()) return;
+        Level level = event.getLevel();
+        var hit = event.getHitVec();
+        BlockPos joint = dev.travelboy.travelersrailways.item.RailSignItem.switchJointNear(level, hit.getBlockPos().relative(hit.getDirection()), hit.getLocation());
+        if (joint == null || !(level.getBlockEntity(joint) instanceof TrackAnchorBlockEntity be) || be.signSide() == null) return;
+        if (!level.isClientSide) {
+            dropSign(level, joint, be, player);
+            level.playSound(null, joint, net.minecraft.sounds.SoundEvents.WOOD_BREAK, net.minecraft.sounds.SoundSource.BLOCKS, 0.8f, 1.2f);
+        }
+        event.setCancellationResult(net.minecraft.world.InteractionResult.sidedSuccess(level.isClientSide));
+        event.setCanceled(true);
+    }
+
+    static void dropSign(Level level, BlockPos pos, TrackAnchorBlockEntity be, @Nullable Player player) {
         if (player == null || !player.getAbilities().instabuild) {
             Block.popResource(level, pos, dev.travelboy.travelersrailways.item.RailSignItem.withWood(
                 new net.minecraft.world.item.ItemStack(dev.travelboy.travelersrailways.init.ModItems.JUNCTION_SIGN.get()), be.signWood()));

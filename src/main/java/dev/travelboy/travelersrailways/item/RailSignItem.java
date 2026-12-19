@@ -113,19 +113,14 @@ public class RailSignItem extends Item {
         if (kind == Kind.JUNCTION && state.getBlock() instanceof dev.travelboy.travelersrailways.block.TrackAnchorBlock
             && !state.getValue(dev.travelboy.travelersrailways.block.TrackAnchorBlock.DIAGONAL)
             && level.getBlockEntity(pos) instanceof dev.travelboy.travelersrailways.block.TrackAnchorBlockEntity be) {
-            var sw = dev.travelboy.travelersrailways.rail.Switches.layout(level, pos);
-            if (sw == null) return fail(player, "travelersrailways.message.not_a_switch");
-            if (be.signSide() != null) return fail(player, "travelersrailways.message.switch_has_sign");
-            Direction branch = null;
-            for (var w : sw.ways()) if (w.label() != sw.trunk() && w.label() != sw.straight()) branch = w.label();
-            Direction side = branch != null ? branch.getOpposite() : sw.trunk().getClockWise();
-            if (!level.isClientSide) {
-                be.setSign(side, wood(ctx.getItemInHand()));
-                be.setSignRoute(dev.travelboy.travelersrailways.rail.RailGeometry.shapeBetween(sw.trunk(), sw.straight()));
-                used(level, pos, ctx.getItemInHand(), player);
-                if (player != null) player.displayClientMessage(Component.translatable("travelersrailways.message.switch_sign"), true);
-            }
-            return InteractionResult.sidedSuccess(level.isClientSide);
+            return signSwitch(ctx, level, pos, be, player);
+        }
+        // a Junction Sign where a branch leaves a curve (a wye): the joint block there has nothing to click, so a click
+        // on the ground under it, or right beside it, means the joint
+        if (kind == Kind.JUNCTION && !state.is(net.minecraft.tags.BlockTags.RAILS)) {
+            BlockPos joint = switchJointNear(level, pos.relative(ctx.getClickedFace()), hit);
+            if (joint != null && level.getBlockEntity(joint) instanceof dev.travelboy.travelersrailways.block.TrackAnchorBlockEntity be)
+                return signSwitch(ctx, level, joint, be, player);
         }
         if (!state.is(Blocks.RAIL)) return InteractionResult.PASS;
         RailShape shape = state.getValue(RailBlock.SHAPE);
@@ -168,6 +163,40 @@ public class RailSignItem extends Item {
         Vec3 look = player.getLookAngle();
         if (shape == RailShape.EAST_WEST) return look.x >= 0 ? Direction.EAST : Direction.WEST;
         return look.z >= 0 ? Direction.SOUTH : Direction.NORTH;
+    }
+
+    /** A Junction Sign on a switch (a curve's rail end block, or a joint where a branch leaves a curve). */
+    private InteractionResult signSwitch(UseOnContext ctx, Level level, BlockPos pos, dev.travelboy.travelersrailways.block.TrackAnchorBlockEntity be, Player player) {
+        var sw = dev.travelboy.travelersrailways.rail.Switches.layout(level, pos);
+        if (sw == null) return fail(player, "travelersrailways.message.not_a_switch");
+        if (be.signSide() != null) return fail(player, "travelersrailways.message.switch_has_sign");
+        Direction branch = null;
+        for (var w : sw.ways()) if (w.label() != sw.trunk() && w.label() != sw.straight()) branch = w.label();
+        Direction side = branch != null ? branch.getOpposite() : sw.trunk().getClockWise();
+        if (!level.isClientSide) {
+            be.setSign(side, wood(ctx.getItemInHand()));
+            be.setSignRoute(dev.travelboy.travelersrailways.rail.RailGeometry.shapeBetween(sw.trunk(), sw.straight()));
+            used(level, pos, ctx.getItemInHand(), player);
+            if (player != null) player.displayClientMessage(Component.translatable("travelersrailways.message.switch_sign"), true);
+        }
+        return InteractionResult.sidedSuccess(level.isClientSide);
+    }
+
+    /**
+     * The joint block of a switch (where a branch leaves a curve) at {@code at} or right beside it, the nearest to
+     * where the click landed; null if there is none. Joints have no shape, so clicks land on the ground under them.
+     */
+    @org.jetbrains.annotations.Nullable
+    public static BlockPos switchJointNear(Level level, BlockPos at, Vec3 hit) {
+        BlockPos best = null;
+        double bestD = 1.6 * 1.6;
+        for (int dx = -1; dx <= 1; dx++) for (int dz = -1; dz <= 1; dz++) {
+            BlockPos p = at.offset(dx, 0, dz);
+            if (!(level.getBlockState(p).getBlock() instanceof dev.travelboy.travelersrailways.block.TrackJointBlock)) continue;
+            double ddx = p.getX() + 0.5 - hit.x, ddz = p.getZ() + 0.5 - hit.z, d = ddx * ddx + ddz * ddz;
+            if (d < bestD && dev.travelboy.travelersrailways.rail.Switches.layout(level, p) != null) { best = p; bestD = d; }
+        }
+        return best;
     }
 
     private static void used(Level level, BlockPos pos, ItemStack stack, Player player) {

@@ -257,12 +257,27 @@ public class SwitchGameTests {
         station(h, 3, 22, RailShape.NORTH_SOUTH, "Branch");
         RailNetwork.get(h.getLevel()).invalidate();
         h.assertTrue(Switches.layout(h.getLevel(), start.pos()) != null, "the joint should be a switch now");
+        // a Junction Sign on the joint: the joint has no shape, so the click lands on the ground under it
+        var signer = h.makeMockSurvivalPlayer();
+        signer.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(dev.travelboy.travelersrailways.init.ModItems.JUNCTION_SIGN.get()));
+        BlockPos ground = start.pos().below();
+        var signHit = new net.minecraft.world.phys.BlockHitResult(new net.minecraft.world.phys.Vec3(ground.getX() + 0.4, ground.getY() + 1, ground.getZ() + 0.6), Direction.UP, ground, false);
+        var signed = signer.getMainHandItem().useOn(new net.minecraft.world.item.context.UseOnContext(signer, InteractionHand.MAIN_HAND, signHit));
+        h.assertTrue(signed.consumesAction() && jbe.signSide() != null && signer.getMainHandItem().isEmpty(),
+            "a Junction Sign should go on the joint where the branch leaves: " + signed + ", side " + jbe.signSide());
+        RailShape straightOn = jbe.signRoute();
         List<TrainCar> one = loco(h, 2, 1, Direction.SOUTH);
         TrainState.apply(one.get(0), goTo("Branch"));
         h.runAfterDelay(700, () -> {
             TrainCar front = one.get(0);
             h.assertTrue(Math.abs(rx(h, front) - 3.5) < 0.3 && rz(h, front) > 20.5, "the train should have taken the branch, front at "
                 + rx(h, front) + ", " + rz(h, front));
+            h.assertTrue(jbe.signRoute() != straightOn, "the plate should show the way to the branch, still shows " + jbe.signRoute());
+            // sneak and right-click the ground there with an empty hand: the sign comes off
+            signer.setShiftKeyDown(true);
+            var event = new net.minecraftforge.event.entity.player.PlayerInteractEvent.RightClickBlock(signer, InteractionHand.MAIN_HAND, ground, signHit);
+            dev.travelboy.travelersrailways.block.TrackAnchorBlock.onRightClickBlock(event);
+            h.assertTrue(event.isCanceled() && jbe.signSide() == null, "the sign should come off the joint");
             h.succeed();
         });
     }

@@ -204,8 +204,8 @@ Where track splits gradually, as on a real railway, the end block where the bran
 - A switch routes trains by itself, like a junction: each scheduled train goes towards its next stop; carts without a
   schedule go straight on, and take the branch while the switch's block is powered. Trains coming off a leg join the
   trunk. Drivers pick with A and D.
-- Use a Junction Sign on a switch's rail end block to show which way it is set; sneak-right-click with an empty hand
-  to take it off. Signal sections run through switches and their curves; put signals on the plain rails around them.
+- Use a Junction Sign on a switch's rail end block (for a branch off a curve, on the ground where it splits) to show
+  which way it is set; sneak-right-click there with an empty hand to take it off. Signal sections run through switches and their curves; put signals on the plain rails around them.
 - Operators can build pieces with `/travelersrailways curve <from> <dir> <to> <dir> [rail type]`, for example
   `/travelersrailways curve 0 64 0 s 14 64 14 w minecraft:powered_rail`.
 
