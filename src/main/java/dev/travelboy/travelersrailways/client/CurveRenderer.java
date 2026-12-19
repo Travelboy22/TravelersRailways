@@ -130,8 +130,29 @@ public class CurveRenderer implements BlockEntityRenderer<TrackAnchorBlockEntity
         for (int i = 0; i < geos.size() && i < owned.size(); i++) {
             TextureAtlasSprite sprite = sprite(owned.get(i).type().texture);
             Connection c = owned.get(i);
-            drawPiece(be, geos.get(i), c, origin, sprite, pose, vc);
+            drawPiece(be, geos.get(i), c, origin, sprite, pose, vc, branchLift(be, c));
         }
+    }
+
+    /**
+     * How far a piece is raised above the other track. Where the track splits, the branch runs over the straight way
+     * (or the plain rails) for a few blocks before they part; drawn at the same height the two flicker, so the branch
+     * lies a hair higher, as a turnout's rails sit on top of the line's.
+     */
+    private static final double BRANCH_LIFT = 0.008;
+
+    private static double branchLift(TrackAnchorBlockEntity be, Connection c) {
+        if (be.getLevel() == null) return 0;
+        BlockPos self = be.getBlockPos();
+        return isBranch(be.getLevel(), self, c.other()) || isBranch(be.getLevel(), c.other(), self) ? BRANCH_LIFT : 0;
+    }
+
+    /** Whether the piece from the switch at {@code at} to {@code far} is that switch's branch (not trunk or straight). */
+    private static boolean isBranch(net.minecraft.world.level.BlockGetter level, BlockPos at, BlockPos far) {
+        dev.travelboy.travelersrailways.rail.Switches.Layout l = dev.travelboy.travelersrailways.rail.Switches.layout(level, at);
+        if (l == null) return false;
+        net.minecraft.core.Direction label = l.labelTo(far);
+        return label != null && label != l.trunk() && label != l.straight();
     }
 
     private static TextureAtlasSprite sprite(ResourceLocation texture) {
@@ -146,11 +167,11 @@ public class CurveRenderer implements BlockEntityRenderer<TrackAnchorBlockEntity
         Vec3 a = ns ? new Vec3(o.getX() + 0.5, o.getY() + CurveGeometry.RAIL_Y, o.getZ()) : new Vec3(o.getX(), o.getY() + CurveGeometry.RAIL_Y, o.getZ() + 0.5);
         Vec3 b = ns ? a.add(0, 0, 1) : a.add(1, 0, 0);
         CurveGeometry straight = new CurveGeometry(a, a.lerp(b, 1 / 3.0), a.lerp(b, 2 / 3.0), b);
-        quad(be, straight, 0, 1, 0, 1, o, sprite, pose, vc);
+        quad(be, straight, 0, 1, 0, 1, o, sprite, pose, vc, 0);
     }
 
     private static void drawPiece(TrackAnchorBlockEntity be, CurveGeometry g, Connection c, BlockPos origin,
-                                  TextureAtlasSprite sprite, PoseStack pose, VertexConsumer vc) {
+                                  TextureAtlasSprite sprite, PoseStack pose, VertexConsumer vc, double lift) {
         // Skip the half block at a straight end: that end block draws its own vanilla rail there.
         // A diagonal joint draws nothing itself, so the piece runs right up to its centre.
         double[] range = dev.travelboy.travelersrailways.curve.Curves.drawnRange(origin, c);
@@ -177,13 +198,13 @@ public class CurveRenderer implements BlockEntityRenderer<TrackAnchorBlockEntity
             }
             double v0 = v - Math.floor(v + 1.0E-9);
             double v1 = v0 + (next - s) * k;
-            quad(be, g, s, next, v0, v1, origin, sprite, pose, vc);
+            quad(be, g, s, next, v0, v1, origin, sprite, pose, vc, lift);
             s = next;
         }
     }
 
     private static void quad(TrackAnchorBlockEntity be, CurveGeometry g, double s0, double s1, double v0, double v1, BlockPos origin,
-                             TextureAtlasSprite sprite, PoseStack pose, VertexConsumer vc) {
+                             TextureAtlasSprite sprite, PoseStack pose, VertexConsumer vc, double lift) {
         Vec3 c0 = g.pointAt(s0), c1 = g.pointAt(s1);
         Vec3 t0 = g.tangentAt(s0), t1 = g.tangentAt(s1);
         Vec3 r0 = side(t0), r1 = side(t1);
@@ -194,10 +215,10 @@ public class CurveRenderer implements BlockEntityRenderer<TrackAnchorBlockEntity
         Vec3 n = r0.cross(t0).normalize();
         if (n.y < 0) n = n.scale(-1);
         // texture runs along v (as the vanilla rail model does from north to south), across u
-        vertex(vc, pose, l0, origin, sprite.getU(0), sprite.getV((float) v0), light, n);
-        vertex(vc, pose, q0, origin, sprite.getU(1), sprite.getV((float) v0), light, n);
-        vertex(vc, pose, q1, origin, sprite.getU(1), sprite.getV((float) v1), light, n);
-        vertex(vc, pose, l1, origin, sprite.getU(0), sprite.getV((float) v1), light, n);
+        vertex(vc, pose, l0, origin, sprite.getU(0), sprite.getV((float) v0), light, n, lift);
+        vertex(vc, pose, q0, origin, sprite.getU(1), sprite.getV((float) v0), light, n, lift);
+        vertex(vc, pose, q1, origin, sprite.getU(1), sprite.getV((float) v1), light, n, lift);
+        vertex(vc, pose, l1, origin, sprite.getU(0), sprite.getV((float) v1), light, n, lift);
     }
 
     /** Horizontal unit vector pointing to the right of the direction of travel. */
@@ -207,8 +228,8 @@ public class CurveRenderer implements BlockEntityRenderer<TrackAnchorBlockEntity
         return len < 1.0E-6 ? new Vec3(1, 0, 0) : r.scale(1 / len);
     }
 
-    private static void vertex(VertexConsumer vc, PoseStack pose, Vec3 p, BlockPos origin, float u, float v, int light, Vec3 n) {
-        vc.addVertex(pose.last(), (float) (p.x - origin.getX()), (float) (p.y - origin.getY() + 0.001), (float) (p.z - origin.getZ()))
+    private static void vertex(VertexConsumer vc, PoseStack pose, Vec3 p, BlockPos origin, float u, float v, int light, Vec3 n, double lift) {
+        vc.addVertex(pose.last(), (float) (p.x - origin.getX()), (float) (p.y - origin.getY() + 0.001 + lift), (float) (p.z - origin.getZ()))
             .setColor(255, 255, 255, 255).setUv(u, v).setOverlay(OverlayTexture.NO_OVERLAY).setLight(light)
             .setNormal(pose.last(), (float) n.x, (float) n.y, (float) n.z);
     }
