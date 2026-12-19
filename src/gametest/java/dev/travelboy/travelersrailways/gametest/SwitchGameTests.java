@@ -282,6 +282,49 @@ public class SwitchGameTests {
         });
     }
 
+    /** Only one branch leaves from one spot: a second can't start on the rails next to a split, further along it can. */
+    @GameTest(template = "empty24", timeoutTicks = 200)
+    public static void oneBranchPerSpotOnACurve(GameTestHelper h) {
+        floor(h);
+        BlockPos a = h.absolutePos(new BlockPos(2, 1, 2)), b = h.absolutePos(new BlockPos(12, 1, 12));
+        h.assertTrue(Curves.create(h.getLevel(), a, EndDir.S, b, EndDir.W, dev.travelboy.travelersrailways.api.RailTypes.RAIL) != null, "curve not built");
+        var player = h.makeMockPlayer(net.minecraft.world.level.GameType.CREATIVE);
+        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.RAIL, 64));
+        player.setYRot(0);
+        player.setXRot(30);
+        BlockPos own = a.asLong() < b.asLong() ? a : b, oth = own.equals(a) ? b : a;
+        int n = Curves.segments(((dev.travelboy.travelersrailways.block.TrackAnchorBlockEntity) h.getLevel().getBlockEntity(own)).connectionTo(oth), own);
+        h.assertTrue(Curves.branchAt(h.getLevel(), own, oth, own.equals(a) ? 3 : n - 4, player, InteractionHand.MAIN_HAND), "the first branch failed");
+        var start = CurvePlacement.selection(player.getMainHandItem());
+        BlockPos joint = start.pos();
+        h.assertTrue(Curves.create(h.getLevel(), joint, start.dir(), h.absolutePos(new BlockPos(3, 1, 20)), EndDir.N, dev.travelboy.travelersrailways.api.RailTypes.RAIL) != null,
+            "the branch couldn't be built");
+        h.assertTrue(Switches.layout(h.getLevel(), joint) != null, "the joint should be a switch");
+        var jbe = (dev.travelboy.travelersrailways.block.TrackAnchorBlockEntity) h.getLevel().getBlockEntity(joint);
+        int ways = jbe.connections().size();
+        // every piece leaving the split: its first two rails beside the split can't take another branch
+        for (var conn : new ArrayList<>(jbe.connections())) {
+            BlockPos o = conn.ownedBy(joint) ? joint : conn.other(), far = o.equals(joint) ? conn.other() : joint;
+            var oc = ((dev.travelboy.travelersrailways.block.TrackAnchorBlockEntity) h.getLevel().getBlockEntity(o)).connectionTo(far);
+            int m = Curves.segments(oc, o);
+            for (int k = 0; k < 2; k++) {
+                int sec = o.equals(joint) ? k : m - 1 - k;
+                player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.RAIL, 64));
+                h.assertFalse(Curves.branchAt(h.getLevel(), o, far, sec, player, InteractionHand.MAIN_HAND),
+                    "a second branch started " + (k + 1) + " rails from the split (towards " + conn.other() + ")");
+            }
+        }
+        h.assertTrue(jbe.connections().size() == ways && Switches.layout(h.getLevel(), joint) != null, "the split changed");
+        // further along the curve a new branch still starts
+        // (the split is 3 rails from a, so the piece on to b is the long one)
+        var toFar = jbe.connections().stream().filter(cc -> cc.other().equals(b)).findFirst().orElseThrow();
+        BlockPos o = toFar.ownedBy(joint) ? joint : toFar.other(), far = o.equals(joint) ? toFar.other() : joint;
+        int m = Curves.segments(((dev.travelboy.travelersrailways.block.TrackAnchorBlockEntity) h.getLevel().getBlockEntity(o)).connectionTo(far), o);
+        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.RAIL, 64));
+        h.assertTrue(Curves.branchAt(h.getLevel(), o, far, m / 2, player, InteractionHand.MAIN_HAND), "a branch further along the curve should still start");
+        h.succeed();
+    }
+
     // ------------------------------------------------------------------ Railcraft Reborn's switch tracks
 
     /** A scheduled train is sent the right way at a Railcraft turnout: the switch is thrown for it. */
