@@ -325,6 +325,83 @@ public class SwitchGameTests {
         h.succeed();
     }
 
+    /** A curve, a branch off it: returns {joint, branch end}; the curve runs from (2,1,2) south to (12,1,12) west. */
+    private static BlockPos[] wye(GameTestHelper h, net.minecraft.world.entity.player.Player player) {
+        floor(h);
+        BlockPos a = h.absolutePos(new BlockPos(2, 1, 2)), b = h.absolutePos(new BlockPos(12, 1, 12));
+        h.assertTrue(Curves.create(h.getLevel(), a, EndDir.S, b, EndDir.W, dev.travelboy.travelersrailways.api.RailTypes.RAIL) != null, "curve not built");
+        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.RAIL, 64));
+        player.setYRot(0);
+        player.setXRot(30);
+        BlockPos own = a.asLong() < b.asLong() ? a : b, oth = own.equals(a) ? b : a;
+        int n = Curves.segments(((dev.travelboy.travelersrailways.block.TrackAnchorBlockEntity) h.getLevel().getBlockEntity(own)).connectionTo(oth), own);
+        h.assertTrue(Curves.branchAt(h.getLevel(), own, oth, own.equals(a) ? 3 : n - 4, player, InteractionHand.MAIN_HAND), "the branch failed");
+        var start = CurvePlacement.selection(player.getMainHandItem());
+        BlockPos end = h.absolutePos(new BlockPos(3, 1, 20));
+        h.assertTrue(Curves.create(h.getLevel(), start.pos(), start.dir(), end, EndDir.N, dev.travelboy.travelersrailways.api.RailTypes.RAIL) != null, "the branch couldn't be built");
+        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.RAIL, 64));
+        return new BlockPos[] {start.pos(), end};
+    }
+
+    /** Only one curve on a curve: a branch off a branch is refused heading on from it, allowed heading back. */
+    @GameTest(template = "empty24", timeoutTicks = 200)
+    public static void onlyOneCurveOnACurve(GameTestHelper h) {
+        var player = h.makeMockPlayer();
+        BlockPos[] w = wye(h, player);
+        BlockPos joint = w[0], end = w[1];
+        var jbe = (dev.travelboy.travelersrailways.block.TrackAnchorBlockEntity) h.getLevel().getBlockEntity(joint);
+        // the branch piece, from its owner end, and the middle of it
+        var toEnd = jbe.connectionTo(end);
+        BlockPos own = toEnd.ownedBy(joint) ? joint : end, oth = own.equals(joint) ? end : joint;
+        var c = own.equals(joint) ? toEnd : toEnd.reversed(joint);
+        int n = Curves.segments(c, own), mid = n / 2;
+        var g = c.geometry(own);
+        double[] r = Curves.sectionRange(own, c, mid);
+        net.minecraft.world.phys.Vec3 tan = g.tangentAt((r[0] + r[1]) / 2);
+        // tangent points from the owner end to the other; "towards the joint" is along it if the joint is the other end
+        net.minecraft.world.phys.Vec3 toJoint = own.equals(joint) ? tan.scale(-1) : tan;
+        // heading on, away from the joint: this curve carries on from the first one there, so a third would follow
+        look(player, toJoint.scale(-1));
+        h.assertFalse(Curves.branchAt(h.getLevel(), own, oth, mid, player, InteractionHand.MAIN_HAND), "a branch off the branch, heading on, should be refused");
+        h.assertTrue(jbe.connections().size() == 3, "nothing should have changed at the joint");
+        // a new curve from the branch's rail end block is fine: an end block is a rail
+        var fromEnd = Curves.check(h.getLevel(), end, EndDir.S, h.absolutePos(new BlockPos(10, 1, 22)), EndDir.W);
+        h.assertTrue(fromEnd == null || !(fromEnd.getContents() instanceof net.minecraft.network.chat.contents.TranslatableContents tc
+            && tc.getKey().equals("travelersrailways.curve.chain_limit")), "a curve may start from a curve's end block: " + fromEnd);
+        // heading back towards the joint: only the branch is behind it
+        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.RAIL, 64));
+        look(player, toJoint);
+        h.assertTrue(Curves.branchAt(h.getLevel(), own, oth, mid, player, InteractionHand.MAIN_HAND), "a branch off the branch, heading back, should start");
+        h.succeed();
+    }
+
+    private static void look(net.minecraft.world.entity.player.Player player, net.minecraft.world.phys.Vec3 dir) {
+        player.setYRot((float) Math.toDegrees(Math.atan2(-dir.x, dir.z)));
+        player.setXRot(30);
+    }
+
+    /** Sneak-left-click: the curve comes up with the branch built on from it; rail end blocks become plain rails. */
+    @GameTest(template = "empty24", timeoutTicks = 200)
+    public static void sneakBreakTakesTheCurveAndItsBranch(GameTestHelper h) {
+        var player = h.makeMockPlayer();
+        BlockPos[] w = wye(h, player);
+        BlockPos joint = w[0], end = w[1];
+        BlockPos a = h.absolutePos(new BlockPos(2, 1, 2)), b = h.absolutePos(new BlockPos(12, 1, 12));
+        // aim at the first half of the curve
+        var jbe = (dev.travelboy.travelersrailways.block.TrackAnchorBlockEntity) h.getLevel().getBlockEntity(joint);
+        h.assertTrue(jbe.connectionTo(a) != null, "the curve should run from its start to the joint");
+        BlockPos own = a.asLong() < joint.asLong() ? a : joint, oth = own.equals(a) ? joint : a;
+        h.assertTrue(Curves.attached(h.getLevel(), own, oth).size() == 3, "three pieces should be attached: " + Curves.attached(h.getLevel(), own, oth).size());
+        h.assertTrue(Curves.breakAttached(h.getLevel(), own, oth, player), "breaking failed");
+        for (BlockPos p : new BlockPos[] {a, b, joint, end})
+            h.assertFalse(h.getLevel().getBlockEntity(p) instanceof dev.travelboy.travelersrailways.block.TrackAnchorBlockEntity be && !be.connections().isEmpty(),
+                "track left at " + p);
+        h.assertTrue(h.getLevel().getBlockState(a).is(net.minecraft.tags.BlockTags.RAILS) && h.getLevel().getBlockState(end).is(net.minecraft.tags.BlockTags.RAILS),
+            "the end blocks should be plain rails now");
+        h.assertTrue(h.getLevel().getBlockState(joint).isAir(), "the joint should be gone");
+        h.succeed();
+    }
+
     // ------------------------------------------------------------------ Railcraft Reborn's switch tracks
 
     /** A scheduled train is sent the right way at a Railcraft turnout: the switch is thrown for it. */

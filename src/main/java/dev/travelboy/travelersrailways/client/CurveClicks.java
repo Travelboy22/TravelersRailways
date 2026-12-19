@@ -25,6 +25,8 @@ import net.minecraftforge.client.event.RenderHighlightEvent;
 import net.minecraftforge.client.event.RenderLevelStageEvent;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.List;
+
 /**
  * Clicks on curve pieces. Pieces have no blocks in their middle, so before the game handles a left or right click
  * this checks whether the crosshair is on a piece in front of whatever block it points at:
@@ -340,11 +342,8 @@ public final class CurveClicks {
         if (breaking == null || mc.level == null) return;
         int stage = Math.min(9, (int) (progress * 10));
         if (stage < 0) return;
-        if (!(mc.level.getBlockEntity(breaking.owner()) instanceof TrackAnchorBlockEntity be)) return;
-        Connection c = be.connectionTo(breaking.other());
-        if (c == null || !c.ownedBy(breaking.owner())) return;
-        double[] r = breaking.wholePiece() ? Curves.drawnRange(breaking.owner(), c) : Curves.sectionRange(breaking.owner(), c, breaking.section());
-        CurveGeometry g = c.geometry(breaking.owner());
+        var spans = spans(breaking.owner(), breaking.other(), breaking.section(), breaking.wholePiece());
+        if (spans.isEmpty()) return;
         PoseStack pose = event.getPoseStack();
         Vec3 cam = event.getCamera().getPosition();
         MultiBufferSource.BufferSource buffers = mc.renderBuffers().crumblingBufferSource();
@@ -353,6 +352,9 @@ public final class CurveClicks {
         pose.pushPose();
         pose.translate(-cam.x, -cam.y, -cam.z);
         final double step = 0.125;
+        for (Span span : spans) {
+        CurveGeometry g = span.g();
+        double[] r = {span.s0(), span.s1()};
         for (double s = r[0]; s < r[1] - 1.0E-6; s += step) {
             double s1 = Math.min(r[1], s + step);
             Vec3 c0 = g.pointAt(s), c1 = g.pointAt(s1);
@@ -364,6 +366,7 @@ public final class CurveClicks {
             crackVertex(vc, pose, c1.add(r1), 1, v1);
             crackVertex(vc, pose, c1.subtract(r1), 0, v1);
         }
+        }
         pose.popPose();
         buffers.endBatch(type);
     }
@@ -374,6 +377,31 @@ public final class CurveClicks {
     }
 
     // ------------------------------------------------------------------ outline
+
+    /** A stretch of track to outline or crack. */
+    private record Span(CurveGeometry g, double s0, double s1) {}
+
+    /**
+     * What a click aims at: one section, or (sneaking: {@code whole}) the whole curve with every curve attached to it
+     * through a branch, cut end or diagonal end, as a sneak-left-click breaks.
+     */
+    private static List<Span> spans(BlockPos owner, BlockPos other, int section, boolean whole) {
+        Minecraft mc = Minecraft.getInstance();
+        List<Span> out = new java.util.ArrayList<>();
+        if (!(mc.level.getBlockEntity(owner) instanceof TrackAnchorBlockEntity be)) return out;
+        Connection c = be.connectionTo(other);
+        if (c == null || !c.ownedBy(owner)) return out;
+        if (!whole) {
+            double[] r = Curves.sectionRange(owner, c, section);
+            out.add(new Span(c.geometry(owner), r[0], r[1]));
+            return out;
+        }
+        for (Curves.OwnedPiece piece : Curves.attached(mc.level, owner, other)) {
+            double[] r = Curves.drawnRange(piece.owner(), piece.c());
+            out.add(new Span(piece.c().geometry(piece.owner()), r[0], r[1]));
+        }
+        return out;
+    }
 
     @Nullable private static Target shown;
 
@@ -393,17 +421,15 @@ public final class CurveClicks {
         if (shown == null) return;
         Minecraft mc = Minecraft.getInstance();
         CurveSections.Hit hit = shown.hit();
-        if (!(mc.level.getBlockEntity(hit.owner()) instanceof TrackAnchorBlockEntity be)) return;
-        Connection c = be.connectionTo(hit.other());
-        if (c == null || !c.ownedBy(hit.owner())) return;
-        double[] r = shown.wholePiece() ? Curves.drawnRange(hit.owner(), c) : Curves.sectionRange(hit.owner(), c, hit.section());
+        var spans = spans(hit.owner(), hit.other(), hit.section(), shown.wholePiece());
+        if (spans.isEmpty()) return;
         PoseStack pose = event.getPoseStack();
         Vec3 cam = event.getCamera().getPosition();
         MultiBufferSource.BufferSource buffers = mc.renderBuffers().bufferSource();
         VertexConsumer vc = buffers.getBuffer(RenderType.lines());
         pose.pushPose();
         pose.translate(-cam.x, -cam.y, -cam.z);
-        outline(vc, pose, c.geometry(hit.owner()), r[0], r[1]);
+        for (Span span : spans) outline(vc, pose, span.g(), span.s0(), span.s1());
         pose.popPose();
         buffers.endBatch(RenderType.lines());
     }

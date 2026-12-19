@@ -133,7 +133,7 @@ public final class ModNetwork {
                 case CurveSection.START_OWNER_END -> dev.travelboy.travelersrailways.curve.Curves.startFromEnd(level, msg.owner(), player, InteractionHand.MAIN_HAND);
                 case CurveSection.START_OTHER_END -> dev.travelboy.travelersrailways.curve.Curves.startFromEnd(level, msg.other(), player, InteractionHand.MAIN_HAND);
                 case CurveSection.PLACE_VEHICLE -> dev.travelboy.travelersrailways.curve.CurveVehicles.place(level, msg.owner(), msg.other(), msg.section(), player, InteractionHand.MAIN_HAND);
-                case CurveSection.BREAK_PIECE -> dev.travelboy.travelersrailways.curve.Curves.breakPiece(level, msg.owner(), msg.other(), player);
+                case CurveSection.BREAK_PIECE -> dev.travelboy.travelersrailways.curve.Curves.breakAttached(level, msg.owner(), msg.other(), player);
                 case CurveSection.BRANCH -> dev.travelboy.travelersrailways.curve.Curves.branchAt(level, msg.owner(), msg.other(), msg.section(), player, InteractionHand.MAIN_HAND);
                 default -> dev.travelboy.travelersrailways.curve.Curves.breakSection(level, msg.owner(), msg.other(), msg.section(), player);
             }

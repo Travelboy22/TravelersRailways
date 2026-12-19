@@ -89,12 +89,111 @@ public final class Curves {
      */
     @Nullable
     public static Component check(Level level, BlockPos a, EndDir da, BlockPos b, EndDir db, RailType type) {
+        return check(level, a, da, b, db, type, true);
+    }
+
+    /** As {@link #check}; {@code chainRule} false for joining up two cut ends again (a repair, not a new curve). */
+    @Nullable
+    private static Component check(Level level, BlockPos a, EndDir da, BlockPos b, EndDir db, RailType type, boolean chainRule) {
         if (!type.curves) return Component.translatable("travelersrailways.curve.not_curvable", type.item().getDescription());
         Component shape = shapeProblem(level, a, da, b, db, type, 1);
         if (shape != null) return shape;
         if (!canAnchor(level, a, da)) return Component.translatable("travelersrailways.curve.end_blocked", a.toShortString());
         if (!canAnchor(level, b, db)) return Component.translatable("travelersrailways.curve.end_blocked", b.toShortString());
+        if (chainRule && 1 + curvesBeyond(level, a, da.vec(), null, 0) + curvesBeyond(level, b, db.vec(), null, 0) > MAX_CURVES_IN_A_ROW)
+            return Component.translatable("travelersrailways.curve.chain_limit");
         return null;
+    }
+
+    // ------------------------------------------------------------------ curves following on from curves
+
+    /**
+     * At most this many curves may follow on from one another (a curve on a curve) where they meet with no rail block
+     * between: at a branch, a cut end or a diagonal end. A curve's own end block is a rail like any other, so a new
+     * curve may always start there.
+     */
+    public static final int MAX_CURVES_IN_A_ROW = 2;
+
+    /**
+     * How many curves follow on, one after another, from track leaving {@code pos} in {@code heading}: through blocks
+     * with no rail of their own, along the ways a train could run (straight through, not from one leg of a branch to
+     * the other). {@code along}: the piece arriving there (seen from {@code pos}), or null for a new piece.
+     */
+    static int curvesBeyond(net.minecraft.world.level.BlockGetter level, BlockPos pos, Vec3 heading, @Nullable Connection along, int depth) {
+        if (depth > 8 || !TrackAnchorBlock.isJoint(level.getBlockState(pos)) || !(level.getBlockEntity(pos) instanceof TrackAnchorBlockEntity be)) return 0;
+        int best = 0;
+        for (Connection next : be.connections()) {
+            if (along != null && next.other().equals(along.other())) continue;
+            if (next.mine().vec().dot(heading) > -0.5) continue; // not the way on from there
+            int more = along != null && sameCurve(pos, along, next) ? 0 : 1;
+            Connection back = next.reversed(pos);
+            best = Math.max(best, more + curvesBeyond(level, next.other(), back.mine().vec(), back, depth + 1));
+        }
+        return best;
+    }
+
+    /**
+     * Two pieces meeting at a joint are one curve when they bend alike right there: one curve split in two (where a
+     * branch leaves it), not one curve carrying on from another.
+     */
+    static boolean sameCurve(BlockPos joint, Connection a, Connection b) {
+        return Math.abs(startCurvature(a, joint) + startCurvature(b, joint)) < 1.0E-3;
+    }
+
+    /** How sharply a piece bends (signed, level) where it leaves {@code self}. */
+    private static double startCurvature(Connection c, BlockPos self) {
+        CurveGeometry g = c.geometry(self);
+        Vec3 d1 = g.derivative(0), d2 = g.secondDerivative(0);
+        double speed = Math.sqrt(d1.x * d1.x + d1.z * d1.z);
+        if (speed < 1.0E-9) return 0;
+        return (d1.x * d2.z - d1.z * d2.x) / (speed * speed * speed);
+    }
+
+    /** A piece seen from its owner end. */
+    public record OwnedPiece(BlockPos owner, Connection c) {}
+
+    /**
+     * The piece from {@code owner} to {@code other} and every piece joined to it through blocks with no rail of their
+     * own (branches, cut ends, diagonal ends): one curve and anything attached to it. Rail end blocks bound it.
+     */
+    public static java.util.List<OwnedPiece> attached(net.minecraft.world.level.BlockGetter level, BlockPos owner, BlockPos other) {
+        java.util.List<OwnedPiece> out = new java.util.ArrayList<>();
+        java.util.Set<java.util.List<Long>> seen = new java.util.HashSet<>();
+        java.util.Set<BlockPos> visited = new java.util.HashSet<>();
+        java.util.ArrayDeque<BlockPos> todo = new java.util.ArrayDeque<>();
+        if (!(level.getBlockEntity(owner) instanceof TrackAnchorBlockEntity a) || a.connectionTo(other) == null) return out;
+        Connection first = a.connectionTo(other);
+        boolean own = first.ownedBy(owner);
+        BlockPos lo0 = own ? owner : other, hi0 = own ? other : owner;
+        seen.add(java.util.List.of(lo0.asLong(), hi0.asLong()));
+        out.add(new OwnedPiece(lo0, own ? first : first.reversed(owner)));
+        for (BlockPos end : new BlockPos[] {owner, other}) if (TrackAnchorBlock.isJoint(level.getBlockState(end))) todo.add(end);
+        while (!todo.isEmpty() && out.size() < 64) {
+            BlockPos pos = todo.poll();
+            if (!visited.add(pos) || !(level.getBlockEntity(pos) instanceof TrackAnchorBlockEntity be)) continue;
+            for (Connection c : be.connections()) {
+                boolean mineOwns = c.ownedBy(pos);
+                BlockPos lo = mineOwns ? pos : c.other(), hi = mineOwns ? c.other() : pos;
+                if (!seen.add(java.util.List.of(lo.asLong(), hi.asLong()))) continue;
+                out.add(new OwnedPiece(lo, mineOwns ? c : c.reversed(pos)));
+                if (TrackAnchorBlock.isJoint(level.getBlockState(c.other()))) todo.add(c.other());
+            }
+        }
+        return out;
+    }
+
+    /**
+     * Sneak and left-click a curve: it comes up whole, with every curve attached to it through a branch, cut end or
+     * diagonal end (the rail end blocks stay, as plain rails if nothing else uses them).
+     */
+    public static boolean breakAttached(ServerLevel level, BlockPos owner, BlockPos other, net.minecraft.world.entity.player.Player player) {
+        if (!(level.getBlockEntity(owner) instanceof TrackAnchorBlockEntity a)) return false;
+        Connection c = a.connectionTo(other);
+        if (c == null || !c.ownedBy(owner)) return false;
+        Vec3 mid = c.geometry(owner).pointAt(c.geometry(owner).length / 2);
+        level.playSound(null, mid.x, mid.y, mid.z, net.minecraft.sounds.SoundEvents.METAL_BREAK, net.minecraft.sounds.SoundSource.BLOCKS, 1f, 0.8f);
+        for (OwnedPiece piece : attached(level, owner, other)) removePiece(level, piece.owner(), piece.c(), !player.getAbilities().instabuild);
+        return true;
     }
 
     /** What is wrong with the shape of a piece (length, slope, sharpness, the way it leaves its ends, blocks in the way), or null. */
@@ -160,7 +259,12 @@ public final class Curves {
     /** Builds the piece (after {@link #check}). Returns its geometry, or null if it can't be built. */
     @Nullable
     public static CurveGeometry create(Level level, BlockPos a, EndDir da, BlockPos b, EndDir db, RailType type) {
-        if (check(level, a, da, b, db, type) != null) return null;
+        return create(level, a, da, b, db, type, true);
+    }
+
+    @Nullable
+    private static CurveGeometry create(Level level, BlockPos a, EndDir da, BlockPos b, EndDir db, RailType type, boolean chainRule) {
+        if (check(level, a, da, b, db, type, chainRule) != null) return null;
         Port pa = port(level, a, da), pb = port(level, b, db);
         CurveGeometry exact = CurveGeometry.of(pa.point(), pa.vec(), pb.point(), pb.vec());
         TrackAnchorBlockEntity ea = makeAnchor(level, a, da, type);
@@ -488,6 +592,15 @@ public final class Curves {
             player.displayClientMessage(Component.translatable("travelersrailways.curve.split_nowhere"), true);
             return false;
         }
+        // the branch leaves the joint the way the player looks along the curve; it is a curve on this curve, so this
+        // curve, back the other way, mustn't itself carry on from another curve
+        Vec3 look = player.getLookAngle(), tan = g.tangentAt(at);
+        boolean forward = look.x * tan.x + look.z * tan.z >= 0;
+        int behind = forward ? curvesBeyond(level, owner, c.mine().vec(), c, 0) : curvesBeyond(level, other, c.theirs().vec(), c.reversed(owner), 0);
+        if (2 + behind > MAX_CURVES_IN_A_ROW) {
+            player.displayClientMessage(Component.translatable("travelersrailways.curve.chain_limit"), true);
+            return false;
+        }
         double t = g.tAt(at);
         CurveGeometry ga = g.part(0, t), gb = g.part(t, 1);
         EndDir back = nearest(new CurveGeometry(ga.p3, ga.p2, ga.p1, ga.p0).startHeading(c.mine().vec()));
@@ -514,9 +627,7 @@ public final class Curves {
         dev.travelboy.travelersrailways.rail.RailNetwork.get(level).invalidate();
         Vec3 p = g.pointAt(at);
         level.playSound(null, p.x, p.y, p.z, net.minecraft.sounds.SoundEvents.METAL_PLACE, net.minecraft.sounds.SoundSource.BLOCKS, 1f, 1f);
-        // the branch leaves the joint the way the player looks along the curve
-        Vec3 look = player.getLookAngle(), tan = g.tangentAt(at);
-        EndDir dir = look.x * tan.x + look.z * tan.z >= 0 ? on : back;
+        EndDir dir = forward ? on : back;
         CurvePlacement.select(held, new CurvePlacement.End(joint, dir), level.getGameTime());
         player.displayClientMessage(Component.translatable("travelersrailways.curve.branch_started"), true);
         return true;
@@ -643,7 +754,7 @@ public final class Curves {
             BlockPos a = ends.get(i).getBlockPos(), b = ends.get(j).getBlockPos();
             EndDir da = looseFreeEnd(ends.get(i)), db = looseFreeEnd(ends.get(j));
             CurveGeometry g = geometry(level, a, da, b, db);
-            if (g.length > JOIN_LONGEST || check(level, a, da, b, db, type) != null) continue;
+            if (g.length > JOIN_LONGEST || check(level, a, da, b, db, type, false) != null) continue;
             double near = Double.MAX_VALUE;
             for (double s = 0; s <= g.length; s += 0.25) near = Math.min(near, g.pointAt(s).distanceTo(at));
             if (near < bestD) { bestD = near; best = new Join(a, da, b, db); }
@@ -663,7 +774,7 @@ public final class Curves {
 
     /** Joins two cut-short ends with a new piece, paid for with rails of {@code type} from the inventory. */
     public static boolean join(ServerLevel level, Join j, net.minecraft.world.entity.player.Player player, RailType type) {
-        if (check(level, j.a(), j.da(), j.b(), j.db(), type) != null) return false;
+        if (check(level, j.a(), j.da(), j.b(), j.db(), type, false) != null) return false;
         int cost = cost(level, j.a(), j.da(), j.b(), j.db(), type);
         net.minecraft.world.item.Item item = type.item();
         boolean free = player.getAbilities().instabuild;
@@ -674,7 +785,7 @@ public final class Curves {
                 return false;
             }
         }
-        if (create(level, j.a(), j.da(), j.b(), j.db(), type) == null) return false;
+        if (create(level, j.a(), j.da(), j.b(), j.db(), type, false) == null) return false;
         if (!free) player.getInventory().clearOrCountMatchingItems(st -> st.is(item), cost, player.inventoryMenu.getCraftSlots());
         Vec3 mid = Vec3.atCenterOf(j.a()).add(Vec3.atCenterOf(j.b())).scale(0.5);
         level.playSound(null, mid.x, mid.y, mid.z, net.minecraft.sounds.SoundEvents.METAL_PLACE, net.minecraft.sounds.SoundSource.BLOCKS, 1f, 1f);
