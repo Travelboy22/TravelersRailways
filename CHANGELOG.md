@@ -9,6 +9,7 @@
 - **New**: signals give out redstone while a train is in the section ahead: into the block they stand on (strongly, as a lever on it would) and on the side of their post. Rails beside them along the track are not powered.
 - **New**: Railcraft Reborn's turnout and wye tracks are junctions for Traveler's Railways: routing, signal sections and trains looking ahead see all their ways, and a train with a schedule has the switch thrown its way just before it gets there. A switch with a Switch Lever, Motor or Router beside it is left to Railcraft.
 - **Changed: junctions are easier to build.** A rail laid next to a junction is turned to point into it (unless it is already joined at both ends to other track), and placing a Junction Sign says how many ways lead out, or that only 2 rails lead there. The handbook has a new step-by-step entry, Building a Junction, with pictures, and one on Switches on Curves.
+- **Fixed**: where a branch leaves a curve or a line, the two tracks no longer flicker over each other; the branch lies just on top.
 
 ## New in 1.6.27
 
