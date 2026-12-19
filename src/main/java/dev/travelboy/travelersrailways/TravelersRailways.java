@@ -95,6 +95,7 @@ public class TravelersRailways {
             if (e.getEntity().getRootVehicle() instanceof dev.travelboy.travelersrailways.stock.TrainCar) e.getEntity().stopRiding();
         });
         NeoForge.EVENT_BUS.addListener(dev.travelboy.travelersrailways.curve.CurvePlacement::onRightClickBlock);
+        NeoForge.EVENT_BUS.addListener(dev.travelboy.travelersrailways.block.TrackAnchorBlock::onRightClickBlock);
         NeoForge.EVENT_BUS.addListener(dev.travelboy.travelersrailways.curve.CurvePlacement::onRightClickItem);
         NeoForge.EVENT_BUS.addListener(dev.travelboy.travelersrailways.curve.CurvePlacement::onLeftClickBlock);
         if (net.neoforged.fml.loading.FMLEnvironment.dist.isClient())

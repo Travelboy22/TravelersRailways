@@ -80,6 +80,8 @@ public class TrackJointBlock extends Block implements EntityBlock, net.minecraft
     @Override
     protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean moved) {
         if (!state.is(newState.getBlock()) && level instanceof ServerLevel server && level.getBlockEntity(pos) instanceof TrackAnchorBlockEntity be) {
+            // turning back into a rail end block keeps the pieces and the sign (see TrackAnchorBlockEntity#onLoad)
+            if (be.signSide() != null && !be.noDrops && !(newState.getBlock() instanceof TrackAnchorBlock)) TrackAnchorBlock.dropSign(level, pos, be, null);
             Curves.anchorRemoved(server, pos, be);
         }
         super.onRemove(state, level, pos, newState, moved);
