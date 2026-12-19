@@ -57,7 +57,11 @@ public final class CurveClicks {
     }
 
     @Nullable
-    private static Target target() {
+    /**
+     * What a click would do to a curve. {@code attack}: for a left-click, which always goes to the track still there
+     * (never to a broken-out gap, which only a right-click with rails mends; else the click dug the ground under it).
+     */
+    private static Target target(boolean attack) {
         Minecraft mc = Minecraft.getInstance();
         var player = mc.player;
         if (player == null || mc.level == null || player.isSpectator() || !player.mayBuild()) return null;
@@ -84,7 +88,7 @@ public final class CurveClicks {
             nearby = true;
         }
         boolean splitting = player.isShiftKeyDown() && CurvePlacement.isRailItem(stack);
-        if (holdingRail) {
+        if (holdingRail && !attack) {
             CurveSections.Hit gap = CurveSections.pick(mc.level, eye, look, reach, true);
             if (gap == null && nearby && hr != null) {
                 CurveSections.Hit g2 = CurveSections.nearest(mc.level, hr.getLocation(), 0.9, true);
@@ -193,7 +197,7 @@ public final class CurveClicks {
                 return;
             }
         }
-        Target t = target();
+        Target t = target(event.isAttack());
         if (t == null) return;
         CurveSections.Hit hit = t.hit();
         if (event.isAttack()) {
@@ -304,7 +308,7 @@ public final class CurveClicks {
             breaking = null;
             return;
         }
-        Target t = target();
+        Target t = target(true);
         if (t == null || t.gap() || !t.hit().owner().equals(breaking.owner()) || !t.hit().other().equals(breaking.other())
             || t.wholePiece() != breaking.wholePiece() || (!t.wholePiece() && t.hit().section() != breaking.section())) {
             breaking = null; // looked away, or let go of sneak: start again
@@ -382,7 +386,7 @@ public final class CurveClicks {
 
     public static void onRenderLevel(RenderLevelStageEvent event) {
         if (event.getStage() == RenderLevelStageEvent.Stage.AFTER_SKY) {
-            shown = target(); // worked out once a frame, before the block outline is drawn
+            shown = target(false); // worked out once a frame, before the block outline is drawn
             return;
         }
         if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_TRANSLUCENT_BLOCKS) return;
