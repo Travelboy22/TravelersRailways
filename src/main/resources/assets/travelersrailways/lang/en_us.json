@@ -280,6 +280,7 @@
   "travelersrailways.curve.split_started": "Now aim where the new track goes, right-click",
   "travelersrailways.curve.split_hint": "First break out a section where it should branch",
   "travelersrailways.curve.split_nowhere": "There's no room for a track end here",
+  "travelersrailways.curve.branch_too_close": "A branch already leaves here",
   "travelersrailways.curve.split_needs": "Hold rails to lay new track from here",
   "travelersrailways.rail.train_on_rail": "A train is standing on this rail",
   "travelersrailways.train.pack_offer": "%s. Sneak-right-click again to pack it up",

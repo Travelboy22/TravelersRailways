@@ -292,6 +292,8 @@ public final class Curves {
 
     /** How far (blocks) the cut at a gap may move back along the track to find a block that can hold the new end. */
     private static final double CUT_BACK = 2.5;
+    /** How far along the track a new branch must leave from a switch already there (the rails next to it are its). */
+    private static final double BRANCH_CLEAR = 2.5;
     /** A side shorter than this (blocks) is taken up, its rails given back, rather than kept as a stub. */
     private static final double CUT_STUB = 0.5;
 
@@ -456,6 +458,14 @@ public final class Curves {
         if (section < 0 || section >= n) return false;
         double[] r = sectionRange(owner, c, section), drawn = drawnRange(owner, c);
         double mid = (r[0] + r[1]) / 2;
+        // One branch per spot: where a piece ends at a switch (a branch already leaves there), keep the new split
+        // clear of the rails next to it, or the two branches would leave from the same place.
+        double clearStart = dev.travelboy.travelersrailways.rail.Switches.isSwitch(level, owner) ? BRANCH_CLEAR : 1;
+        double clearEnd = dev.travelboy.travelersrailways.rail.Switches.isSwitch(level, other) ? BRANCH_CLEAR : 1;
+        if (clearStart > 1 && mid - drawn[0] < clearStart || clearEnd > 1 && drawn[1] - mid < clearEnd) {
+            player.displayClientMessage(Component.translatable("travelersrailways.curve.branch_too_close"), true);
+            return false;
+        }
         // a free block for the joint, as near the click as can be
         double at = -1;
         BlockPos joint = null;
@@ -463,7 +473,7 @@ public final class Curves {
         for (double d = 0; d <= CUT_BACK; d += 0.125) {
             for (int sign : new int[] {1, -1}) {
                 double s = mid + sign * d;
-                if (s - drawn[0] < 1 || drawn[1] - s < 1) continue; // not right at an end: the branch needs room
+                if (s - drawn[0] < clearStart || drawn[1] - s < clearEnd) continue; // not right at an end: the branch needs room
                 Vec3 p = g.pointAt(s);
                 BlockPos pos = BlockPos.containing(p.x, p.y + 0.05, p.z);
                 if (pos.equals(owner) || pos.equals(other)) continue;
