@@ -177,7 +177,9 @@ right-click the air, to cancel.
 - Every piece is made of as many sections as the rails it cost. Left-click the track to break out one section: it
   drops one rail and leaves a gap that trains stop before. Right-click the gap holding that kind of rail to put the
   section back. Breaking the last section removes the piece. A section a train is on can't be broken. The section
-  you point at is outlined; sneak and left-click to break the whole piece at once.
+  you point at is outlined; sneak and left-click to break the whole curve at once, with any curve built on from it.
+  A curve can carry on from another curve (a branch, or a curve from a cut or diagonal end) only once;
+  after that, lay a rail block before curving again.
 - To turn a curve off somewhere else, break out a section where the new track should leave it, then sneak and
   right-click the gap holding that kind of rail. An end block goes in the gap and the piece becomes two that meet
   there. Break away the half you don't want and lay a new curve from the end block.
