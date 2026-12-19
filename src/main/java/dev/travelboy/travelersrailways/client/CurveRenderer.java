@@ -67,9 +67,18 @@ public class CurveRenderer implements BlockEntityRenderer<TrackAnchorBlockEntity
         if (side == null) return;
         String name = side.getSerializedName();
         pose.pushPose();
-        pose.translate(0.5, 0, 0.5);
-        pose.mulPose(com.mojang.math.Axis.YP.rotationDegrees(-side.get2DDataValue() * 90 + 180));
-        pose.translate(-0.5, 0, -0.5);
+        double[] beside = besideJoint(be, side);
+        if (beside != null) {
+            // a joint where a branch leaves a curve: the track runs through the block at any angle, so the post stands
+            // just off it, on the side away from the branch, its plate facing across the track
+            pose.translate(beside[0], 0, beside[1]);
+            pose.mulPose(com.mojang.math.Axis.YP.rotation((float) beside[2]));
+            pose.translate(-0.5, 0, -0.75 / 16);
+        } else {
+            pose.translate(0.5, 0, 0.5);
+            pose.mulPose(com.mojang.math.Axis.YP.rotationDegrees(-side.get2DDataValue() * 90 + 180));
+            pose.translate(-0.5, 0, -0.5);
+        }
         var renderer = Minecraft.getInstance().getBlockRenderer().getModelRenderer();
         var models = Minecraft.getInstance().getModelManager();
         VertexConsumer vc = buffers.getBuffer(net.minecraft.client.renderer.Sheets.cutoutBlockSheet());
@@ -79,6 +88,30 @@ public class CurveRenderer implements BlockEntityRenderer<TrackAnchorBlockEntity
                 net.minecraftforge.client.model.data.ModelData.EMPTY, null);
         }
         pose.popPose();
+    }
+
+    /** How far from the middle of the track a sign's post stands at a joint (the rails are 0.4 out). */
+    private static final double SIGN_OFFSET = 0.8;
+
+    /**
+     * For a sign on a joint block: where its post stands (x, z within the block) and the turn (radians) that faces
+     * its plate out from the track, towards {@code side}; null for a rail end block, which uses the block's edge.
+     */
+    @org.jetbrains.annotations.Nullable
+    private static double[] besideJoint(TrackAnchorBlockEntity be, net.minecraft.core.Direction side) {
+        if (!(be.getBlockState().getBlock() instanceof dev.travelboy.travelersrailways.block.TrackJointBlock)) return null;
+        BlockPos o = be.getBlockPos();
+        for (Connection c : be.connections()) {
+            CurveGeometry g = c.geometry(o);
+            Vec3 p = g.pointAt(0), q = g.pointAt(Math.min(0.5, g.length));
+            double tx = q.x - p.x, tz = q.z - p.z, len = Math.sqrt(tx * tx + tz * tz);
+            if (len < 1.0E-4) continue;
+            tx /= len; tz /= len;
+            double nx = -tz, nz = tx; // square to the track; the one on the sign's side
+            if (nx * side.getStepX() + nz * side.getStepZ() < 0) { nx = -nx; nz = -nz; }
+            return new double[] {p.x - o.getX() + nx * SIGN_OFFSET, p.z - o.getZ() + nz * SIGN_OFFSET, Math.atan2(-nx, -nz)};
+        }
+        return null;
     }
 
     @Override
