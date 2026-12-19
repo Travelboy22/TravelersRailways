@@ -88,7 +88,8 @@ public final class CurveClicks {
             section = CurveSections.nearest(mc.level, bh.getLocation(), 0.9, false);
             nearby = true;
         }
-        boolean splitting = player.isShiftKeyDown() && CurvePlacement.isRailItem(stack);
+        // sneak-right-click with rails starts a branch (or carries on from a cut end); a sneak-left-click still breaks
+        boolean splitting = !attack && player.isShiftKeyDown() && CurvePlacement.isRailItem(stack);
         if (holdingRail && !attack) {
             CurveSections.Hit gap = CurveSections.pick(mc.level, eye, look, reach, true);
             if (gap == null && nearby && hr != null) {
@@ -128,7 +129,7 @@ public final class CurveClicks {
         }
         // right-click with rails on the last bit of track before a loose end with no rail block of its own (a diagonal
         // end, or a cut end): carry on from that end, as from the end of a plain rail
-        if (CurvePlacement.isRailItem(stack)) {
+        if (CurvePlacement.isRailItem(stack) && !attack) {
             Connection c = connection(section);
             if (c != null) {
                 int sec = section.section(), n = Curves.segments(c, section.owner());
